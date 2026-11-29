@@ -29,7 +29,7 @@ export const SHOWCASE: readonly string[] = [
   "claude-mods",
   "voxflow",
   "tiny-cove",
-  "hypertrade",
+  "tradespace",
   "polytech",
   "hl-cycles",
   "provenance",

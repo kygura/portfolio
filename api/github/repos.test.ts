@@ -62,6 +62,10 @@ test("live URL prefers the homepage, then GitHub Pages", () => {
   assert.equal(liveUrlFor(repo("b", { homepage: "", has_pages: true }), "Kygura"), "https://kygura.github.io/b/");
   assert.equal(liveUrlFor(repo("kygura.github.io", { has_pages: true }), "kygura"), "https://kygura.github.io/");
   assert.equal(liveUrlFor(repo("c"), "kygura"), null);
+  assert.equal(
+    liveUrlFor(repo("Tradespace", { homepage: "https://perp-radar-sandy.vercel.app" }), "kygura"),
+    "https://tradespace-projects-8bb1.vercel.app/",
+  );
 });
 
 test("detects pages that refuse to be framed", () => {
