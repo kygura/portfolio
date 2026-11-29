@@ -50,7 +50,7 @@ export interface Cv {
 export const cv: Cv = {
   contact: {
     name: "Nicolás Cerrato Antón",
-    headline: "Software Engineer · Agentic Systems · Markets · ES / DE / EN",
+    headline: "Software Engineer · Agentic Systems · AI Integration · ES / DE / EN",
     location: "Las Palmas, Spain · EU citizen",
     email: "nicolascerrato17@gmail.com",
     website: "nca.ink",
@@ -59,16 +59,16 @@ export const cv: Cv = {
 
   // The PDF carries the formal summary; here it is written as a short, plainer intro.
   summary:
-    "Generalist software engineer who ships products end to end. Native Spanish and German, C2 English, and at ease working directly with people in any of them. I build software where LLMs, markets, and on-chain systems meet, and care most about the boundary between what a model proposes and what a system is willing to execute. Trained in Computer Engineering across Spain and Germany; working day to day in TypeScript, Python, and Solidity.",
+    "Generalist software engineer who ships products end to end. Native Spanish and German, C2 English, and at ease working directly with people in any of them. I build software around LLM agents and care most about the boundary between what a model proposes and what a system is willing to execute. Trained in Computer Engineering across Spain and Germany; working day to day in TypeScript and Python.",
 
   experience: [
     {
-      role: "Independent Software Engineer & Trader",
+      role: "Independent Software Engineer",
       place: "Remote",
       period: "2024 – Present",
       points: [
         "Designed, built and deployed products end to end: a travel planner on a world map (Meridian), an AI prose-rewriting app (Lexis), a terminal coding agent (Vessel) and crypto market dashboards. Most are live and linked from nca.ink.",
-        "Trade crypto majors and perpetuals on my own account, mostly weekly to monthly swings, using data and alerting tools I built for it.",
+        "Built voice tools for my own daily use: a desktop voice assistant (Relay) and a dictation app (VoxFlow).",
         "Use generative AI since March 2023 and build with AI coding agents daily, deploying on Vercel and Fly.",
       ],
     },
@@ -83,6 +83,12 @@ export const cv: Cv = {
         "Orchestrators for running many LLM agents at once without losing track of what any of them did. The recurring question is how much autonomy to grant: agents propose, the runtime decides, and every step stays inspectable after the fact.",
     },
     {
+      title: "Voice Agents",
+      tech: "whisper.cpp · Deepgram · OpenAI-compatible STT",
+      description:
+        "Speech in, actions out. Relay turns microphone or system audio into tasks for an agent that only gets the tools it is allowed; VoxFlow handles dictation with local or remote transcription and an LLM cleanup pass that falls back to rules when the model call fails.",
+    },
+    {
       title: "AI Integration & LLM Tooling",
       tech: "OpenAI · Anthropic · FastAPI · Python",
       description:
@@ -92,13 +98,7 @@ export const cv: Cv = {
       title: "Full-Stack Web Applications",
       tech: "React · Hono · Next.js · Tailwind",
       description:
-        "End-to-end products, from data layer to interface, including trading cockpits, maps, and graph-based tools. Shared types across the stack keep client and server honest as the codebase grows.",
-    },
-    {
-      title: "Blockchain & Protocol Design",
-      tech: "Solidity · Smart Contracts",
-      description:
-        "Research and implementation of monetary primitives on-chain, in the algorithmic stablecoin space. Interested in mechanism design more than tokens: what a protocol should guarantee, and how it behaves when participants stop cooperating.",
+        "End-to-end products, from data layer to interface, including dashboards, maps, and graph-based tools. Shared types across the stack keep client and server honest as the codebase grows.",
     },
   ],
 
@@ -113,7 +113,7 @@ export const cv: Cv = {
       degree: "B.Sc. Computer Engineering (First Cycle)",
       institution: "Albert-Ludwigs-Universität Freiburg",
       period: "2020 – 2022",
-      description: "Coursework: Machine Learning, Smart Contracts, System Programming.",
+      description: "Coursework: Machine Learning, System Programming.",
     },
     {
       degree: "Abitur (Bilingual Diploma)",
@@ -124,11 +124,10 @@ export const cv: Cv = {
   ],
 
   skills: {
-    Languages: ["TypeScript", "Python", "Go", "C", "JavaScript", "Solidity"],
+    Languages: ["TypeScript", "Python", "Go", "C", "JavaScript"],
     Backend: ["Hono", "FastAPI", "Node.js", "Express", "SQLite", "WebSocket"],
     Frontend: ["React", "Next.js", "Tailwind", "React Flow", "MapLibre GL"],
-    "AI / Agents": ["OpenAI API", "Anthropic API", "LLM Agents", "ReAct", "Embeddings"],
-    Blockchain: ["Solidity", "Smart Contracts", "Algo Stablecoins"],
+    "AI / Agents": ["OpenAI API", "Anthropic API", "LLM Agents", "ReAct", "Embeddings", "Speech-to-text"],
     Tools: ["Bun", "Git", "Docker", "Linux", "Bash", "Vercel"],
   },
 

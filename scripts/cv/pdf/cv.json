@@ -1,0 +1,79 @@
+{
+  "name_first": "Nicolás",
+  "name_last": "Cerrato Antón",
+  "headline": "Software Engineer · Agentic Systems · AI Integration · ES / DE / EN",
+  "contact": [
+    "↳ Las Palmas, Spain · EU citizen",
+    "+34 658 50 37 43",
+    "nicolascerrato17@gmail.com",
+    "nca.ink · github.com/kygura"
+  ],
+  "summary": "Generalist software engineer with a Computer Engineering background from Spain and Germany. Builds and ships products end to end in TypeScript and Python: <b>agent orchestrators</b>, <b>voice and dictation tools</b>, <b>AI writing tools</b> and <b>market dashboards</b>. Native Spanish and German, C2 English, and at ease working directly with people in any of them.",
+  "experience": [
+    {
+      "role": "Independent Software Engineer",
+      "place": "Remote",
+      "period": "2024 – Present",
+      "points": [
+        "Designed, built and deployed products end to end: a travel planner on a world map (Meridian), an AI prose-rewriting app (Lexis), a terminal coding agent (Vessel) and crypto market dashboards. Most are live and linked from nca.ink.",
+        "Built voice tools for my own daily use: a desktop voice assistant (Relay) and a dictation app (VoxFlow).",
+        "Use generative AI since March 2023 and build with AI coding agents daily, deploying on Vercel and Fly."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "title": "Agentic Systems",
+      "tech": "TypeScript · Bun · WebSocket · SQLite",
+      "points": [
+        "Designed multi-agent architectures with DAG-based scheduling, dependency resolution, cancellation propagation, and event-sourced audit trails.",
+        "Built deterministic execution layers that constrain LLM-generated intent, separating what the agent decides from what the system allows.",
+        "Implemented real-time dashboards and terminal UIs for monitoring agent state, live output, and historical replay."
+      ]
+    },
+    {
+      "title": "Voice Agents",
+      "tech": "whisper.cpp · Deepgram · OpenAI-compatible STT",
+      "points": [
+        "Relay: turns microphone or system audio into text with local or remote speech-to-text, then hands it to a task agent with per-tool permissions.",
+        "VoxFlow: dictation with local or remote transcription and an LLM cleanup pass that falls back to rules when the model call fails."
+      ]
+    },
+    {
+      "title": "AI Integration & LLM Tooling",
+      "tech": "OpenAI · Anthropic · FastAPI · Python",
+      "points": [
+        "Integrated streaming LLM responses with structured output parsing across OpenAI and Anthropic models.",
+        "Built embedding pipelines for semantic search and automatic relationship inference over user-generated content.",
+        "Developed editorial and rewriting workflows with inline diff rendering and interactive acceptance flows."
+      ]
+    },
+    {
+      "title": "Full-Stack Web Applications",
+      "tech": "React · Hono · Next.js · Tailwind",
+      "points": [
+        "Built production-grade SPAs and full-stack applications with real-time data, complex state management, and rich interactive UIs.",
+        "Designed and implemented REST and WebSocket APIs with typed contracts shared across monorepo packages."
+      ]
+    }
+  ],
+  "education": [
+    {"degree": "B.Sc. Computer Engineering", "note": "", "institution": "Universidad de Málaga", "period": "2022 – 2024", "description": ""},
+    {"degree": "B.Sc. Computer Engineering", "note": "First Cycle", "institution": "Albert-Ludwigs-Universität Freiburg", "period": "2020 – 2022", "description": "Coursework: Machine Learning, System Programming."},
+    {"degree": "Abitur, Bilingual Diploma", "note": "", "institution": "Deutsche Schule Las Palmas", "period": "2006 – 2018", "description": ""}
+  ],
+  "languages": [
+    {"name": "Spanish", "level": "Native"},
+    {"name": "German", "level": "Native / Bilingual"},
+    {"name": "English", "level": "C2 · Cambridge Certificate"}
+  ],
+  "skills": {
+    "Languages": ["TypeScript", "Python", "Go", "C", "JavaScript"],
+    "Backend": ["Hono", "FastAPI", "Node.js", "Express", "SQLite", "WebSocket"],
+    "Frontend": ["React", "Next.js", "Tailwind", "React Flow", "MapLibre GL"],
+    "AI / Agents": ["OpenAI API", "Anthropic API", "LLM Agents", "ReAct", "Embeddings", "Speech-to-text"],
+    "Tools": ["Bun", "Git", "Docker", "Linux", "Bash", "Vercel"]
+  },
+  "footer_left": "Nicolás Cerrato Antón · Curriculum Vitae",
+  "footer_right": "nca.ink"
+}
