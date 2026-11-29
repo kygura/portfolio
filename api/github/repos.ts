@@ -28,7 +28,7 @@ export const SHOWCASE: readonly string[] = [
   "claude-mods",
   "voxflow",
   "tiny-cove",
-  "hypertrade",
+  "tradespace",
   "polytech",
   "hl-cycles",
   "provenance",
@@ -144,8 +144,18 @@ export function rankRepos(
     .slice(0, limit);
 }
 
-/** The repo's homepage if it is a web URL, else its GitHub Pages site. */
+/**
+ * Live sites that override a repo's GitHub homepage, keyed by lowercase repo
+ * name: for repos whose homepage field points at an old deploy.
+ */
+export const LIVE_URLS: Readonly<Record<string, string>> = {
+  tradespace: "https://tradespace-projects-8bb1.vercel.app/",
+};
+
+/** The repo's pinned live site, else its homepage if it is a web URL, else its GitHub Pages site. */
 export function liveUrlFor(repo: GithubRepo, user: string): string | null {
+  const pinned = LIVE_URLS[repo.name.toLowerCase()];
+  if (pinned) return pinned;
   const homepage = repo.homepage?.trim();
   if (homepage) {
     const withScheme = /^https?:\/\//i.test(homepage) ? homepage : `https://${homepage}`;
