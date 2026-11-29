@@ -68,7 +68,7 @@ export const cv: Cv = {
       period: "2024 – Present",
       points: [
         "Designed, built and deployed products end to end: a travel planner on a world map (Meridian), an AI prose-rewriting app (Lexis), a terminal coding agent (Vessel) and crypto market dashboards. Most are live and linked from nca.ink.",
-        "Built voice tools for my own daily use: a desktop voice assistant (Relay) and a dictation app (VoxFlow).",
+        "Built voice tools: a desktop voice assistant (Relay) and a dictation app (VoxFlow).",
         "Use generative AI since March 2023 and build with AI coding agents daily, deploying on Vercel and Fly.",
       ],
     },
