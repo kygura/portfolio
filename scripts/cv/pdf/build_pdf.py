@@ -33,7 +33,7 @@ CSS = """
 @font-face { font-family: Frag; font-weight: 400; src: url(fonts/fragment-mono-latin-400-normal.woff2); }
 
 :root { --paper: #f3f0e8; --ink: #182023; --ink-2: #4a5552; --ink-3: #7b847e;
-        --rule: #cdd0c6; --rule-2: #a9aea3; --accent: #5d6a22;
+        --rule: #cdd0c6; --rule-2: #a9aea3; --accent: #434d16;
         --slate: #161d1f; --bone: #e0d9c8; --bone-2: #aab1a7; --lichen: #bcc77c; }
 
 @page { size: A4; margin: 12mm 14mm 13mm 14mm; background: var(--paper);
