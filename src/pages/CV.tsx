@@ -56,22 +56,7 @@ const CV = () => {
         <p className="cv-summary">{summary}</p>
       </Section>
 
-      <Section no="02" label="Experience">
-        {experience.map((job) => (
-          <article key={job.role} className="cv-item cv-item--dated">
-            <h3 className="cv-item__title">{job.role}</h3>
-            <p className="cv-item__when">{job.period}</p>
-            <p className="cv-item__text">{job.place}</p>
-            {job.points.map((point) => (
-              <p key={point} className="cv-item__aside">
-                {point}
-              </p>
-            ))}
-          </article>
-        ))}
-      </Section>
-
-      <Section no="03" label="Projects">
+      <Section no="02" label="Projects">
         {projects.map((project) => (
           <article key={project.title} className="cv-item">
             <h3 className="cv-item__title">{project.title}</h3>
@@ -81,18 +66,7 @@ const CV = () => {
         ))}
       </Section>
 
-      <Section no="04" label="Education">
-        {education.map((edu) => (
-          <article key={edu.degree} className="cv-item cv-item--dated">
-            <h3 className="cv-item__title">{edu.degree}</h3>
-            <p className="cv-item__when">{edu.period}</p>
-            <p className="cv-item__text">{edu.institution}</p>
-            {edu.description && <p className="cv-item__aside">{edu.description}</p>}
-          </article>
-        ))}
-      </Section>
-
-      <Section no="05" label="Skills">
+      <Section no="03" label="Skills">
         <dl className="cv-skills">
           {Object.entries(skills).map(([category, items]) => (
             <div key={category}>
@@ -107,7 +81,22 @@ const CV = () => {
         </dl>
       </Section>
 
-      <Section no="06" label="Languages">
+      <Section no="04" label="Experience">
+        {experience.map((job) => (
+          <article key={job.role} className="cv-item cv-item--dated">
+            <h3 className="cv-item__title">{job.role}</h3>
+            <p className="cv-item__when">{job.period}</p>
+            <p className="cv-item__text">{job.place}</p>
+            {job.points.map((point) => (
+              <p key={point} className="cv-item__aside">
+                {point}
+              </p>
+            ))}
+          </article>
+        ))}
+      </Section>
+
+      <Section no="05" label="Languages">
         <dl className="cv-langs">
           {languages.map((lang) => (
             <div key={lang.name}>
@@ -116,6 +105,17 @@ const CV = () => {
             </div>
           ))}
         </dl>
+      </Section>
+
+      <Section no="06" label="Education">
+        {education.map((edu) => (
+          <article key={edu.degree} className="cv-item cv-item--dated">
+            <h3 className="cv-item__title">{edu.degree}</h3>
+            <p className="cv-item__when">{edu.period}</p>
+            <p className="cv-item__text">{edu.institution}</p>
+            {edu.description && <p className="cv-item__aside">{edu.description}</p>}
+          </article>
+        ))}
       </Section>
     </div>
   );
