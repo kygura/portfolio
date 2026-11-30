@@ -3,9 +3,8 @@
 Drawn from the site's survey-sheet look (design/DESIGN.md): a slate header band,
 bone paper, hairline rules, square corners, Literata with Fragment Mono labels,
 and a ledger layout where each section label sits in a left margin column beside
-its content, as on the /cv page. Colour comes from the site's accent families
-(HUES), darkened for print: each section and each project carries one hue, and a
-spectrum strip under the header shows them all.
+its content, as on the /cv page. One accent throughout: the site's default
+Lichen, darkened to read on paper.
 
 Needs WeasyPrint (pip install weasyprint). Fonts are bundled in ./fonts (SIL OFL).
 
@@ -25,8 +24,6 @@ from weasyprint import HTML
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 
-# Site accents (Lichen, Azure, Amber, Rose, Iris, Jade), darkened to read on paper.
-HUES = ["#5d6a22", "#2c5fb3", "#b4630e", "#b23c4a", "#5a4cb5", "#17805f"]
 
 CSS = """
 @font-face { font-family: Literata; font-weight: 300; src: url(fonts/literata-latin-300-normal.woff2); }
@@ -36,7 +33,7 @@ CSS = """
 @font-face { font-family: Frag; font-weight: 400; src: url(fonts/fragment-mono-latin-400-normal.woff2); }
 
 :root { --paper: #f3f0e8; --ink: #182023; --ink-2: #4a5552; --ink-3: #7b847e;
-        --rule: #cdd0c6; --rule-2: #a9aea3; --accent: #5d6a22;
+        --rule: #cdd0c6; --rule-2: #a9aea3; --accent: #434d16;
         --slate: #161d1f; --bone: #e0d9c8; --bone-2: #aab1a7; --lichen: #bcc77c; }
 
 @page { size: A4; margin: 12mm 14mm 13mm 14mm; background: var(--paper);
@@ -61,14 +58,13 @@ h1 b { font-weight: 600; }
 .headline i { font-style: normal; color: var(--lichen); }
 .contact { text-align: right; font: 400 6.8pt/1.8 Frag; color: var(--bone-2); white-space: nowrap; }
 .contact div:first-child { color: var(--lichen); }
-.spectrum { display: flex; height: 3pt; margin-bottom: 2pt; }
-.spectrum span { flex: 1; }
+.accent-rule { height: 3pt; margin-bottom: 2pt; background: var(--accent); }
 
 .row { display: flex; border-bottom: .5pt solid var(--rule); padding: 6.5pt 0; }
 .row:last-child { border-bottom: 0; }
 .label { flex: 0 0 27mm; font: 400 6.4pt Frag; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-2); padding-top: 2pt; }
-.label i { display: block; font-style: normal; color: var(--hue); margin-bottom: 1pt; }
-.label { border-left: 2pt solid var(--hue); padding-left: 5pt; }
+.label i { display: block; font-style: normal; color: var(--accent); margin-bottom: 1pt; }
+.label { border-left: 2pt solid var(--accent); padding-left: 5pt; }
 .body { flex: 1; }
 
 .summary { margin: 0; font-size: 8.8pt; line-height: 1.48; }
@@ -76,17 +72,17 @@ h1 b { font-weight: 600; }
 
 .item + .item { margin-top: 4.5pt; }
 .ihead { display: flex; align-items: baseline; }
-.ihead h3 { margin: 0; font: 600 10pt/1.3 Literata; color: var(--hue); }
+.ihead h3 { margin: 0; font: 600 10pt/1.3 Literata; color: var(--accent); }
 .meta { margin-left: auto; padding-left: 10pt; font: 400 6.2pt Frag; letter-spacing: .04em; color: var(--ink-3); white-space: nowrap; }
 .tech { margin-left: auto; padding: .8pt 4pt; font: 400 6pt Frag; letter-spacing: .04em; white-space: nowrap;
-  color: var(--hue); border: .5pt solid var(--hue); }
+  color: var(--accent); border: .5pt solid var(--accent); }
 .sub { font: italic 400 8pt Literata; color: var(--ink-2); margin-left: 6pt; }
 ul { margin: 2pt 0 0; padding: 0; list-style: none; }
 li { position: relative; padding-left: 9pt; margin: 0 0 1.3pt; }
-li::before { content: ""; position: absolute; left: 1pt; top: 4.2pt; width: 2.6pt; height: 2.6pt; background: var(--hue, var(--accent)); }
+li::before { content: ""; position: absolute; left: 1pt; top: 4.2pt; width: 2.6pt; height: 2.6pt; background: var(--accent); }
 
 .sk { margin: 0 0 1.5pt; }
-.sk h4 { display: inline-block; width: 22mm; margin: 0; font: 400 6pt Frag; letter-spacing: .16em; text-transform: uppercase; color: var(--hue); }
+.sk h4 { display: inline-block; width: 22mm; margin: 0; font: 400 6pt Frag; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
 .sk p { display: inline; margin: 0; }
 
 .split { display: flex; gap: 0; }
@@ -101,7 +97,7 @@ li::before { content: ""; position: absolute; left: 1pt; top: 4.2pt; width: 2.6p
 .edu { flex-wrap: wrap; margin-bottom: 2.5pt; }
 .edu h3 { margin: 0; flex: 1; font: 400 8.2pt Literata; }
 .edu .inst i { color: var(--ink-3); }
-.edu .meta, .lang span { color: var(--hue); }
+.edu .meta, .lang span { color: var(--accent); }
 .edu .inst { flex: 0 0 100%; font-size: 7.4pt; color: var(--ink-2); }
 .lang { margin-bottom: 2pt; }
 """
@@ -111,13 +107,9 @@ def e(s: str) -> str:
     return escape(s, quote=True)
 
 
-def hue(i: int) -> str:
-    return HUES[i % len(HUES)]
-
-
 def row(n: int, label: str, body: str) -> str:
     return (
-        f'<section class="row" style="--hue: {hue(n)}"><div class="label"><i>{n:02d}</i>{e(label)}</div>'
+        f'<section class="row"><div class="label"><i>{n:02d}</i>{e(label)}</div>'
         f'<div class="body">{body}</div></section>'
     )
 
@@ -128,13 +120,13 @@ def bullets(points: list[str]) -> str:
 
 def render(cv: dict) -> str:
     proj = "".join(
-        f'<div class="item" style="--hue: {hue(i)}"><div class="ihead"><h3>{e(p["title"])}</h3>'
+        f'<div class="item"><div class="ihead"><h3>{e(p["title"])}</h3>'
         f'<span class="tech">{e(p["tech"])}</span></div>{bullets(p["points"])}</div>'
-        for i, p in enumerate(cv["projects"], start=1)
+        for p in cv["projects"]
     )
     skills = "".join(
-        f'<div class="sk" style="--hue: {hue(i)}"><h4>{e(k)}</h4><p>{" · ".join(e(s) for s in v)}</p></div>'
-        for i, (k, v) in enumerate(cv["skills"].items())
+        f'<div class="sk"><h4>{e(k)}</h4><p>{" · ".join(e(s) for s in v)}</p></div>'
+        for k, v in cv["skills"].items()
     )
     exp = "".join(
         f'<div class="item"><div class="ihead"><h3>{e(x["role"])}</h3><span class="sub">{e(x["place"])}</span>'
@@ -153,13 +145,12 @@ def render(cv: dict) -> str:
         f"<i>{e(part)}</i>" if i == 0 else e(part) for i, part in enumerate(cv["headline"].split(" · "))
     )
     contact = "".join(f"<div>{e(c.lstrip('↳ '))}</div>" for c in cv["contact"])
-    spectrum = "".join(f'<span style="background: {h}"></span>' for h in HUES)
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><style>{CSS}</style></head><body>
 <div class="footl">{e(cv["footer_left"])}</div><div class="footr">{e(cv["footer_right"])}</div>
 <div class="top"><div class="bar"><span>Curriculum Vitae</span><span>{e(cv["footer_right"])}</span></div>
 <header><div><h1>{e(cv["name_first"])} <b>{e(cv["name_last"])}</b></h1><div class="headline">{headline}</div></div>
 <div class="contact">{contact}</div></header></div>
-<div class="spectrum">{spectrum}</div>
+<div class="accent-rule"></div>
 {row(0, "Profile", f'<p class="summary">{cv["summary"]}</p>')}
 {row(1, "Projects", proj)}
 {row(2, "Skills", skills)}

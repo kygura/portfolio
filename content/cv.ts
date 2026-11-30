@@ -67,7 +67,7 @@ export const cv: Cv = {
       place: "Remote",
       period: "2024 – Present",
       points: [
-        "Designed, built and deployed products end to end: a travel planner on a world map (Meridian), an AI prose-rewriting app (Lexis), a terminal coding agent (Vessel) and market dashboards. Most are live and linked from nca.ink.",
+        "Designed, built and deployed products end to end: a travel planner on a world map (Meridian), an AI prose-rewriting app (Lexis), a terminal coding agent (Vessel) and dashboards. Most are live and linked from nca.ink.",
         "Built voice tools: a desktop voice assistant (Relay) and a dictation app (VoxFlow).",
         "Use generative AI since March 2023 and build with AI coding agents daily, deploying on Vercel and Fly.",
       ],
@@ -78,25 +78,25 @@ export const cv: Cv = {
   projects: [
     {
       title: "Agentic Systems",
-      tech: "TypeScript · Bun · WebSocket · SQLite",
+      tech: "TypeScript · Node.js · Real-time",
       description:
         "Orchestrators for running many LLM agents at once without losing track of what any of them did. The recurring question is how much autonomy to grant: agents propose, the runtime decides, and every step stays inspectable after the fact.",
     },
     {
       title: "Voice Agents",
-      tech: "whisper.cpp · Deepgram · OpenAI-compatible STT",
+      tech: "Speech-to-text · LLMs",
       description:
         "Speech in, actions out. Relay turns microphone or system audio into tasks for an agent that only gets the tools it is allowed; VoxFlow handles dictation with local or remote transcription and an LLM cleanup pass that falls back to rules when the model call fails.",
     },
     {
       title: "AI Integration & LLM Tooling",
-      tech: "OpenAI · Anthropic · FastAPI · Python",
+      tech: "Python · LLM APIs · Embeddings",
       description:
         "Product features built on top of language models: writing assistants, semantic search, and tools that surface connections between notes. The focus is on making model output feel native to the interface, so suggestions can be reviewed, accepted, or discarded.",
     },
     {
       title: "Full-Stack Web Applications",
-      tech: "React · Hono · Next.js · Tailwind",
+      tech: "TypeScript · React · REST APIs",
       description:
         "End-to-end products, from data layer to interface, including dashboards, maps, and graph-based tools. Shared types across the stack keep client and server honest as the codebase grows.",
     },
@@ -124,9 +124,9 @@ export const cv: Cv = {
   ],
 
   skills: {
-    Languages: ["TypeScript", "Python", "Go", "C", "JavaScript"],
-    Backend: ["Hono", "FastAPI", "Node.js", "Express", "SQLite", "WebSocket"],
-    Frontend: ["React", "Next.js", "Tailwind", "React Flow", "MapLibre GL"],
+    Languages: ["TypeScript / JavaScript", "Python", "Go", "C"],
+    Backend: ["Node.js", "Python web services", "REST & WebSocket APIs", "SQL databases", "Real-time systems"],
+    Frontend: ["React", "Next.js", "Single-page apps", "Data visualisation", "Interactive maps"],
     "AI / Agents": ["OpenAI API", "Anthropic API", "LLM Agents", "ReAct", "Embeddings", "Speech-to-text"],
     Tools: ["Bun", "Git", "Docker", "Linux", "Bash", "Vercel"],
   },
