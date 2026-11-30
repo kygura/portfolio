@@ -41,3 +41,13 @@ test("shell injection fills #root and rewrites the head", () => {
 test("shell injection fails loudly without an empty root", () => {
   assert.throws(() => injectCvIntoShell("<html><head></head><body></body></html>", cv));
 });
+
+test("sections run projects and skills first, education last", () => {
+  const order = (text: string, headings: string[]) => headings.map((h) => text.indexOf(h));
+  const md = order(renderCvMarkdown(cv), ["## Technical Projects", "## Technical Skills", "## Experience", "## Languages", "## Education"]);
+  const html = order(renderCvHtml(cv), ["<h2>Technical Projects", "<h2>Technical Skills", "<h2>Experience", "<h2>Languages", "<h2>Education"]);
+  for (const positions of [md, html]) {
+    assert.ok(positions.every((p) => p >= 0));
+    assert.deepEqual([...positions].sort((a, b) => a - b), positions);
+  }
+});

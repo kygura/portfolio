@@ -83,7 +83,11 @@ li::before { content: "◇"; display: inline-block; width: 10pt; text-indent: 0;
 .lang h3 { margin: 0; font: 600 10pt Fraunces; }
 .lang span { margin-left: auto; font: 400 6.6pt JBMono; color: var(--muted); }
 
-.sk h4 { margin: 4pt 0 3pt; font: 500 6.2pt JBMono; letter-spacing: .24em; text-transform: uppercase; color: var(--accent); }
+.skrow { display: flex; align-items: baseline; margin-bottom: 3pt; }
+.skrow h4 { flex: 0 0 62pt; }
+.skrow .chips { flex: 1; display: block; }
+.skrow .chip { display: inline-block; margin: 0 3pt 3pt 0; }
+.sk h4 { margin: 0; font: 500 6.2pt JBMono; letter-spacing: .24em; text-transform: uppercase; color: var(--accent); }
 .chips { display: flex; flex-wrap: wrap; gap: 3pt; }
 .chip { padding: 1.6pt 4.5pt; background: var(--chip); border: .5pt solid var(--chip-line); border-radius: 2pt;
   font: 400 6.4pt JBMono; }
@@ -122,20 +126,26 @@ def render(cv: dict) -> str:
         for d in cv["education"]
     )
     langs = "".join(f'<div class="lang"><h3>{e(l["name"])}</h3><span>{e(l["level"])}</span></div>' for l in cv["languages"])
-    skills = "".join(
-        f'<h4>{e(k)}</h4><div class="chips">' + "".join(f'<span class="chip">{e(s)}</span>' for s in v) + "</div>"
+    skill_rows = [
+        f'<div class="skrow"><h4>{e(k)}</h4><div class="chips">'
+        + "".join(f'<span class="chip">{e(s)}</span>' for s in v)
+        + "</div></div>"
         for k, v in cv["skills"].items()
-    )
+    ]
+    half = (len(skill_rows) + 1) // 2
+    skills = f'<div>{"".join(skill_rows[:half])}</div><div>{"".join(skill_rows[half:])}</div>'
+
     contact = "".join(f"<div>{e(c)}</div>" for c in cv["contact"])
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><style>{CSS}</style></head><body>
 <div class="footl">{e(cv["footer_left"])}</div><div class="footr">{e(cv["footer_right"])}</div>
 <header><div><h1>{e(cv["name_first"])} <b>{e(cv["name_last"])}</b></h1><div class="headline">{e(cv["headline"])}</div></div>
 <div class="contact">{contact}</div></header>
 <p class="summary">{cv["summary"]}</p>
-{section(1, "Experience")}<div class="block">{exp}</div>
-{section(2, "Technical Projects")}<div class="block">{proj}</div>
-<div class="cols"><div>{section(3, "Education")}{edu}{section(4, "Languages")}{langs}</div>
-<div class="sk">{section(5, "Technical Skills")}{skills}</div></div>
+{section(1, "Technical Projects")}<div class="block">{proj}</div>
+<div class="sk">{section(2, "Technical Skills")}<div class="cols">{skills}</div></div>
+{section(3, "Experience")}<div class="block">{exp}</div>
+<div class="cols"><div>{section(4, "Languages")}{langs}</div>
+<div>{section(5, "Education")}{edu}</div></div>
 </body></html>"""
 
 

@@ -34,30 +34,28 @@ export function renderCvMarkdown(cv: Cv, origin = ""): string {
     "",
     cv.summary,
     "",
-    "## Experience",
-    "",
   ];
-  for (const job of cv.experience) {
-    lines.push(`### ${job.role}`, "", `${job.place} · ${job.period}`, "", ...job.points.map((point) => `- ${point}`), "");
-  }
   lines.push("## Technical Projects", "");
   for (const project of cv.projects) {
     lines.push(`### ${project.title}`, "", `*${project.tech}*`, "", project.description, "");
-  }
-  lines.push("## Education", "");
-  for (const edu of cv.education) {
-    lines.push(`### ${edu.degree}`, "", `${edu.institution} · ${edu.period}`, "");
-    if (edu.description) lines.push(edu.description, "");
   }
   lines.push("## Technical Skills", "");
   for (const [category, items] of Object.entries(cv.skills)) {
     lines.push(`- **${category}:** ${items.join(", ")}`);
   }
-  lines.push("", "## Languages", "");
+  lines.push("", "## Experience", "");
+  for (const job of cv.experience) {
+    lines.push(`### ${job.role}`, "", `${job.place} · ${job.period}`, "", ...job.points.map((point) => `- ${point}`), "");
+  }
+  lines.push("## Languages", "");
   for (const lang of cv.languages) {
     lines.push(`- **${lang.name}:** ${lang.proficiency}`);
   }
-  lines.push("");
+  lines.push("", "## Education", "");
+  for (const edu of cv.education) {
+    lines.push(`### ${edu.degree}`, "", `${edu.institution} · ${edu.period}`, "");
+    if (edu.description) lines.push(edu.description, "");
+  }
   return lines.join("\n");
 }
 
@@ -79,16 +77,8 @@ export function renderCvHtml(cv: Cv): string {
     `</ul>`,
     `</header>`,
     `<section><h2>About</h2><p itemprop="description">${e(cv.summary)}</p></section>`,
-    `<section><h2>Experience</h2>`,
   ];
-  for (const job of cv.experience) {
-    out.push(
-      `<h3>${e(job.role)}</h3>`,
-      `<p>${e(job.place)} · ${e(job.period)}</p>`,
-      `<ul>${job.points.map((point) => `<li>${e(point)}</li>`).join("")}</ul>`,
-    );
-  }
-  out.push(`</section>`, `<section><h2>Technical Projects</h2>`);
+  out.push(`<section><h2>Technical Projects</h2>`);
   for (const project of cv.projects) {
     out.push(
       `<h3>${e(project.title)}</h3>`,
@@ -96,20 +86,28 @@ export function renderCvHtml(cv: Cv): string {
       `<p>${e(project.description)}</p>`,
     );
   }
-  out.push(`</section>`, `<section><h2>Education</h2>`);
-  for (const edu of cv.education) {
-    out.push(`<h3>${e(edu.degree)}</h3>`, `<p>${e(edu.institution)} · ${e(edu.period)}</p>`);
-    if (edu.description) out.push(`<p>${e(edu.description)}</p>`);
-  }
   out.push(`</section>`, `<section><h2>Technical Skills</h2><dl>`);
   for (const [category, items] of Object.entries(cv.skills)) {
     out.push(`<dt>${e(category)}</dt><dd>${items.map(e).join(", ")}</dd>`);
   }
-  out.push(`</dl></section>`, `<section><h2>Languages</h2><dl>`);
+  out.push(`</dl></section>`, `<section><h2>Experience</h2>`);
+  for (const job of cv.experience) {
+    out.push(
+      `<h3>${e(job.role)}</h3>`,
+      `<p>${e(job.place)} · ${e(job.period)}</p>`,
+      `<ul>${job.points.map((point) => `<li>${e(point)}</li>`).join("")}</ul>`,
+    );
+  }
+  out.push(`</section>`, `<section><h2>Languages</h2><dl>`);
   for (const lang of cv.languages) {
     out.push(`<dt>${e(lang.name)}</dt><dd>${e(lang.proficiency)}</dd>`);
   }
-  out.push(`</dl></section>`, `</article>`);
+  out.push(`</dl></section>`, `<section><h2>Education</h2>`);
+  for (const edu of cv.education) {
+    out.push(`<h3>${e(edu.degree)}</h3>`, `<p>${e(edu.institution)} · ${e(edu.period)}</p>`);
+    if (edu.description) out.push(`<p>${e(edu.description)}</p>`);
+  }
+  out.push(`</section>`, `</article>`);
   return out.join("\n");
 }
 

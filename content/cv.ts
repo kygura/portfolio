@@ -59,7 +59,7 @@ export const cv: Cv = {
 
   // The PDF carries the formal summary; here it is written as a short, plainer intro.
   summary:
-    "Generalist software engineer who ships products end to end. Native Spanish and German, C2 English, and at ease working directly with people in any of them. I build software around LLM agents and care most about the boundary between what a model proposes and what a system is willing to execute. Trained in Computer Engineering across Spain and Germany; working day to day in TypeScript and Python.",
+    "Generalist software engineer who ships products end to end. Native Spanish and German, C2 English, and at ease working directly with people in any of them. I build software around LLM agents and care most about the boundary between what a model proposes and what a system is willing to execute. Working day to day in TypeScript and Python.",
 
   experience: [
     {
