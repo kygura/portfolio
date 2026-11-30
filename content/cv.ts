@@ -78,25 +78,25 @@ export const cv: Cv = {
   projects: [
     {
       title: "Agentic Systems",
-      tech: "TypeScript · Bun · WebSocket · SQLite",
+      tech: "TypeScript · Node.js · Real-time",
       description:
         "Orchestrators for running many LLM agents at once without losing track of what any of them did. The recurring question is how much autonomy to grant: agents propose, the runtime decides, and every step stays inspectable after the fact.",
     },
     {
       title: "Voice Agents",
-      tech: "whisper.cpp · Deepgram · OpenAI-compatible STT",
+      tech: "Speech-to-text · LLMs",
       description:
         "Speech in, actions out. Relay turns microphone or system audio into tasks for an agent that only gets the tools it is allowed; VoxFlow handles dictation with local or remote transcription and an LLM cleanup pass that falls back to rules when the model call fails.",
     },
     {
       title: "AI Integration & LLM Tooling",
-      tech: "OpenAI · Anthropic · FastAPI · Python",
+      tech: "Python · LLM APIs · Embeddings",
       description:
         "Product features built on top of language models: writing assistants, semantic search, and tools that surface connections between notes. The focus is on making model output feel native to the interface, so suggestions can be reviewed, accepted, or discarded.",
     },
     {
       title: "Full-Stack Web Applications",
-      tech: "React · Hono · Next.js · Tailwind",
+      tech: "TypeScript · React · REST APIs",
       description:
         "End-to-end products, from data layer to interface, including dashboards, maps, and graph-based tools. Shared types across the stack keep client and server honest as the codebase grows.",
     },

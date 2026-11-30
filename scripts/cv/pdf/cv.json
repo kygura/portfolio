@@ -24,7 +24,7 @@
   "projects": [
     {
       "title": "Agentic Systems",
-      "tech": "TypeScript · Bun · WebSocket · SQLite",
+      "tech": "TypeScript · Node.js · Real-time",
       "points": [
         "Designed multi-agent architectures with DAG-based scheduling, dependency resolution, cancellation propagation, and event-sourced audit trails.",
         "Built deterministic execution layers that constrain LLM-generated intent, separating what the agent decides from what the system allows.",
@@ -33,7 +33,7 @@
     },
     {
       "title": "Voice Agents",
-      "tech": "whisper.cpp · Deepgram · OpenAI-compatible STT",
+      "tech": "Speech-to-text · LLMs",
       "points": [
         "Relay: turns microphone or system audio into text with local or remote speech-to-text, then hands it to a task agent with per-tool permissions.",
         "VoxFlow: dictation with local or remote transcription and an LLM cleanup pass that falls back to rules when the model call fails."
@@ -41,7 +41,7 @@
     },
     {
       "title": "AI Integration & LLM Tooling",
-      "tech": "OpenAI · Anthropic · FastAPI · Python",
+      "tech": "Python · LLM APIs · Embeddings",
       "points": [
         "Integrated streaming LLM responses with structured output parsing across OpenAI and Anthropic models.",
         "Built embedding pipelines for semantic search and automatic relationship inference over user-generated content.",
@@ -50,7 +50,7 @@
     },
     {
       "title": "Full-Stack Web Applications",
-      "tech": "React · Hono · Next.js · Tailwind",
+      "tech": "TypeScript · React · REST APIs",
       "points": [
         "Built production-grade SPAs and full-stack applications with real-time data, complex state management, and rich interactive UIs.",
         "Designed and implemented REST and WebSocket APIs with typed contracts shared across monorepo packages."
