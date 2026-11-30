@@ -1,5 +1,12 @@
 """Render public/CV_NCA.pdf from scripts/cv/pdf/cv.json.
 
+Drawn from the site's survey-sheet look (design/DESIGN.md): a slate header band,
+bone paper, hairline rules, square corners, Literata with Fragment Mono labels,
+and a ledger layout where each section label sits in a left margin column beside
+its content, as on the /cv page. Colour comes from the site's accent families
+(HUES), darkened for print: each section and each project carries one hue, and a
+spectrum strip under the header shows them all.
+
 Needs WeasyPrint (pip install weasyprint). Fonts are bundled in ./fonts (SIL OFL).
 
 Usage:
@@ -18,79 +25,85 @@ from weasyprint import HTML
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 
+# Site accents (Lichen, Azure, Amber, Rose, Iris, Jade), darkened to read on paper.
+HUES = ["#5d6a22", "#2c5fb3", "#b4630e", "#b23c4a", "#5a4cb5", "#17805f"]
+
 CSS = """
-@font-face { font-family: Fraunces; font-weight: 300; src: url(fonts/fraunces-latin-300-normal.woff2); }
-@font-face { font-family: Fraunces; font-weight: 300; font-style: italic; src: url(fonts/fraunces-latin-300-italic.woff2); }
-@font-face { font-family: Fraunces; font-weight: 600; src: url(fonts/fraunces-latin-600-normal.woff2); }
-@font-face { font-family: Fraunces; font-weight: 800; src: url(fonts/fraunces-latin-800-normal.woff2); }
-@font-face { font-family: Inter; font-weight: 400; src: url(fonts/inter-latin-400-normal.woff2); }
-@font-face { font-family: Inter; font-weight: 400; font-style: italic; src: url(fonts/inter-latin-400-italic.woff2); }
-@font-face { font-family: Inter; font-weight: 600; src: url(fonts/inter-latin-600-normal.woff2); }
-@font-face { font-family: JBMono; font-weight: 400; src: url(fonts/jetbrains-mono-latin-400-normal.woff2); }
-@font-face { font-family: JBMono; font-weight: 500; src: url(fonts/jetbrains-mono-latin-500-normal.woff2); }
+@font-face { font-family: Literata; font-weight: 300; src: url(fonts/literata-latin-300-normal.woff2); }
+@font-face { font-family: Literata; font-weight: 400; src: url(fonts/literata-latin-400-normal.woff2); }
+@font-face { font-family: Literata; font-weight: 400; font-style: italic; src: url(fonts/literata-latin-400-italic.woff2); }
+@font-face { font-family: Literata; font-weight: 600; src: url(fonts/literata-latin-600-normal.woff2); }
+@font-face { font-family: Frag; font-weight: 400; src: url(fonts/fragment-mono-latin-400-normal.woff2); }
 
-:root { --ink: #1d1d1b; --muted: #5f5f5e; --soft: #989897; --accent: #c2622d;
-        --chip: #f2f1ee; --chip-line: #d9d6cf; --rule: #d1d1d1; }
+:root { --paper: #f3f0e8; --ink: #182023; --ink-2: #4a5552; --ink-3: #7b847e;
+        --rule: #cdd0c6; --rule-2: #a9aea3; --accent: #5d6a22;
+        --slate: #161d1f; --bone: #e0d9c8; --bone-2: #aab1a7; --lichen: #bcc77c; }
 
-@page { size: A4; margin: 13mm 15mm 14mm 15mm;
+@page { size: A4; margin: 12mm 14mm 13mm 14mm; background: var(--paper);
   @bottom-left { content: element(footl); }
   @bottom-right { content: element(footr); } }
 .footl { position: running(footl); }
 .footr { position: running(footr); }
-.footl, .footr { font: 400 6.4pt JBMono; letter-spacing: .14em; text-transform: uppercase; color: var(--soft); }
+.footl, .footr { font: 400 6pt Frag; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
 
-html { font: 400 8.3pt/1.42 Inter; color: var(--ink); }
+html { font: 400 8.2pt/1.42 Literata; color: var(--ink); }
 body { margin: 0; }
 b { font-weight: 600; }
 
-header { display: flex; justify-content: space-between; align-items: flex-end;
-  padding-bottom: 7pt; border-bottom: 1.1pt solid var(--ink); }
-h1 { margin: 0; font: 300 23pt/1.05 Fraunces; letter-spacing: -.01em; }
-h1 b { font-weight: 800; }
-.headline { margin-top: 5pt; font: 500 6.6pt JBMono; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
-.contact { text-align: right; white-space: nowrap; font: 400 6.9pt/1.75 Mono; color: var(--ink); }
-.contact div:first-child { color: var(--muted); }
+.top { background: var(--slate); color: var(--bone); padding: 7pt 12pt 11pt; }
+.bar { display: flex; justify-content: space-between; padding-bottom: 4pt; border-bottom: .5pt solid #3d4b4d;
+  font: 400 6pt Frag; letter-spacing: .18em; text-transform: uppercase; color: var(--bone-2); }
+.bar span:first-child { color: var(--lichen); }
+header { display: flex; justify-content: space-between; align-items: flex-end; padding-top: 10pt; }
+h1 { margin: 0; font: 300 27pt/1 Literata; letter-spacing: -.015em; color: var(--bone); }
+h1 b { font-weight: 600; }
+.headline { margin-top: 6pt; font: 400 6.6pt Frag; letter-spacing: .16em; text-transform: uppercase; color: var(--bone-2); }
+.headline i { font-style: normal; color: var(--lichen); }
+.contact { text-align: right; font: 400 6.8pt/1.8 Frag; color: var(--bone-2); white-space: nowrap; }
+.contact div:first-child { color: var(--lichen); }
+.spectrum { display: flex; height: 3pt; margin-bottom: 2pt; }
+.spectrum span { flex: 1; }
 
-.summary { margin: 8pt 0 0; font-size: 8.6pt; line-height: 1.45; }
+.row { display: flex; border-bottom: .5pt solid var(--rule); padding: 6.5pt 0; }
+.row:last-child { border-bottom: 0; }
+.label { flex: 0 0 27mm; font: 400 6.4pt Frag; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-2); padding-top: 2pt; }
+.label i { display: block; font-style: normal; color: var(--hue); margin-bottom: 1pt; }
+.label { border-left: 2pt solid var(--hue); padding-left: 5pt; }
+.body { flex: 1; }
 
-.sec { display: flex; align-items: center; margin: 10pt 0 6pt; }
-.sec .n { font: 500 6.8pt JBMono; letter-spacing: .2em; color: var(--accent); margin-right: 9pt; }
-.sec .t { font: 500 6.8pt JBMono; letter-spacing: .34em; text-transform: uppercase; margin-right: 9pt; }
-.sec .r { flex: 1; border-top: .6pt solid var(--rule); }
+.summary { margin: 0; font-size: 8.8pt; line-height: 1.48; }
+.summary b { font-weight: 600; }
 
-.block { border-left: 1.2pt solid var(--accent); padding-left: 10pt; }
-.item + .item { margin-top: 5pt; }
+.item + .item { margin-top: 4.5pt; }
 .ihead { display: flex; align-items: baseline; }
-.ihead h3 { margin: 0; font: 600 10.4pt/1.3 Fraunces; }
-.tag { margin-left: 7pt; padding: 1pt 4pt; background: var(--chip); border-radius: 2pt;
-  font: 400 6.1pt JBMono; color: var(--ink); }
-.period { margin-left: auto; font: 400 6.6pt JBMono; color: var(--muted); }
+.ihead h3 { margin: 0; font: 600 10pt/1.3 Literata; color: var(--hue); }
+.meta { margin-left: auto; padding-left: 10pt; font: 400 6.2pt Frag; letter-spacing: .04em; color: var(--ink-3); white-space: nowrap; }
+.tech { margin-left: auto; padding: .8pt 4pt; font: 400 6pt Frag; letter-spacing: .04em; white-space: nowrap;
+  color: var(--hue); border: .5pt solid var(--hue); }
+.sub { font: italic 400 8pt Literata; color: var(--ink-2); margin-left: 6pt; }
 ul { margin: 2pt 0 0; padding: 0; list-style: none; }
-li { padding-left: 10pt; text-indent: -10pt; margin: 0 0 1.2pt; }
-li::before { content: "◇"; display: inline-block; width: 10pt; text-indent: 0; font-family: "DejaVu Sans"; color: var(--accent); font-size: 7pt; }
+li { position: relative; padding-left: 9pt; margin: 0 0 1.3pt; }
+li::before { content: ""; position: absolute; left: 1pt; top: 4.2pt; width: 2.6pt; height: 2.6pt; background: var(--hue, var(--accent)); }
 
-.cols { display: flex; gap: 20pt; }
-.cols > div { flex: 1; }
-.edu { margin-bottom: 5pt; }
-.edu .top { display: flex; align-items: baseline; }
-.edu h3 { margin: 0; font: 600 10pt/1.3 Fraunces; }
-.edu h3 i { font: italic 300 8.6pt Fraunces; color: var(--muted); }
-.edu .row { display: flex; align-items: baseline; color: var(--muted); }
-.edu .row .period { margin-left: auto; }
-.edu .desc { font-style: italic; color: var(--muted); }
+.sk { margin: 0 0 1.5pt; }
+.sk h4 { display: inline-block; width: 22mm; margin: 0; font: 400 6pt Frag; letter-spacing: .16em; text-transform: uppercase; color: var(--hue); }
+.sk p { display: inline; margin: 0; }
 
-.lang { display: flex; align-items: baseline; padding: 4pt 0 4pt; border-bottom: .6pt solid var(--rule); }
-.lang h3 { margin: 0; font: 600 10pt Fraunces; }
-.lang span { margin-left: auto; font: 400 6.6pt JBMono; color: var(--muted); }
+.split { display: flex; gap: 0; }
+.split > .row { flex: 1; border-bottom: 0; }
+.split > .row + .row { margin-left: 14pt; }
+.split .label { flex-basis: 22mm; }
+.split > .row:first-child .label { flex-basis: 27mm; }
 
-.skrow { display: flex; align-items: baseline; margin-bottom: 3pt; }
-.skrow h4 { flex: 0 0 62pt; }
-.skrow .chips { flex: 1; display: block; }
-.skrow .chip { display: inline-block; margin: 0 3pt 3pt 0; }
-.sk h4 { margin: 0; font: 500 6.2pt JBMono; letter-spacing: .24em; text-transform: uppercase; color: var(--accent); }
-.chips { display: flex; flex-wrap: wrap; gap: 3pt; }
-.chip { padding: 1.6pt 4.5pt; background: var(--chip); border: .5pt solid var(--chip-line); border-radius: 2pt;
-  font: 400 6.4pt JBMono; }
+.lang, .edu { display: flex; align-items: baseline; margin-bottom: 3pt; }
+.lang span, .edu .meta { margin-left: auto; }
+.lang span { font: 400 6.2pt Frag; color: var(--ink-3); }
+.edu { flex-wrap: wrap; margin-bottom: 2.5pt; }
+.edu h3 { margin: 0; flex: 1; font: 400 8.2pt Literata; }
+.edu .inst i { color: var(--ink-3); }
+.edu .meta, .lang span { color: var(--hue); }
+.edu .inst { flex: 0 0 100%; font-size: 7.4pt; color: var(--ink-2); }
+.lang { margin-bottom: 2pt; }
 """
 
 
@@ -98,8 +111,15 @@ def e(s: str) -> str:
     return escape(s, quote=True)
 
 
-def section(n: int, title: str) -> str:
-    return f'<div class="sec"><span class="n">{n:02d}</span><span class="t">{e(title)}</span><span class="r"></span></div>'
+def hue(i: int) -> str:
+    return HUES[i % len(HUES)]
+
+
+def row(n: int, label: str, body: str) -> str:
+    return (
+        f'<section class="row" style="--hue: {hue(n)}"><div class="label"><i>{n:02d}</i>{e(label)}</div>'
+        f'<div class="body">{body}</div></section>'
+    )
 
 
 def bullets(points: list[str]) -> str:
@@ -107,45 +127,44 @@ def bullets(points: list[str]) -> str:
 
 
 def render(cv: dict) -> str:
+    proj = "".join(
+        f'<div class="item" style="--hue: {hue(i)}"><div class="ihead"><h3>{e(p["title"])}</h3>'
+        f'<span class="tech">{e(p["tech"])}</span></div>{bullets(p["points"])}</div>'
+        for i, p in enumerate(cv["projects"], start=1)
+    )
+    skills = "".join(
+        f'<div class="sk" style="--hue: {hue(i)}"><h4>{e(k)}</h4><p>{" · ".join(e(s) for s in v)}</p></div>'
+        for i, (k, v) in enumerate(cv["skills"].items())
+    )
     exp = "".join(
-        f'<div class="item"><div class="ihead"><h3>{e(x["role"])}</h3><span class="tag">{e(x["place"])}</span>'
-        f'<span class="period">{e(x["period"])}</span></div>{bullets(x["points"])}</div>'
+        f'<div class="item"><div class="ihead"><h3>{e(x["role"])}</h3><span class="sub">{e(x["place"])}</span>'
+        f'<span class="meta">{e(x["period"])}</span></div>{bullets(x["points"])}</div>'
         for x in cv["experience"]
     )
-    proj = "".join(
-        f'<div class="item"><div class="ihead"><h3>{e(p["title"])}</h3><span class="tag">{e(p["tech"])}</span></div>'
-        f'{bullets(p["points"])}</div>'
-        for p in cv["projects"]
-    )
+    langs = "".join(f'<div class="lang">{e(l["name"])}<span>{e(l["level"])}</span></div>' for l in cv["languages"])
     edu = "".join(
-        f'<div class="edu"><div class="top"><h3>{e(d["degree"])}'
-        + (f' <i>({e(d["note"])})</i>' if d["note"] else "")
-        + f'</h3></div><div class="row"><span>{e(d["institution"])}</span><span class="period">{e(d["period"])}</span></div>'
-        + (f'<div class="desc">{e(d["description"])}</div>' if d["description"] else "")
-        + "</div>"
+        f'<div class="edu"><h3>{e(d["degree"])}</h3><span class="meta">{e(d["period"])}</span>'
+        + f'<span class="inst">{e(d["institution"])}'
+        + (f' <i>· {e(d["note"])}</i>' if d["note"] else "")
+        + "</span></div>"
         for d in cv["education"]
     )
-    langs = "".join(f'<div class="lang"><h3>{e(l["name"])}</h3><span>{e(l["level"])}</span></div>' for l in cv["languages"])
-    skill_rows = [
-        f'<div class="skrow"><h4>{e(k)}</h4><div class="chips">'
-        + "".join(f'<span class="chip">{e(s)}</span>' for s in v)
-        + "</div></div>"
-        for k, v in cv["skills"].items()
-    ]
-    half = (len(skill_rows) + 1) // 2
-    skills = f'<div>{"".join(skill_rows[:half])}</div><div>{"".join(skill_rows[half:])}</div>'
-
-    contact = "".join(f"<div>{e(c)}</div>" for c in cv["contact"])
+    headline = " · ".join(
+        f"<i>{e(part)}</i>" if i == 0 else e(part) for i, part in enumerate(cv["headline"].split(" · "))
+    )
+    contact = "".join(f"<div>{e(c.lstrip('↳ '))}</div>" for c in cv["contact"])
+    spectrum = "".join(f'<span style="background: {h}"></span>' for h in HUES)
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><style>{CSS}</style></head><body>
 <div class="footl">{e(cv["footer_left"])}</div><div class="footr">{e(cv["footer_right"])}</div>
-<header><div><h1>{e(cv["name_first"])} <b>{e(cv["name_last"])}</b></h1><div class="headline">{e(cv["headline"])}</div></div>
-<div class="contact">{contact}</div></header>
-<p class="summary">{cv["summary"]}</p>
-{section(1, "Technical Projects")}<div class="block">{proj}</div>
-<div class="sk">{section(2, "Technical Skills")}<div class="cols">{skills}</div></div>
-{section(3, "Experience")}<div class="block">{exp}</div>
-<div class="cols"><div>{section(4, "Languages")}{langs}</div>
-<div>{section(5, "Education")}{edu}</div></div>
+<div class="top"><div class="bar"><span>Curriculum Vitae</span><span>{e(cv["footer_right"])}</span></div>
+<header><div><h1>{e(cv["name_first"])} <b>{e(cv["name_last"])}</b></h1><div class="headline">{headline}</div></div>
+<div class="contact">{contact}</div></header></div>
+<div class="spectrum">{spectrum}</div>
+{row(0, "Profile", f'<p class="summary">{cv["summary"]}</p>')}
+{row(1, "Projects", proj)}
+{row(2, "Skills", skills)}
+{row(3, "Experience", exp)}
+<div class="split">{row(4, "Languages", langs)}{row(5, "Education", edu)}</div>
 </body></html>"""
 
 
