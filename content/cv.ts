@@ -124,9 +124,9 @@ export const cv: Cv = {
   ],
 
   skills: {
-    Languages: ["TypeScript", "Python", "Go", "C", "JavaScript"],
-    Backend: ["Hono", "FastAPI", "Node.js", "Express", "SQLite", "WebSocket"],
-    Frontend: ["React", "Next.js", "Tailwind", "React Flow", "MapLibre GL"],
+    Languages: ["TypeScript / JavaScript", "Python", "Go", "C"],
+    Backend: ["Node.js", "Python web services", "REST & WebSocket APIs", "SQL databases", "Real-time systems"],
+    Frontend: ["React", "Next.js", "Single-page apps", "Data visualisation", "Interactive maps"],
     "AI / Agents": ["OpenAI API", "Anthropic API", "LLM Agents", "ReAct", "Embeddings", "Speech-to-text"],
     Tools: ["Bun", "Git", "Docker", "Linux", "Bash", "Vercel"],
   },
