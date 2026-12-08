@@ -107,7 +107,7 @@ const ALL_SHEETS: SheetMeta[] = [
     id: "room",
     eggs: 3,
     name: "Room",
-    aria: "Interactive low-poly scene: a small bedroom at night lit by one warm lamp on a nightstand, with a wooden desk holding a beige CRT computer, a boombox cassette deck on a low cabinet, a wall shelf of books, a plant and tapes, a CRT television with a game console on a low stand, a rug, a window with the moon, and cassette tapes lying about. Drag a tape onto the deck and it loads, the reels turn and the deck plays an original loop. Drag the loaded tape out to eject it, or tap a tape to play it.",
+    aria: "Interactive low-poly scene: a lived-in living room with a big window on the back wall, where a whole day passes in two minutes: the sun crosses the sky over a city skyline, sets in orange, the city windows light up and the moon and stars come out. A big round orange sectional with a coffee table in the middle fills the floor under an arc lamp that switches on at dusk, a CRT television in the corner plays psychedelic animations with a game console on the floor, a beige computer sits on the floor beside a cushion, and a boombox cassette deck stands on a low cabinet under a shelf of books. Cassette tapes lie about. Drag a tape onto the deck and it loads, the reels turn and the deck plays an original loop. Drag the loaded tape out to eject it, or tap a tape to play it.",
     hint: "DRAG A TAPE ONTO THE DECK \u00b7 DRAG TO LOOK",
   },
 ];
