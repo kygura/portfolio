@@ -1,20 +1,22 @@
-/** Sheet · Room: a lived-in living room with a big window on the back wall. Outside, a day runs in two
- *  minutes: the sun climbs over the skyline, sets in orange, the city windows come on and the moon
- *  crosses a starry sky. The light in the room follows it, and an arc lamp over the couch comes on at
- *  dusk. A big round sectional with a coffee table in the middle takes up the floor, a CRT television
- *  in the corner plays its psychedelic loops, a beige computer sits on the floor with a cushion in
- *  front of it, and a boombox cassette deck stands on a low cabinet by the window. Fourteen cassettes
- *  lie about the room.
+/** Sheet · Room: a 1970s living room high above a beach. The back wall is all sliding glass onto a
+ *  balcony with an iron railing and a striped awning; past it the sea runs to the horizon, waves roll
+ *  onto the sand under beach umbrellas, a headland with a lighthouse closes the bay on the left and a
+ *  sailboat drifts by. A day goes by in a couple of minutes, most of it in sun: the light pours in
+ *  across the parquet, the sun sets into the sea, then the moon, the stars and the lighthouse beam.
+ *
+ *  Inside: a low orange sofa facing the view on a shag rug, a teak coffee table, a swivel lounge chair,
+ *  a mushroom lamp that comes on at dusk, a wood console television playing its psychedelic loops with
+ *  a lava lamp on top, a teak credenza carrying a silver cassette deck, two floor speakers, a sunburst
+ *  mirror and a macramé hanger. Fourteen cassettes lie about the room.
  *
  *  Tapes can be picked up. Press one and drag: it lifts, turns to face you and follows the pointer on
  *  a plane through the deck. Let go over the deck's door and it flies in and plays one of the synth
  *  loops in room-audio/. Drag the loaded tape out and let go elsewhere to eject it; a tap on a tape
- *  loads it, a tap on the deck pauses or resumes. The reels turn and the level lights follow the music.
+ *  loads it, a tap on the deck pauses or resumes. The reels turn, the level lights and the speaker
+ *  cones follow the music.
  *
- *  The room has its own material: the PS1 vertex snap and affine textures of the shared one, but with
- *  the lamp, the two screens and the window lit per pixel, so a pool of light can fall on a plain wall.
- *  Eggs: the lamp (it flickers out and back), the console (the television flashes) and the sun or
- *  moon in the window (half a day goes by in a few seconds). */
+ *  Eggs: the lamp (it flickers out and back), the television (it loses the signal) and the sun or moon
+ *  (half a day goes by in a few seconds). */
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { pulse, type PsxKit, type SceneDef, type V3 } from "./psx";
@@ -41,15 +43,19 @@ const SHELLS = ["#2b2930", "#3b3741", "#8d9099", "#1d1b20"];
 
 /* ---- room size and the main landmarks ---- */
 const HX = 7.2; // half width
-const BACK = -5.5; // back wall
+const BACK = -5.5; // back wall: the glass
 const FRONT = 5.5;
 const H = 5.8; // ceiling
-const CB = 1.3; // cabinet top
+const GX = 4.4; // half width of the glass
+const GT = 5.3; // top of the glass
+const BZ = -8.3; // outer edge of the balcony
 const TW = 0.9, TH = 0.58, TD = 0.09; // a cassette
-/** Seconds for one whole day outside the window. */
-const DAY = 120;
-/** Where in the day the scene opens: 0 midnight, 0.25 sunrise, 0.5 noon, 0.75 sunset. */
-const DAY0 = 0.64;
+/** Seconds for one whole day. */
+const DAY = 150;
+/** Share of the day the sun is up. */
+const SUNUP = 0.68;
+/** Where in the day the scene opens, on that same clock: early afternoon. */
+const DAY0 = 0.4;
 
 /* ---- the room's material: PS1 snap and affine UVs, per-pixel point lights ---- */
 const V = `
@@ -73,7 +79,7 @@ void main(){
 }`;
 const F = `
 uniform sampler2D uMap; uniform vec3 uTint; uniform vec3 uEmit; uniform float uUnlit; uniform float uGain; uniform float uAlpha; uniform float uCrt;
-uniform vec3 uAmb; uniform vec3 uMoonDir; uniform vec3 uMoonCol;
+uniform vec3 uAmb; uniform vec3 uSunDir; uniform vec3 uSunCol;
 uniform vec3 uL0; uniform vec3 uC0; uniform vec3 uL1; uniform vec3 uC1; uniform vec3 uL2; uniform vec3 uC2; uniform vec3 uR;
 varying vec3 vAff; varying vec3 vWP; varying vec3 vN; varying vec3 vCol;
 vec3 pt(vec3 P, vec3 N, vec3 L, vec3 C, float r){
@@ -91,10 +97,11 @@ void main(){
   } else {
     vec3 N = normalize(vN);
     if (!gl_FrontFacing) N = -N;
-    float low = mix(0.55, 1.0, smoothstep(0.0, 1.5, vWP.y));
+    float low = mix(0.6, 1.0, smoothstep(0.0, 1.5, vWP.y));
     float amb = (0.78 + 0.22 * N.y) * mix(1.0, low, 1.0 - abs(N.y));
-    vec3 l = uAmb * amb + uMoonCol * max(dot(N, -uMoonDir), 0.0);
-    // The shade throws light down more than sideways.
+    // Daylight comes in through the glass: the room gets darker toward the front wall.
+    float deep = mix(1.0, 0.72, smoothstep(-5.5, 5.5, vWP.z));
+    vec3 l = uAmb * amb * deep + uSunCol * max(dot(N, -uSunDir), 0.0);
     vec3 ld = vWP - uL0; float lh = abs(ld.y) / max(length(ld), 1e-3);
     vec3 lamp = pt(vWP, N, uL0, uC0, uR.x) * mix(0.5, 1.0, smoothstep(0.1, 0.75, lh));
     vec3 pl = lamp + pt(vWP, N, uL1, uC1, uR.y) + pt(vWP, N, uL2, uC2, uR.z);
@@ -104,52 +111,117 @@ void main(){
   c += uEmit;
   gl_FragColor = vec4(c, uAlpha);
 }`;
-/* The view out of the window, worked out per (big, blocky) pixel from the time of day:
-   sky colour, stars, drifting clouds, sun, moon and the skyline with its lit windows. */
-const F_SKY = `
-uniform sampler2D uCity; uniform float uP; uniform float uTime; uniform vec2 uAsp; uniform vec2 uGrid;
+/* The view from the balcony, drawn on one far plane in world units (blocky cells of 0.2): sky,
+   clouds, sun, moon and stars over the sea; waves, glints, foam and the beach below; the headland
+   and its lighthouse on the left, a far shore on the right and a sailboat crossing the bay. */
+const F_VIEW = `
+uniform float uP; uniform float uTime;
 varying vec3 vAff; varying vec3 vWP; varying vec3 vN; varying vec3 vCol;
 float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vn(vec2 p){
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
 }
+vec3 shade(vec3 c, float day, float tw){
+  c = mix(c * vec3(0.2, 0.22, 0.38), c, day);
+  return mix(c, c * vec3(1.12, 0.76, 0.6), tw * 0.6);
+}
+void umbrella(inout vec3 c, vec2 w, vec2 at, vec3 a, vec3 b, float day, float tw){
+  vec2 d = w - at;
+  if (abs(d.x) < 0.12 && d.y < 0.0 && d.y > -0.9) c = shade(vec3(0.85, 0.83, 0.78), day, tw);
+  if (length(d * vec2(1.0, 1.7)) < 0.95 && d.y >= 0.0) c = shade(mod(floor(d.x / 0.32), 2.0) < 1.0 ? a : b, day, tw);
+  if (d.y < -0.6 && d.y > -1.0 && d.x > 0.3 && d.x < 1.5) c = shade(b * 0.9 + 0.1, day, tw);
+}
 void main(){
-  vec2 cell = floor(vAff.xy / vAff.z * uGrid);
-  vec2 uv = (cell + 0.5) / uGrid;
+  const float PX = 0.2, YH = 3.2;
+  vec2 cell = floor(vWP.xy / PX);
+  vec2 w = (cell + 0.5) * PX;
+  float x = w.x, y = w.y, T = uTime;
   float A = 6.2831853 * (uP - 0.25);
   float e = sin(A);
   float day = smoothstep(-0.18, 0.28, e);
   float tw = exp(-e * e / 0.035);
-  float y = uv.y;
-  vec3 nightC = mix(vec3(0.16, 0.17, 0.38), vec3(0.02, 0.03, 0.10), smoothstep(0.15, 1.0, y));
-  vec3 dayC = mix(vec3(0.78, 0.90, 0.98), vec3(0.24, 0.54, 0.92), smoothstep(0.1, 1.0, y));
-  vec3 duskC = mix(vec3(1.0, 0.56, 0.30), vec3(0.34, 0.20, 0.50), smoothstep(0.1, 0.85, y));
-  vec3 c = mix(nightC, dayC, day);
-  c = mix(c, duskC, tw * 0.8);
+  float night = 1.0 - day;
   float s = h21(cell);
-  c += vec3(step(0.986, s) * (1.0 - day) * (1.0 - tw * 0.7) * (0.55 + 0.45 * sin(uTime * 3.0 + s * 90.0))) * smoothstep(0.25, 0.4, y);
-  vec2 sunP = vec2(0.5 - 0.42 * cos(A), 0.2 + 0.7 * e);
-  vec2 moonP = vec2(0.5 + 0.42 * cos(A), 0.2 - 0.7 * e);
-  float sd = length((uv - sunP) * uAsp);
-  vec3 sunC = mix(vec3(1.0, 0.5, 0.22), vec3(1.0, 0.97, 0.84), smoothstep(0.0, 0.4, e));
-  c += sunC * (smoothstep(0.056, 0.046, sd) * 1.2 + 0.3 * exp(-sd * 8.0));
-  vec2 dm = (uv - moonP) * uAsp; float md = length(dm);
-  float crater = step(0.62, vn(dm * 70.0 + 3.0));
-  c = mix(c, mix(vec3(0.97, 0.95, 0.86), vec3(0.78, 0.76, 0.66), crater), smoothstep(0.042, 0.034, md) * (1.0 - day * 0.55));
-  c += vec3(0.6, 0.7, 1.0) * 0.16 * exp(-md * 10.0) * (1.0 - day);
-  vec2 cp = vec2(uv.x * uAsp.x * 2.6 + uTime * 0.025, uv.y * 5.0);
+
+  /* sky */
+  float sy = clamp((y - YH) / 7.0, 0.0, 1.0);
+  vec3 c = mix(mix(vec3(0.14, 0.16, 0.36), vec3(0.03, 0.04, 0.12), sy), mix(vec3(0.86, 0.93, 0.97), vec3(0.28, 0.58, 0.92), sy), day);
+  c = mix(c, mix(vec3(1.0, 0.58, 0.3), vec3(0.42, 0.24, 0.5), sy), tw * 0.85);
+  vec3 haze = mix(mix(vec3(0.14, 0.16, 0.36), vec3(0.86, 0.93, 0.97), day), vec3(1.0, 0.62, 0.34), tw * 0.85);
+  c += vec3(step(0.988, s) * night * (1.0 - tw * 0.7) * (0.55 + 0.45 * sin(T * 3.0 + s * 90.0))) * smoothstep(YH + 0.6, YH + 1.6, y);
+  vec2 sunP = vec2(-12.0 * cos(A), YH + 5.2 * e);
+  vec2 moonP = vec2(12.0 * cos(A), YH - 5.2 * e);
+  vec3 sunC = mix(vec3(1.0, 0.48, 0.2), vec3(1.0, 0.97, 0.86), smoothstep(0.0, 0.4, e));
+  float sd = length(w - sunP);
+  c += sunC * (smoothstep(0.75, 0.6, sd) * 1.2 + 0.35 * exp(-sd * 0.9));
+  float md = length(w - moonP);
+  float cr = step(0.62, vn((w - moonP) * 3.0 + 3.0));
+  c = mix(c, mix(vec3(0.97, 0.95, 0.86), vec3(0.78, 0.76, 0.66), cr), smoothstep(0.6, 0.48, md) * (1.0 - day * 0.55));
+  c += vec3(0.6, 0.7, 1.0) * 0.15 * exp(-md * 1.2) * night;
+  vec2 cp = vec2(x * 0.09 + T * 0.03, y * 0.5);
   float cl = vn(cp) * 0.6 + vn(cp * 2.1 + 7.0) * 0.4;
-  cl = smoothstep(0.56, 0.74, cl) * smoothstep(0.32, 0.55, y) * (1.0 - smoothstep(0.86, 1.0, y));
-  vec3 cloudC = mix(vec3(0.14, 0.16, 0.28), vec3(1.0), day);
-  cloudC = mix(cloudC, vec3(1.0, 0.6, 0.55), tw * 0.7);
+  cl = smoothstep(0.58, 0.76, cl) * smoothstep(YH + 1.2, YH + 3.0, y);
+  vec3 cloudC = mix(mix(vec3(0.16, 0.18, 0.3), vec3(1.0), day), vec3(1.0, 0.64, 0.55), tw * 0.7);
   c = mix(c, cloudC, cl * 0.85);
-  vec4 city = texture2D(uCity, uv);
-  vec3 bld = mix(vec3(0.04, 0.05, 0.12), vec3(0.45, 0.53, 0.64), day);
-  bld = mix(bld, vec3(0.24, 0.14, 0.26), tw * 0.6);
-  bld *= 0.85 + 0.3 * city.b;
-  float on = step(0.3, h21(cell + floor(uTime * 0.15 + s * 4.0))) * smoothstep(0.35, 0.0, day + tw * 0.2);
-  c = mix(c, bld + vec3(1.0, 0.8, 0.45) * city.g * on, city.r);
+
+  /* sea and beach */
+  float shore = -1.4 + 0.45 * sin(x * 0.13) + 0.25 * sin(x * 0.37 + 1.0) + 0.3 * sin(T * 0.7 + x * 0.04);
+  if (y < YH) {
+    float k = clamp((YH - y) / (YH - shore), 0.0, 1.0);
+    vec3 deep = mix(vec3(0.03, 0.06, 0.16), vec3(0.08, 0.36, 0.62), day);
+    vec3 near = mix(vec3(0.05, 0.12, 0.2), vec3(0.2, 0.74, 0.74), day);
+    vec3 sea = mix(deep, near, k * k);
+    sea = mix(sea, sea * vec3(1.3, 0.75, 0.6) + vec3(0.15, 0.05, 0.0), tw * 0.6);
+    sea = mix(haze, sea, smoothstep(0.0, 0.07, k));
+    float f = 1.0 / (YH - y + 0.5);
+    float band = sin(f * 26.0 - T * 1.3 + sin(x * 0.25 + f * 3.0) * 1.2);
+    sea += vec3(0.85, 0.95, 1.0) * step(0.95, band) * step(0.45, h21(floor(cell * 0.5))) * (0.15 + 0.5 * k) * mix(0.3, 1.0, day);
+    float gw = 0.4 + 2.4 * k;
+    sea += sunC * step(abs(x - sunP.x), gw) * step(0.72, h21(cell + floor(T * 5.0))) * 0.7 * smoothstep(-0.05, 0.2, e);
+    sea += vec3(0.75, 0.8, 0.95) * step(abs(x - moonP.x), gw * 0.6) * step(0.82, h21(cell + floor(T * 3.0))) * 0.5 * smoothstep(0.0, 0.2, -e);
+    c = sea;
+    if (y < shore + 0.55 && step(0.35, vn(vec2(x * 1.5 + T, y * 4.0))) > 0.5) c = vec3(0.95, 0.97, 0.98) * mix(0.35, 1.0, day);
+    if (y < shore) {
+      vec3 sand = mix(vec3(0.86, 0.74, 0.52), vec3(0.96, 0.87, 0.67), smoothstep(shore - 1.5, shore - 5.0, y));
+      sand = mix(sand, vec3(0.64, 0.53, 0.38), smoothstep(shore - 1.1, shore, y) * 0.7);
+      sand *= 0.92 + 0.12 * h21(cell * 1.7);
+      c = shade(sand, day, tw);
+      umbrella(c, w, vec2(-5.2, -2.4), vec3(0.95, 0.45, 0.15), vec3(0.97, 0.94, 0.86), day, tw);
+      umbrella(c, w, vec2(0.8, -2.7), vec3(0.1, 0.6, 0.6), vec3(0.97, 0.94, 0.86), day, tw);
+      umbrella(c, w, vec2(6.4, -2.3), vec3(0.95, 0.8, 0.2), vec3(0.85, 0.25, 0.2), day, tw);
+    }
+  }
+
+  /* a sailboat crossing the bay */
+  float bx = mod(T * 0.18, 36.0) - 18.0;
+  vec2 bd = w - vec2(bx, YH - 0.75);
+  if (abs(bd.x) < 0.5 && bd.y > -0.2 && bd.y < 0.0) c = shade(vec3(0.9, 0.88, 0.84), day, tw);
+  if (bd.y >= 0.0 && bd.y < 1.3 && bd.x > -0.05 && bd.x < 0.5 * (1.0 - bd.y / 1.3)) c = shade(vec3(0.98, 0.96, 0.9), day, tw);
+  if (bd.y >= 0.0 && bd.y < 1.0 && bd.x < -0.05 && bd.x > -0.35 * (1.0 - bd.y / 1.0)) c = shade(vec3(0.9, 0.35, 0.2), day, tw);
+
+  /* the far shore on the right */
+  float fc = YH + 0.7 * smoothstep(7.0, 16.0, x) * (0.7 + 0.3 * vn(vec2(x * 0.4, 5.0)));
+  if (x > 7.0 && y < fc && y > YH - 0.15) c = mix(mix(vec3(0.2, 0.25, 0.4), vec3(0.55, 0.66, 0.72), day), haze, 0.45);
+
+  /* the headland on the left and its lighthouse */
+  float hl = YH - 0.1 + clamp(-x - 6.0, 0.0, 9.0) * 0.45 + (vn(vec2(x * 0.5, 2.0)) - 0.5) * 0.6 * step(x, -6.0);
+  if (x < -5.6 && y < hl && y > YH - 0.6) {
+    float k = hl - y;
+    vec3 hc = mix(vec3(0.36, 0.52, 0.24), vec3(0.74, 0.57, 0.38), max(smoothstep(0.25, 0.7, k) * step(0.4, vn(vec2(x * 1.3, y * 2.0))), smoothstep(1.0, 1.6, k) * 0.6));
+    c = mix(shade(hc, day, tw), haze, 0.22);
+    if (y < YH - 0.3) c = mix(c, vec3(0.95) * mix(0.35, 1.0, day), step(0.5, vn(vec2(x * 2.0 + T * 0.5, 3.0))));
+  }
+  vec2 L = vec2(-11.0, YH + 2.35 + 1.7);
+  vec2 ld = w - L;
+  if (abs(ld.x) < 0.3 && ld.y < -0.1 && ld.y > -1.9) c = shade(mod(floor(ld.y / 0.45), 2.0) < 1.0 ? vec3(0.95, 0.93, 0.9) : vec3(0.82, 0.22, 0.18), day, tw);
+  if (abs(ld.x) < 0.25 && abs(ld.y) < 0.15) c = mix(vec3(0.3, 0.3, 0.32), vec3(1.0, 0.92, 0.6), night * (0.6 + 0.4 * sin(T * 4.0)));
+  float la = atan(ld.y, ld.x) - T * 0.9;
+  la = atan(sin(la), cos(la));
+  float lr = length(ld);
+  c += vec3(1.0, 0.94, 0.7) * night * 0.35 * step(abs(la), 0.07) * step(0.3, lr) * max(0.0, 1.0 - lr / 16.0);
+  c += vec3(1.0, 0.9, 0.6) * night * 0.4 * exp(-lr * 1.5);
+
   gl_FragColor = vec4(c, 1.0);
 }`;
 
@@ -195,7 +267,7 @@ interface Surface {
 export function buildRoom(kit: PsxKit): SceneDef {
   const { U, rnd, view } = kit;
   const scene = new THREE.Scene();
-  const cam = new THREE.PerspectiveCamera(46, 16 / 9, 0.1, 80);
+  const cam = new THREE.PerspectiveCamera(46, 16 / 9, 0.1, 120);
   const audio = createAudio();
   const root = new THREE.Group();
   scene.add(root);
@@ -237,29 +309,32 @@ export function buildRoom(kit: PsxKit): SceneDef {
     const row = y >> 3, base = [0.9, 1.04, 0.95, 1.0][row];
     let k = base * (0.86 + rnd() * 0.2 + 0.07 * Math.sin(x * 0.45 + row * 3));
     if ((y & 7) === 0 || x === (row * 13 + 7) % 32) k *= 0.5;
-    return [160 * k, 112 * k, 76 * k];
+    return [170 * k, 116 * k, 72 * k];
   });
-  const tWall = pix(32, (x) => {
-    let k = 0.96 + rnd() * 0.06;
-    if (x % 16 < 3) k *= 0.93;
-    return [214 * k, 208 * k, 200 * k];
+  // Wood panelling: vertical boards with dark grooves.
+  const tPanel = pix(32, (x, y) => {
+    const xb = x % 8;
+    let k = 0.84 + 0.12 * Math.sin((y * 0.35 + 2.5 * Math.sin(x * 0.9 + (x >> 3) * 2)) * 1.1) + (rnd() - 0.5) * 0.08;
+    if (xb === 0) k *= 0.45;
+    return [150 * k, 98 * k, 58 * k];
   });
   const tWood = pix(32, (x, y) => {
     const k = 0.84 + 0.14 * Math.sin((y + 3 * Math.sin(x * 0.35)) * 0.9) + (rnd() - 0.5) * 0.1;
     return [186 * k, 132 * k, 88 * k];
   });
+  const tTile = pix(16, (x, y) => {
+    const k = 0.9 + rnd() * 0.14;
+    if ((x & 7) === 0 || (y & 7) === 0) return [196, 176, 150];
+    return [196 * k, 108 * k, 70 * k];
+  });
   const tFabric = pix(16, (x, y) => { const k = (((x + y) & 1) ? 0.93 : 1) * (0.93 + rnd() * 0.08); return [232 * k, 230 * k, 226 * k]; });
-  // A round rug in rings: CircleGeometry maps its disc onto the square, so the rings are centred.
-  const tRug = pix(64, (x, y) => {
-    const k = 0.92 + rnd() * 0.12;
-    const d = Math.hypot(x - 31.5, y - 31.5), a = Math.atan2(y - 31.5, x - 31.5);
-    if (d > 30) return [64 * k, 40 * k, 34 * k];
-    if (d > 27.5) return [222 * k, 196 * k, 150 * k];
-    if (d > 25.5) return [44 * k, 104 * k, 108 * k];
-    if (d > 19) return (Math.floor(a * 6 / Math.PI + d * 0.15) & 1) ? [206 * k, 108 * k, 64 * k] : [226 * k, 172 * k, 96 * k];
-    if (d > 17) return [44 * k, 104 * k, 108 * k];
-    if (d > 7) return (Math.floor(d / 2.5) & 1) ? [234 * k, 214 * k, 176 * k] : [210 * k, 186 * k, 150 * k];
-    return [190 * k, 84 * k, 60 * k];
+  // Corduroy: soft vertical ribs.
+  const tCord = pix(16, (x) => { const k = (x & 1 ? 0.84 : 1) * (0.94 + rnd() * 0.08); return [236 * k, 232 * k, 226 * k]; });
+  const tShag = pix(32, () => {
+    const r = rnd(), k = 0.75 + rnd() * 0.35;
+    if (r > 0.86) return [120 * k, 62 * k, 30 * k];
+    if (r > 0.66) return [226 * k, 150 * k, 60 * k];
+    return [204 * k, 110 * k, 44 * k];
   });
   const tShade = paint(4, 16, (g, w, h) => {
     for (let y = 0; y < h; y++) {
@@ -267,78 +342,28 @@ export function buildRoom(kit: PsxKit): SceneDef {
       g.fillStyle = `rgb(${Math.round(222 + 33 * k)},${Math.round(150 + 85 * k)},${Math.round(70 + 100 * k)})`;
       g.fillRect(0, y, w, 1);
     }
-    g.fillStyle = "rgba(120,60,20,0.25)";
-    g.fillRect(0, 0, 1, h);
-  }).tex;
-  // Skyline for the window: red is a building, green a window that can light up, blue a little shade.
-  const SKY_W = 168, SKY_H = 98;
-  const tCity = paint(SKY_W, SKY_H, (g, w, h) => {
-    g.fillStyle = "#000";
-    g.fillRect(0, 0, w, h);
-    const row = (base: number, lo: number, hi: number, shade: number, lit: boolean) => {
-      let x = -((rnd() * 6) | 0);
-      while (x < w) {
-        const bw = 6 + ((rnd() * 12) | 0), bh = lo + ((rnd() * (hi - lo)) | 0);
-        g.fillStyle = `rgb(255,0,${shade})`;
-        g.fillRect(x, h - base - bh, bw, bh + base);
-        if (rnd() > 0.7) g.fillRect(x + (bw >> 1), h - base - bh - 4, 1, 4);
-        if (lit) {
-          g.fillStyle = `rgb(255,255,${shade})`;
-          for (let wy = h - base - bh + 2; wy < h - 2; wy += 3) for (let wx = x + 1; wx < x + bw - 1; wx += 2) if (rnd() > 0.55) g.fillRect(wx, wy, 1, 1);
-        }
-        x += bw + ((rnd() * 3) | 0);
-      }
-    };
-    row(0, 10, 24, 0, true);
-    row(0, 4, 14, 160, true);
   }).tex;
   const tPoster = paint(32, 44, (g, w) => {
     const gr = g.createLinearGradient(0, 0, 0, 28);
-    gr.addColorStop(0, "#2a0a52");
-    gr.addColorStop(0.6, "#b0306c");
-    gr.addColorStop(1, "#ff8a50");
+    gr.addColorStop(0, "#f2d6a0");
+    gr.addColorStop(1, "#f2a65a");
     g.fillStyle = gr;
-    g.fillRect(0, 0, w, 28);
-    g.fillStyle = "#ffd95a";
-    g.beginPath();
-    g.arc(16, 22, 9, Math.PI, Math.PI * 2);
-    g.fill();
-    g.fillStyle = "#ff8a50";
-    for (let y = 18; y < 28; y += 3) g.fillRect(6, y, 20, 1);
-    g.fillStyle = "#170a2e";
-    g.fillRect(0, 28, w, 16);
-    g.strokeStyle = "#ff4fa3";
-    g.lineWidth = 1;
-    g.fillStyle = "#ff4fa3";
-    for (let y = 29; y < 44; y += 3) g.fillRect(0, y, w, 1);
-    for (let x = -24; x < 56; x += 8) {
+    g.fillRect(0, 0, w, 44);
+    // Stacked rainbow arcs, the decade's favourite print.
+    const cols = ["#7a3b1e", "#c9602e", "#e0a03a", "#9a9a3a"];
+    cols.forEach((c, i) => {
+      g.fillStyle = c;
       g.beginPath();
-      g.moveTo(16 + x * 0.12, 28);
-      g.lineTo(16 + x, 44);
-      g.stroke();
-    }
-    g.fillStyle = "#e8d6ff";
-    g.fillRect(6, 37, 20, 2);
-    g.fillRect(10, 40, 12, 1);
-  }).tex;
-  const tArt = paint(32, 24, (g, w, h) => {
-    const gr = g.createLinearGradient(0, 0, 0, h);
-    gr.addColorStop(0, "#2d8f9c");
-    gr.addColorStop(1, "#f2c780");
-    g.fillStyle = gr;
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = "#274a6e";
+      g.arc(16, 32, 14 - i * 3, Math.PI, Math.PI * 2);
+      g.fill();
+    });
+    g.fillStyle = "#f2d6a0";
     g.beginPath();
-    g.moveTo(0, 24); g.lineTo(9, 9); g.lineTo(18, 24);
+    g.arc(16, 32, 2, Math.PI, Math.PI * 2);
     g.fill();
-    g.fillStyle = "#1b3556";
-    g.beginPath();
-    g.moveTo(12, 24); g.lineTo(23, 6); g.lineTo(32, 24);
-    g.fill();
-    g.fillStyle = "#fff1c8";
-    g.beginPath();
-    g.arc(24, 5, 2.5, 0, Math.PI * 2);
-    g.fill();
+    g.fillStyle = "#7a3b1e";
+    g.fillRect(4, 36, 24, 2);
+    g.fillRect(8, 40, 16, 1);
   }).tex;
   const tGlow = keep(
     (() => {
@@ -356,27 +381,26 @@ export function buildRoom(kit: PsxKit): SceneDef {
       return t;
     })(),
   );
-  // The window's six panes as they fall on the floor.
-  const tPatch = paint(66, 44, (g) => {
+  // The four glass doors as they fall on the floor.
+  const tPatch = paint(64, 32, (g) => {
     g.fillStyle = "#000";
-    g.fillRect(0, 0, 66, 44);
+    g.fillRect(0, 0, 64, 32);
     g.fillStyle = "#fff";
-    for (const x of [1, 23, 45]) for (const [y, hh] of [[1, 15], [18, 25]]) g.fillRect(x, y, 20, hh);
+    for (const x of [1, 17, 33, 49]) g.fillRect(x, 1, 14, 30);
   }).tex;
   tPatch.wrapS = tPatch.wrapT = THREE.ClampToEdgeWrapping;
-  const mon = paint(64, 48, () => {});
   const tv = paint(64, 48, () => {});
 
   /* ---- lights and materials ---- */
   const LU = {
     uSnap: U.uSnap,
-    uAmb: { value: new THREE.Color(0.27, 0.31, 0.47) },
-    uMoonDir: { value: new THREE.Vector3(0.15, -0.55, 0.8).normalize() },
-    uMoonCol: { value: new THREE.Color(0.12, 0.17, 0.34) },
+    uAmb: { value: new THREE.Color(0.7, 0.68, 0.62) },
+    uSunDir: { value: new THREE.Vector3(0, -0.5, 1).normalize() },
+    uSunCol: { value: new THREE.Color(0.5, 0.45, 0.35) },
     uL0: { value: new THREE.Vector3() }, uC0: { value: new THREE.Color(0, 0, 0) },
     uL1: { value: new THREE.Vector3() }, uC1: { value: new THREE.Color(0, 0, 0) },
     uL2: { value: new THREE.Vector3() }, uC2: { value: new THREE.Color(0, 0, 0) },
-    uR: { value: new THREE.Vector3(3.6, 1.8, 2.8) },
+    uR: { value: new THREE.Vector3(3.4, 1.3, 2.8) },
   };
   const mk = (o: MOpt) =>
     new THREE.ShaderMaterial({
@@ -399,49 +423,40 @@ export function buildRoom(kit: PsxKit): SceneDef {
         uUv: { value: new THREE.Vector2(1, 1) },
       },
     });
-  const mFloor = mk({ map: tPlank, tint: "#c0916a", planar: 0.5 });
-  const mWall = mk({ map: tWall, tint: "#e6c9a8", planar: 0.3 });
+  const mFloor = mk({ map: tPlank, tint: "#d7a274", planar: 0.5 });
+  const mPanel = mk({ map: tPanel, tint: "#ecc49c", planar: 0.35 });
   const mWood = mk({ map: tWood, tint: "#c2915f", planar: 0.6 });
+  const mTeak = mk({ map: tWood, tint: "#a8693c", planar: 0.8 });
   const mDark = mk({ map: tWood, tint: "#6f4c36", planar: 0.6 });
   const mPlain = mk({ map: tPlain });
+  const mOut = mk({ map: tPlain, gain: 1.15 });
+  const mTile = mk({ map: tTile, planar: 0.9, gain: 1.15 });
   const mFab = mk({ map: tFabric, planar: 1.6 });
-  const mCouch = mk({ map: tFabric, planar: 1.6, side: THREE.DoubleSide });
-  const mRug = mk({ map: tRug });
-  const mPoster = mk({ map: tPoster, gain: 1.35 });
-  const mArt = mk({ map: tArt, gain: 1.35 });
-  const WW = 7.0, WB = 0.95, WT = 5.0, WH = WT - WB, WY = (WB + WT) / 2, WX = 0;
-  const mSky = new THREE.ShaderMaterial({
+  const mCord = mk({ map: tCord, planar: 2.2 });
+  const mShag = mk({ map: tShag, planar: 1.4 });
+  const mPoster = mk({ map: tPoster, gain: 1.25 });
+  const mView = new THREE.ShaderMaterial({
     vertexShader: V,
-    fragmentShader: F_SKY,
-    uniforms: {
-      uSnap: U.uSnap,
-      uUv: { value: new THREE.Vector2(1, 1) },
-      uPlanar: { value: 0 },
-      uCity: { value: tCity },
-      uP: { value: DAY0 },
-      uTime: { value: 0 },
-      uAsp: { value: new THREE.Vector2(WW / WH, 1) },
-      uGrid: { value: new THREE.Vector2(SKY_W, SKY_H) },
-    },
+    fragmentShader: F_VIEW,
+    uniforms: { uSnap: U.uSnap, uUv: { value: new THREE.Vector2(1, 1) }, uPlanar: { value: 0 }, uP: { value: 0.5 }, uTime: { value: 0 } },
   });
   const mDouble = mk({ map: tPlain, side: THREE.DoubleSide });
-  const mBulbs = mk({ map: tPlain, unlit: true, gain: 1.2 });
-  const mShade = mk({ map: tShade, unlit: true, side: THREE.DoubleSide, tint: "#ffffff", gain: 1.15 });
-  const mMon = mk({ map: mon.tex, unlit: true, crt: true, gain: 1.15 });
+  const mShade = mk({ map: tShade, unlit: true, side: THREE.DoubleSide, tint: "#ffb070", gain: 1.1 });
   const mTv = mk({ map: tv.tex, unlit: true, crt: true, gain: 1.1 });
   const led = (hex: string) => mk({ map: tPlain, unlit: true, tint: hex, gain: 1.3 });
-  const mLedG = led("#5dff8a");
-  const mLedA = led("#ffb43a");
-  const mLedR = led("#ff4a3a");
   const mLedBoom = led("#ff4a3a");
+  const mDial = led("#ffb050");
+  const mLava = led("#ff5a2a");
+  const mBlob = led("#ffd23a");
   const mGlass = mk({ map: tPlain, unlit: true, tint: "#9fd7ff", add: true, alpha: 0.07 });
+  const mPane = mk({ map: tPlain, unlit: true, tint: "#cfe8ff", add: true, alpha: 0.05, side: THREE.DoubleSide });
   const glow = (hex: string, alpha: number) => mk({ map: tGlow, unlit: true, tint: hex, add: true, alpha });
-  const mHaloLamp = glow("#ff9a48", 0.34);
-  const mPoolLamp = glow("#ffa957", 0.4);
-  const mHaloSky = glow("#9db6ff", 0.3);
-  const mHaloMon = glow("#7dffb0", 0.05);
+  const mHaloLamp = glow("#ff9a48", 0.3);
+  const mPoolLamp = glow("#ffa957", 0.35);
+  const mHaloSky = glow("#ffd59a", 0.3);
+  const mHaloLava = glow("#ff6a3a", 0.12);
   const mHaloTv = glow("#8fb0ff", 0.14);
-  const mPatch = mk({ map: tPatch, unlit: true, tint: "#6f8fd8", add: true, alpha: 0.2 });
+  const mPatch = mk({ map: tPatch, unlit: true, tint: "#ffd59a", add: true, alpha: 0.25 });
 
   /* ---- geometry helpers ---- */
   const col = new THREE.Color();
@@ -466,11 +481,12 @@ export function buildRoom(kit: PsxKit): SceneDef {
       if (axisZ) geo.rotateX(Math.PI / 2);
       bat.add(prep(geo, c), m, x, axisZ ? y : y + h / 2, z);
     },
-    lathe: (m: THREE.Material, x: number, y: number, z: number, pts: [number, number][], seg: number, c = "#ffffff", p0 = 0, pl = Math.PI * 2) =>
-      bat.add(prep(new THREE.LatheGeometry(pts.map(([r, yy]) => new THREE.Vector2(r, yy)), seg, p0, pl), c), m, x, y, z),
+    lathe: (m: THREE.Material, x: number, y: number, z: number, pts: [number, number][], seg: number, c = "#ffffff") =>
+      bat.add(prep(new THREE.LatheGeometry(pts.map(([r, yy]) => new THREE.Vector2(r, yy)), seg), c), m, x, y, z),
     plane: (m: THREE.Material, x: number, y: number, z: number, w: number, h: number, rx = 0, ry = 0, sx = 1, sy = 1, c = "#ffffff") =>
       bat.add(prep(new THREE.PlaneGeometry(w, h, sx, sy), c), m, x, y, z, rx, ry, 0),
   });
+  type Tools = ReturnType<typeof tools>;
   const R = tools(kit.batcher());
   const { bx, cy, lathe, plane } = R;
   const dyn = (geo: THREE.BufferGeometry, mat: THREE.Material, parent: THREE.Object3D, x = 0, y = 0, z = 0, c = "#ffffff") => {
@@ -479,420 +495,337 @@ export function buildRoom(kit: PsxKit): SceneDef {
     parent.add(m);
     return m;
   };
-  /** A group stood on the floor at (x, z), its front (+z) turned by `yaw`. */
-  const turned = (x: number, z: number, yaw: number) => {
+  /** A group stood on the floor at (x, z), its front (+z) turned by `yaw`, built with its own batcher. */
+  const turned = (x: number, z: number, yaw: number, build: (t: Tools, g: THREE.Group) => void) => {
     const g = new THREE.Group();
     g.position.set(x, 0, z);
     g.rotation.y = yaw;
     root.add(g);
     g.updateMatrixWorld(true);
+    const t = tools(kit.batcher());
+    build(t, g);
+    t.bat.flush(g).forEach((m) => { m.frustumCulled = false; });
     return g;
   };
-  const flushInto = (t: ReturnType<typeof tools>, g: THREE.Object3D) => t.bat.flush(g).forEach((m) => { m.frustumCulled = false; });
+  /** Yaw that turns a group at (x, z) to face the point (tx, tz). */
+  const face = (x: number, z: number, tx: number, tz: number) => Math.atan2(tx - x, tz - z);
 
-  /* ---- shell: floor, walls with the window opening, ceiling, skirting ---- */
+  /* ---- the view: one far plane ---- */
+  const viewPlane = dyn(new THREE.PlaneGeometry(90, 40), mView, root, 0, 3, -34);
+  viewPlane.frustumCulled = false;
+
+  /* ---- shell: parquet, panelled walls, beamed ceiling ---- */
+  const sideW = HX - GX - 0.15;
   plane(mFloor, 0, 0, 0, HX * 2, FRONT - BACK, -Math.PI / 2, 0, 14, 11);
-  // back wall in four pieces around the window
-  const sideW = HX - WW / 2;
-  plane(mWall, -HX + sideW / 2, H / 2, BACK, sideW, H, 0, 0, 4, 5);
-  plane(mWall, HX - sideW / 2, H / 2, BACK, sideW, H, 0, 0, 4, 5);
-  plane(mWall, WX, WB / 2, BACK, WW, WB, 0, 0, 4, 1);
-  plane(mWall, WX, (WT + H) / 2, BACK, WW, H - WT, 0, 0, 4, 1);
-  plane(mWall, -HX, H / 2, 0, FRONT - BACK, H, 0, Math.PI / 2, 10, 5);
-  plane(mWall, HX, H / 2, 0, FRONT - BACK, H, 0, -Math.PI / 2, 10, 5);
-  plane(mWall, 0, H / 2, FRONT, HX * 2, H, 0, Math.PI, 12, 5);
-  plane(mPlain, 0, H, 0, HX * 2, FRONT - BACK, Math.PI / 2, 0, 1, 1, "#6a6078");
-  bx(mDark, -HX + sideW / 2, 0, BACK + 0.05, sideW, 0.34, 0.1);
-  bx(mDark, HX - sideW / 2, 0, BACK + 0.05, sideW, 0.34, 0.1);
-  bx(mDark, -HX + 0.05, 0, 0, 0.1, 0.34, FRONT - BACK);
-  bx(mDark, HX - 0.05, 0, 0, 0.1, 0.34, FRONT - BACK);
-  bx(mDark, 0, H - 0.18, BACK + 0.04, HX * 2, 0.18, 0.08, "#8c8296");
+  plane(mPanel, -HX + sideW / 2, H / 2, BACK, sideW, H, 0, 0, 3, 5);
+  plane(mPanel, HX - sideW / 2, H / 2, BACK, sideW, H, 0, 0, 3, 5);
+  plane(mPanel, 0, (GT + H) / 2, BACK, (GX + 0.15) * 2, H - GT, 0, 0, 6, 1);
+  plane(mPanel, -HX, H / 2, 0, FRONT - BACK, H, 0, Math.PI / 2, 10, 5);
+  plane(mPanel, HX, H / 2, 0, FRONT - BACK, H, 0, -Math.PI / 2, 10, 5);
+  plane(mPanel, 0, H / 2, FRONT, HX * 2, H, 0, Math.PI, 12, 5);
+  plane(mPlain, 0, H, 0, HX * 2, FRONT - BACK, Math.PI / 2, 0, 1, 1, "#f0e6d4");
+  for (const x of [-5.6, -2.8, 0, 2.8, 5.6]) bx(mDark, x, H - 0.26, 0, 0.3, 0.26, FRONT - BACK);
+  bx(mDark, -HX + sideW / 2, 0, BACK + 0.05, sideW, 0.28, 0.1);
+  bx(mDark, HX - sideW / 2, 0, BACK + 0.05, sideW, 0.28, 0.1);
+  bx(mDark, -HX + 0.05, 0, 0, 0.1, 0.28, FRONT - BACK);
+  bx(mDark, HX - 0.05, 0, 0, 0.1, 0.28, FRONT - BACK);
 
-  /* ---- the big window: sky, frame, mullions, a deep sill, sheer curtains ---- */
-  plane(mSky, WX, WY, BACK - 0.02, WW, WH);
-  const frameC = "#ece2d0";
-  bx(mWood, WX, WT, BACK + 0.06, WW + 0.32, 0.16, 0.16, frameC);
-  bx(mWood, WX - WW / 2 - 0.08, WB, BACK + 0.06, 0.16, WH, 0.16, frameC);
-  bx(mWood, WX + WW / 2 + 0.08, WB, BACK + 0.06, 0.16, WH, 0.16, frameC);
-  for (const s of [-1, 1]) bx(mWood, WX + (s * WW) / 6, WB, BACK + 0.05, 0.09, WH, 0.12, frameC);
-  const WM = WB + WH * 0.62;
-  bx(mWood, WX, WM - 0.045, BACK + 0.05, WW, 0.09, 0.12, frameC);
-  const SILL = WB;
-  bx(mWood, WX, SILL - 0.12, BACK + 0.2, WW + 0.6, 0.12, 0.42, frameC);
-  bx(mPlain, WX, 5.38, BACK + 0.26, WW + 1.4, 0.05, 0.05, "#b9a46a");
-  for (const s of [-1, 1]) {
-    for (let i = 0; i < 3; i++)
-      bx(mFab, WX + s * (WW / 2 - 0.05 - i * 0.2), 0.05, BACK + 0.48 + (i % 2) * 0.05, 0.22, 5.3, 0.08, ["#efe6d2", "#e4d9c2", "#f4ecdc"][i]);
+  /* ---- sliding glass doors: bronze frames, one door slid open ---- */
+  const BRZ = "#4a3a2c";
+  bx(mPlain, 0, GT, BACK, GX * 2 + 0.3, 0.16, 0.2, BRZ);
+  bx(mPlain, 0, 0, BACK, GX * 2 + 0.3, 0.08, 0.3, BRZ);
+  for (const x of [-GX, -GX / 2, 0, GX]) bx(mPlain, x, 0, BACK + (x === 0 ? 0.05 : 0), 0.1, GT, 0.12, BRZ);
+  bx(mPlain, GX / 2 - 0.05, 0, BACK - 0.08, 0.1, GT, 0.12, BRZ);
+  bx(mPlain, GX / 2 + 0.05, 0, BACK + 0.08, 0.1, GT, 0.12, BRZ);
+  for (const [x, z] of [[-GX * 0.75, BACK], [-GX * 0.25, BACK], [GX * 0.25, BACK - 0.06]]) {
+    plane(mPane, x, GT / 2, z, GX / 2 - 0.1, GT - 0.1);
+    bx(mPlain, x + GX / 4 - 0.14, 2.2, z + 0.08, 0.05, 0.5, 0.05, "#c8b07a");
   }
-  // potted succulents on the sill
-  for (const [x, c] of [[-1.9, "#c0623f"], [-1.55, "#e8dcc4"], [2.9, "#3d6a8a"]] as [number, string][]) {
-    lathe(mPlain, x, SILL, BACK + 0.22, [[0, 0], [0.1, 0], [0.13, 0.2], [0, 0.2]], 8, c);
-    for (let i = 0; i < 5; i++) {
-      const a = i * 1.3;
-      bx(mPlain, x + Math.cos(a) * 0.05, SILL + 0.18, BACK + 0.22 + Math.sin(a) * 0.05, 0.06, 0.14, 0.06, ["#5aa060", "#7ab868", "#3f8f4f"][i % 3], a, 0.3 * Math.sin(a), 0.3 * Math.cos(a));
-    }
-  }
+  // drapes gathered at each side
+  for (const s of [-1, 1])
+    for (let i = 0; i < 4; i++)
+      bx(mFab, s * (GX + 0.25 + i * 0.22), 0.08, BACK + 0.4 + (i % 2) * 0.06, 0.24, GT - 0.05, 0.1, ["#b8562a", "#c9682e", "#a84a24", "#c06030"][i]);
+  bx(mPlain, 0, GT + 0.12, BACK + 0.45, GX * 2 + 2.6, 0.06, 0.06, "#c8a24a");
 
-  /* ---- the round sectional, its rug and the coffee table ---- */
-  const CCX = 0.2, CCZ = -0.95, RI = 1.45, RO = 2.75, SEAT = 0.72;
-  const TVP = { x: -5.25, z: -3.95 };
-  const PH_TV = Math.atan2(TVP.x - CCX, TVP.z - CCZ); // the couch opens toward the television
-  const OPEN = 1.75;
-  const A0 = PH_TV + OPEN / 2, AL = Math.PI * 2 - OPEN;
-  const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
-  const inOpening = (x: number, z: number) => Math.abs(wrapA(Math.atan2(x - CCX, z - CCZ) - PH_TV)) < OPEN / 2;
-  R.bat.add(prep(new THREE.CircleGeometry(3.5, 32).rotateX(-Math.PI / 2)), mRug, CCX, 0.025, CCZ);
-  const COUCH = "#b8643a", CUSH = "#cf7c48", PIPE = "#8f4a2a";
-  lathe(mDark, CCX, 0, CCZ, [[RI + 0.12, 0], [RI + 0.12, 0.14], [RO - 0.12, 0.14], [RO - 0.12, 0]], 40, "#4a3326", A0, AL);
-  lathe(mCouch, CCX, 0, CCZ, [[RI, 0.14], [RI, 0.48], [RO - 0.42, 0.48], [RO - 0.42, 1.42], [RO - 0.32, 1.56], [RO - 0.1, 1.56], [RO, 1.44], [RO, 0.14], [RI, 0.14]], 40, COUCH, A0, AL);
-  const NC = 7, gap = 0.03;
-  for (let i = 0; i < NC; i++) {
-    const p0 = A0 + (AL * i) / NC + gap / 2, pl = AL / NC - gap;
-    lathe(mCouch, CCX, 0, CCZ, [[RI - 0.03, 0.46], [RI - 0.03, 0.64], [RI + 0.04, SEAT], [RO - 0.46, SEAT], [RO - 0.44, 0.48]], 6, CUSH, p0, pl);
-    lathe(mCouch, CCX, 0, CCZ, [[RO - 0.44, SEAT], [RO - 0.72, 0.8], [RO - 0.7, 1.3], [RO - 0.6, 1.42], [RO - 0.42, 1.42]], 6, CUSH, p0, pl);
-    // piping along the front edge of each seat
-    lathe(mCouch, CCX, 0, CCZ, [[RI - 0.035, 0.62], [RI - 0.035, 0.66]], 6, PIPE, p0, pl);
+  /* ---- the balcony: tiles, parapets, iron railing, an awning, a deck chair and a palm ---- */
+  plane(mTile, 0, 0, (BACK + BZ) / 2, GX * 2 + 0.6, BACK - BZ, -Math.PI / 2, 0, 6, 2);
+  bx(mOut, 0, -0.35, (BACK + BZ) / 2, GX * 2 + 0.8, 0.35, BACK - BZ + 0.1, "#efe8da");
+  for (const s of [-1, 1]) bx(mOut, s * (GX + 0.35), 0, (BACK + BZ) / 2, 0.15, 1.1, BACK - BZ, "#efe8da");
+  const IRON = "#24242a";
+  bx(mOut, 0, 1.05, BZ + 0.05, GX * 2 + 0.7, 0.07, 0.1, IRON);
+  bx(mOut, 0, 0.12, BZ + 0.05, GX * 2 + 0.7, 0.05, 0.06, IRON);
+  for (let x = -GX; x <= GX + 0.01; x += 0.36) {
+    bx(mOut, x, 0.15, BZ + 0.05, 0.035, 0.9, 0.035, IRON);
+    if (Math.round(x / 0.36) % 3 === 0) bx(mOut, x, 0.55, BZ + 0.05, 0.18, 0.18, 0.025, IRON, 0, 0, Math.PI / 4);
   }
-  const RM = (RI + RO) / 2;
-  for (const [ph, sgn] of [[A0, 1], [A0 + AL, -1]] as [number, number][]) {
-    const pa = ph + (sgn * 0.15) / RM;
-    bx(mCouch, CCX + Math.sin(pa) * (RM - 0.2), 0.14, CCZ + Math.cos(pa) * (RM - 0.2), RO - RI - 0.4, 0.82, 0.3, COUCH, pa - Math.PI / 2);
-    const pb = ph + (sgn * 0.15) / (RO - 0.2);
-    bx(mCouch, CCX + Math.sin(pb) * (RO - 0.21), 0.14, CCZ + Math.cos(pb) * (RO - 0.21), 0.42, 1.42, 0.3, COUCH, pb - Math.PI / 2);
+  bx(mOut, 0, H, (BACK + BZ) / 2, GX * 2 + 1.0, 0.3, BACK - BZ + 0.3, "#efe8da");
+  for (let i = 0; i < 24; i++) {
+    const x = -GX - 0.3 + (i + 0.5) * ((GX * 2 + 0.6) / 24);
+    bx(mOut, x, H - 0.48 - (i % 2) * 0.08, BZ - 0.05, (GX * 2 + 0.6) / 24, 0.5 + (i % 2) * 0.08, 0.04, i % 2 ? "#f2e8d2" : "#e0702e");
   }
-  // pillows leaning on the back, and a throw over it
-  const pillow = (ph: number, c: string, w = 0.55) =>
-    bx(mFab, CCX + Math.sin(ph) * (RO - 0.84), SEAT, CCZ + Math.cos(ph) * (RO - 0.84), w, 0.5, 0.16, c, ph);
-  pillow(A0 + 0.35, "#2f7f7a");
-  pillow(A0 + 0.75, "#e9dcc0", 0.45);
-  pillow(A0 + AL * 0.47, "#d9a63a");
-  pillow(A0 + AL * 0.53, "#2f7f7a", 0.45);
-  pillow(A0 + AL - 0.45, "#e9dcc0");
-  pillow(A0 + AL - 0.85, "#7a3f6a", 0.42);
-  lathe(mCouch, CCX, 0, CCZ, [[RO - 0.46, 1.3], [RO - 0.34, 1.6], [RO - 0.08, 1.6], [RO + 0.03, 1.44], [RO + 0.03, 0.62]], 5, "#3b5f8f", A0 + AL * 0.66, 0.5);
-  lathe(mCouch, CCX, 0, CCZ, [[RO + 0.035, 0.64], [RO + 0.035, 0.72]], 5, "#e9dcc0", A0 + AL * 0.66, 0.5);
-  // coffee table
-  const CT = 0.55;
-  cy(mWood, CCX, CT - 0.08, CCZ, 0.95, 0.95, 0.08, 18, "#d2a373");
-  cy(mDark, CCX, 0.06, CCZ, 0.28, 0.36, CT - 0.14, 10);
-  cy(mDark, CCX, 0.025, CCZ, 0.55, 0.6, 0.06, 12);
-  cy(mPlain, CCX + 0.42, CT, CCZ + 0.38, 0.13, 0.12, 0.24, 10, "#e8e2d4");
-  cy(mPlain, CCX + 0.42, CT + 0.23, CCZ + 0.38, 0.11, 0.11, 0.012, 10, "#3a2316");
-  lathe(mPlain, CCX - 0.38, CT, CCZ + 0.25, [[0, 0], [0.12, 0], [0.24, 0.12], [0.25, 0.14], [0, 0.04]], 10, "#2f7f7a");
-  for (const [dx, dz, c] of [[-0.42, 0.22, "#e0a03a"], [-0.32, 0.3, "#d8484a"], [-0.36, 0.18, "#e0a03a"]] as [number, number, string][]) cy(mPlain, CCX + dx, CT + 0.07, CCZ + dz, 0.07, 0.07, 0.11, 6, c);
-  bx(mPlain, CCX - 0.15, CT, CCZ - 0.5, 0.55, 0.025, 0.7, "#e8dcc4", 0.4);
-  bx(mPlain, CCX - 0.12, CT + 0.025, CCZ - 0.48, 0.55, 0.025, 0.7, "#4fa3d9", 0.15);
-
-  /* ---- arc floor lamp over the couch ---- */
-  const LB = new THREE.Vector3(3.3, 0.12, -3.85);
-  const LH = new THREE.Vector3(CCX + 0.25, 3.25, CCZ - 0.1);
-  cy(mPlain, LB.x, 0, LB.z, 0.36, 0.4, 0.12, 12, "#e8e2d4");
-  const arc = new THREE.QuadraticBezierCurve3(LB, new THREE.Vector3(2.5, 5.7, -2.9), LH);
-  R.bat.add(prep(new THREE.TubeGeometry(arc, 24, 0.045, 5)), mPlain, 0, 0, 0);
-  cy(mPlain, LH.x, LH.y - 0.25, LH.z, 0.03, 0.03, 0.27, 5, "#cfaa52");
-  const LAMP_Y = LH.y - 0.62;
-  const lampShade = dyn(new THREE.LatheGeometry([[0.62, 0], [0.55, 0.16], [0.36, 0.34], [0.1, 0.4], [0, 0.4]].map(([r, y]) => new THREE.Vector2(r, y)), 14), mShade, root, LH.x, LAMP_Y, LH.z);
-  LU.uL0.value.set(LH.x, LAMP_Y - 0.05, LH.z);
-
-  /* ---- cabinet with the deck, wall shelf above it ---- */
-  const CBX = 5.5;
-  bx(mWood, CBX, CB - 0.1, -4.78, 3.1, 0.1, 1.5);
-  bx(mWood, CBX, 0.14, -4.8, 3.0, CB - 0.24, 1.4);
-  bx(mDark, CBX, 0, -4.8, 2.9, 0.14, 1.3);
-  for (const x of [CBX - 0.75, CBX + 0.75]) {
-    bx(mWood, x, 0.28, -4.08, 1.38, 0.8, 0.05, "#d2a373");
-    bx(mPlain, x + (x < CBX ? 0.5 : -0.5), 0.6, -4.03, 0.07, 0.22, 0.05, "#c8a24a");
-  }
-  const SA = 3.95, SAT = SA + 0.12, SX = 5.55;
-  bx(mDark, SX, SA, -5.1, 3.0, 0.12, 0.8);
-  bx(mDark, SX - 1.2, SA - 0.3, -5.38, 0.08, 0.3, 0.12);
-  bx(mDark, SX + 1.2, SA - 0.3, -5.38, 0.08, 0.3, 0.12);
-  const bookCols = ["#a8352f", "#2e5f8f", "#d4a63a", "#3e7a4b", "#6a3f8f", "#d8d0bd", "#c9602e", "#2a2f44", "#8f3a5a", "#4a8f8a"];
-  let bxp = SX - 1.35;
-  for (let i = 0; i < 9; i++) {
-    const w = 0.12 + rnd() * 0.09, h = 0.55 + rnd() * 0.4, c = bookCols[(i * 3 + 1) % bookCols.length];
-    bx(mPlain, bxp + w / 2, SAT, -5.08, w, h, 0.5, c);
-    bx(mPlain, bxp + w / 2, SAT + h * 0.55, -4.82, w * 0.98, 0.05, 0.01, "#e8dfbf");
-    bxp += w + 0.01;
-  }
-  bx(mPlain, bxp + 0.28, SAT + 0.02, -5.08, 0.12, 0.8, 0.5, "#c9602e", 0, 0, -0.3);
-  lathe(mPlain, SX + 0.95, SAT, -5.1, [[0, 0], [0.2, 0], [0.27, 0.05], [0.3, 0.3], [0.33, 0.34], [0.33, 0.4], [0.22, 0.4], [0, 0.38]], 10, "#c0623f");
-  for (let i = 0; i < 9; i++) {
-    const a = i * 0.7 + 0.2, tilt = 0.25 + (i % 3) * 0.18;
-    bx(mPlain, SX + 0.95 + Math.cos(a) * 0.13, SAT + 0.35, -5.1 + Math.sin(a) * 0.13, 0.08, 0.7, 0.08, ["#3f8f4f", "#2f7a45", "#58a95b"][i % 3], 0, Math.sin(a) * tilt, -Math.cos(a) * tilt);
-  }
-
-  /* ---- big floor plant by the window ---- */
-  const PX = -4.25, PZ = -4.85;
-  lathe(mPlain, PX, 0, PZ, [[0, 0], [0.32, 0], [0.42, 0.7], [0.45, 0.74], [0, 0.72]], 10, "#e8dcc4");
-  cy(mDark, PX, 0.7, PZ, 0.05, 0.06, 1.0, 5);
-  for (let i = 0; i < 14; i++) {
-    const a = i * 2.4, hgt = 1.1 + (i % 5) * 0.32, reach = 0.35 + (i % 3) * 0.18;
-    const geo = new THREE.SphereGeometry(0.3, 5, 3).scale(1.3, 0.25, 0.7);
-    R.bat.add(prep(geo, ["#3f8f4f", "#2f7a45", "#58a95b", "#4a9a55"][i % 4], true), mPlain, PX + Math.cos(a) * reach, hgt, PZ + Math.sin(a) * reach * 0.8, 0, -a, 0.35);
-  }
-
-  /* ---- walls: posters, art, the door, fairy lights ---- */
-  plane(mPoster, -5.45, 4.35, BACK + 0.02, 1.1, 1.5, 0, 0);
-  for (const [x, y, w, h] of [[-5.45, 5.12, 1.22, 0.08], [-5.45, 3.58, 1.22, 0.08], [-6.04, 4.35, 0.08, 1.5], [-4.86, 4.35, 0.08, 1.5]]) bx(mDark, x, y - h / 2, BACK + 0.04, w, h, 0.06);
-  plane(mArt, HX - 0.02, 3.4, -1.0, 1.5, 1.12, 0, -Math.PI / 2);
-  bx(mDark, HX - 0.04, 3.4 + 0.56, -1.0, 0.06, 0.08, 1.62);
-  bx(mDark, HX - 0.04, 3.4 - 0.64, -1.0, 0.06, 0.08, 1.62);
-  bx(mDark, HX - 0.04, 3.4 - 0.6, -1.78, 0.06, 1.2, 0.08);
-  bx(mDark, HX - 0.04, 3.4 - 0.6, -0.22, 0.06, 1.2, 0.08);
-  bx(mWood, -HX + 0.05, 0, 1.6, 0.1, 4.2, 2.0, "#8a6a4e");
-  cy(mPlain, -HX + 0.14, 2.0, 0.95, 0.07, 0.07, 0.07, 8, "#c8a24a");
-  plane(mPoster, -HX + 0.02, 3.4, -1.6, 1.0, 1.36, 0, Math.PI / 2);
-  const lightCols = ["#ffd27a", "#ff9ac8", "#ffd27a", "#9fe6ff"];
+  // deck chair: striped canvas on a wood frame
   {
-    const n = 34, x0 = -6.9, x1 = 6.9;
-    for (let i = 0; i <= n; i++) {
-      const u = i / n, x = x0 + (x1 - x0) * u;
-      R.bat.add(prep(new THREE.BoxGeometry(0.1, 0.1, 0.1), lightCols[i % 4]), mBulbs, x, 5.62 - Math.abs(Math.sin(u * Math.PI * 3)) * 0.22, BACK + 0.14);
+    const x = 2.4, z = -7.2;
+    for (const s of [-1, 1]) {
+      bx(mOut, x + s * 0.35, 0, z + 0.2, 0.05, 0.9, 0.05, "#c2915f", 0, -0.5);
+      bx(mOut, x + s * 0.35, 0, z - 0.3, 0.05, 0.7, 0.05, "#c2915f", 0, 0.6);
+    }
+    bx(mOut, x, 0.3, z - 0.05, 0.66, 0.04, 1.1, "#e0702e", 0, -0.75);
+    for (let i = 0; i < 3; i++) bx(mOut, x - 0.22 + i * 0.22, 0.31, z - 0.05, 0.1, 0.045, 1.1, "#f2e8d2", 0, -0.75);
+    cy(mOut, x - 1.0, 0, z, 0.22, 0.22, 0.5, 8, "#efe8da");
+    cy(mOut, x - 1.0, 0.5, z, 0.06, 0.05, 0.18, 6, "#ffb43a");
+  }
+  // potted palm
+  {
+    const x = -3.4, z = -7.3;
+    lathe(mOut, x, 0, z, [[0, 0], [0.32, 0], [0.42, 0.62], [0.46, 0.66], [0, 0.64]], 10, "#c0623f");
+    cy(mOut, x, 0.6, z, 0.07, 0.09, 1.4, 5, "#8a6a4e");
+    for (let i = 0; i < 9; i++) {
+      const a = i * 0.7;
+      bx(mOut, x + Math.cos(a) * 0.45, 1.95 - (i % 3) * 0.08, z + Math.sin(a) * 0.45, 0.95, 0.03, 0.26, ["#3f8f4f", "#2f7a45", "#58a95b"][i % 3], -a, 0, -0.45 * (i % 2 ? 1 : 0.6));
     }
   }
 
-  /* ---- boombox on the cabinet ---- */
+  /* ---- shag rug, the sofa, the coffee table ---- */
+  plane(mShag, -0.4, 0.02, -1.1, 6.4, 4.6, -Math.PI / 2, 0, 6, 4);
+  const SX0 = -0.6, SZ0 = 0.55, SEAT = 0.67;
+  const SOFA = "#c65a24", CUSH = "#d26a2c";
+  bx(mDark, SX0, 0, SZ0, 4.0, 0.12, 1.2);
+  bx(mCord, SX0, 0.12, SZ0, 4.3, 0.3, 1.35, SOFA);
+  for (let i = 0; i < 3; i++) {
+    const x = SX0 - 1.3 + i * 1.3;
+    bx(mCord, x, 0.42, SZ0 - 0.12, 1.27, 0.25, 1.05, CUSH);
+    bx(mCord, x, 0.48, SZ0 + 0.47, 1.27, 0.72, 0.32, CUSH, 0, 0.15);
+  }
+  bx(mCord, SX0, 0.12, SZ0 + 0.62, 4.3, 0.98, 0.14, SOFA);
+  for (const s of [-1, 1]) bx(mCord, SX0 + s * 2.05, 0.12, SZ0, 0.3, 0.62, 1.35, SOFA);
+  bx(mFab, SX0 - 1.65, SEAT, SZ0 + 0.18, 0.5, 0.45, 0.16, "#7a8a2e", 0, -0.2, 0.15);
+  bx(mFab, SX0 + 1.6, SEAT, SZ0 + 0.2, 0.48, 0.45, 0.16, "#e9dcc0", 0, -0.2, -0.2);
+  bx(mFab, SX0 + 1.15, SEAT, SZ0 + 0.22, 0.42, 0.4, 0.16, "#7a3b1e", 0, -0.2, 0.1);
+  // a crochet throw over the back
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++)
+    bx(mFab, SX0 + 1.0 + i * 0.22, 0.86 - j * 0.24, SZ0 + 0.7 + j * 0.03, 0.21, 0.23, 0.04, ["#e0a03a", "#7a8a2e", "#c9602e", "#e9dcc0", "#7a3b1e"][(i + j * 2) % 5]);
+  // coffee table
+  const CTX = -0.6, CTZ = -1.55, CT = 0.46;
+  bx(mTeak, CTX, CT - 0.1, CTZ, 2.3, 0.1, 1.15);
+  bx(mTeak, CTX, 0.12, CTZ, 2.0, 0.04, 0.9);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(mTeak, CTX + sx * 1.0, 0, CTZ + sz * 0.45, 0.08, CT - 0.1, 0.08, "#ffffff", 0, sz * 0.08, -sx * 0.08);
+  lathe(mPlain, CTX + 0.55, CT, CTZ + 0.1, [[0, 0], [0.12, 0], [0.26, 0.12], [0.27, 0.14], [0, 0.05]], 10, "#d88a2a");
+  for (const [dx, dz] of [[0.5, 0.05], [0.62, 0.15], [0.55, 0.2]]) cy(mPlain, CTX + dx, CT + 0.07, CTZ + dz, 0.07, 0.07, 0.1, 6, "#e07a20");
+  bx(mPlain, CTX + 0.2, 0.16, CTZ, 0.6, 0.04, 0.8, "#e8dcc4", 0.2);
+  bx(mPlain, CTX + 0.25, 0.2, CTZ + 0.02, 0.6, 0.03, 0.8, "#4fa3d9", -0.1);
+  cy(mPlain, CTX - 0.85, CT, CTZ + 0.25, 0.16, 0.13, 0.05, 10, "#b0d0c8");
+
+  /* ---- mushroom lamp by the sofa ---- */
+  const LP = new THREE.Vector3(-3.3, 0, 0.75);
+  cy(mPlain, LP.x, 0, LP.z, 0.32, 0.36, 0.08, 12, "#d8d4cc");
+  cy(mPlain, LP.x, 0.08, LP.z, 0.04, 0.04, 1.45, 6, "#d8d4cc");
+  const LAMP_Y = 1.45;
+  dyn(new THREE.LatheGeometry([[0.48, 0], [0.46, 0.1], [0.35, 0.26], [0.15, 0.36], [0, 0.38]].map(([r, y]) => new THREE.Vector2(r, y)), 14), mShade, root, LP.x, LAMP_Y, LP.z);
+  LU.uL0.value.set(LP.x, LAMP_Y - 0.05, LP.z);
+
+  /* ---- swivel lounge chair and ottoman ---- */
+  const CHX = 3.2, CHZ = -0.4;
+  const chairG = turned(CHX, CHZ, face(CHX, CHZ, -1.4, -4.5), ({ bx: b, cy: c }) => {
+    const MU = "#c99a2e";
+    c(mPlain, 0, 0, 0, 0.5, 0.55, 0.06, 12, "#2a2a2e");
+    c(mPlain, 0, 0.06, 0, 0.06, 0.06, 0.3, 6, "#9a9ea8");
+    b(mTeak, 0, 0.36, 0.05, 1.05, 0.1, 1.0);
+    b(mCord, 0, 0.46, 0.08, 0.95, 0.18, 0.9, MU);
+    b(mTeak, 0, 0.42, -0.5, 1.05, 1.1, 0.1, "#ffffff", 0, -0.32);
+    b(mCord, 0, 0.5, -0.4, 0.95, 0.95, 0.16, MU, 0, -0.32);
+    for (const s of [-1, 1]) b(mTeak, s * 0.55, 0.5, 0.0, 0.08, 0.35, 0.9);
+    c(mPlain, 0, 0, 1.15, 0.28, 0.32, 0.06, 10, "#2a2a2e");
+    c(mPlain, 0, 0.06, 1.15, 0.05, 0.05, 0.2, 6, "#9a9ea8");
+    b(mTeak, 0, 0.26, 1.15, 0.75, 0.08, 0.6);
+    b(mCord, 0, 0.34, 1.15, 0.68, 0.14, 0.54, MU);
+  });
+  const ottomanTop = chairG.localToWorld(new THREE.Vector3(0, 0.48, 1.15));
+
+  /* ---- floor pouf ---- */
+  const PF = new THREE.Vector3(-3.3, 0.5, 2.5);
+  cy(mFab, PF.x, 0, PF.z, 0.48, 0.5, PF.y, 12, "#7a8a2e");
+  cy(mFab, PF.x, PF.y - 0.02, PF.z, 0.42, 0.48, 0.04, 12, "#8a9a3a");
+
+  /* ---- teak credenza, the deck, a wall shelf, a crate of records ---- */
+  const CRX = 5.85, CRZ = -4.95, CRT = 1.05;
+  bx(mTeak, CRX, 0.3, CRZ, 2.45, CRT - 0.3, 0.95);
+  bx(mDark, CRX, CRT - 0.04, CRZ, 2.5, 0.05, 1.0);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(mTeak, CRX + sx * 1.1, 0, CRZ + sz * 0.38, 0.07, 0.3, 0.07);
+  for (const x of [CRX - 0.6, CRX + 0.6]) {
+    bx(mWood, x, 0.36, CRZ + 0.48, 1.14, 0.62, 0.03, "#d8a878");
+    for (let i = 0; i < 5; i++) bx(mWood, x, 0.4 + i * 0.12, CRZ + 0.5, 1.0, 0.02, 0.01, "#9a6a40");
+    bx(mPlain, x + (x < CRX ? 0.45 : -0.45), 0.55, CRZ + 0.51, 0.04, 0.22, 0.03, "#c8a24a");
+  }
+  const SHY = 3.05;
+  bx(mTeak, 5.85, SHY - 0.08, -5.25, 2.5, 0.08, 0.5);
+  for (const x of [4.9, 6.8]) bx(mDark, x, SHY - 0.35, -5.4, 0.06, 0.28, 0.2);
+  const bookCols = ["#a8352f", "#e0a03a", "#7a8a2e", "#c9602e", "#7a3b1e", "#d8d0bd", "#4a8f8a"];
+  for (let i = 0; i < 7; i++) bx(mPlain, 4.75 + i * 0.15, SHY, -5.25, 0.13, 0.5 + (i % 3) * 0.1, 0.4, bookCols[i]);
+  lathe(mPlain, 5.75, SHY, -5.25, [[0, 0], [0.15, 0], [0.18, 0.22], [0, 0.22]], 8, "#c0623f");
+  for (let i = 0; i < 3; i++) cy(mPlain, 5.7 + i * 0.05, SHY + 0.2, -5.25, 0.06, 0.06, 0.3 + i * 0.08, 6, "#4a8f55");
+  // records in a crate
+  bx(mWood, 4.85, 0, -3.45, 0.85, 0.55, 0.6, "#b88a58");
+  for (let i = 0; i < 9; i++) bx(mPlain, 4.5 + i * 0.085, 0.05, -3.45, 0.04, 0.62, 0.55, ["#e0a03a", "#2e5f8f", "#c9602e", "#1d1b20", "#e9dcc0", "#a8352f", "#7a8a2e", "#4fa3d9", "#7a3b1e"][i]);
+
+  /* ---- walls: sunburst mirror, poster, macramé ---- */
+  turned(HX - 0.02, -0.6, -Math.PI / 2, ({ bx: b, cy: c }) => {
+    const Y = 3.3;
+    c(mPlain, 0, Y, 0.05, 0.38, 0.38, 0.04, 14, "#c8a24a", true);
+    c(mOut, 0, Y, 0.08, 0.3, 0.3, 0.02, 14, "#cfe0e8", true);
+    for (let i = 0; i < 20; i++) {
+      const a = (i / 20) * Math.PI * 2, r = i % 2 ? 0.68 : 0.82;
+      b(mPlain, Math.cos(a) * (0.38 + r / 2 - 0.02), Y - 0.02 + Math.sin(a) * (0.38 + r / 2 - 0.02), 0.04, r, 0.04, 0.03, "#c8a24a", 0, 0, a);
+    }
+  });
+  plane(mPoster, -HX + 0.02, 3.4, -2.2, 1.0, 1.36, 0, Math.PI / 2);
+  for (const [z, y, d, h] of [[-2.2, 4.08, 1.1, 0.06], [-2.2, 2.66, 1.1, 0.06], [-2.75, 2.7, 0.06, 1.42], [-1.65, 2.7, 0.06, 1.42]]) bx(mDark, -HX + 0.04, y, z, 0.05, h, d);
+  {
+    const x = -3.95, z = -4.6, top = H - 0.26, pot = 3.3;
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + 0.4, ox = Math.cos(a) * 0.2, oz = Math.sin(a) * 0.2;
+      const len = top - pot - 0.3;
+      bx(mPlain, x + ox / 2, pot + 0.3, z + oz / 2, 0.025, len, 0.025, "#e8dcc4", 0, -oz * 0.5, ox * 0.5);
+    }
+    cy(mPlain, x, top - 0.1, z, 0.05, 0.05, 0.1, 6, "#c8a24a");
+    lathe(mPlain, x, pot, z, [[0, 0], [0.14, 0.02], [0.24, 0.24], [0.25, 0.3], [0, 0.28]], 8, "#e8dcc4");
+    for (let i = 0; i < 10; i++) {
+      const a = i * 2.2, r = 0.22 + (i % 3) * 0.04;
+      bx(mPlain, x + Math.cos(a) * r, pot - 0.25 - (i % 4) * 0.3, z + Math.sin(a) * r, 0.1, 0.55 + (i % 3) * 0.2, 0.05, ["#3f8f4f", "#58a95b"][i % 2], a);
+    }
+  }
+  // a tall plant in the corner by the poster
+  {
+    const x = -6.5, z = -0.6;
+    lathe(mPlain, x, 0, z, [[0, 0], [0.3, 0], [0.38, 0.6], [0.4, 0.64], [0, 0.62]], 10, "#e8dcc4");
+    for (let i = 0; i < 12; i++) {
+      const a = i * 2.4, hgt = 1.0 + (i % 5) * 0.3, reach = 0.3 + (i % 3) * 0.16;
+      R.bat.add(prep(new THREE.SphereGeometry(0.3, 5, 3).scale(1.3, 0.25, 0.7), ["#3f8f4f", "#2f7a45", "#58a95b", "#4a9a55"][i % 4], true), mPlain, x + Math.cos(a) * reach, hgt, z + Math.sin(a) * reach * 0.8, 0, -a, 0.35);
+    }
+  }
+
+  /* ---- floor speakers, one each side, turned to the sofa ---- */
+  const cones: THREE.Object3D[] = [];
+  for (const [x, z] of [[-6.55, -3.1], [6.55, -2.7]]) {
+    turned(x, z, face(x, z, SX0, SZ0 - 1), ({ bx: b, cy: c }, g) => {
+      b(mTeak, 0, 0, 0, 0.95, 0.12, 0.7, "#6f4c36");
+      b(mTeak, 0, 0.12, 0, 0.9, 1.6, 0.68);
+      b(mPlain, 0, 0.18, 0.345, 0.8, 1.48, 0.02, "#2a211a");
+      c(mPlain, 0, 1.4, 0.36, 0.1, 0.1, 0.03, 10, "#c8c4bc", true);
+      c(mPlain, 0, 1.4, 0.375, 0.05, 0.05, 0.02, 8, "#1c1c22", true);
+      c(mPlain, -0.2, 1.4, 0.36, 0.06, 0.06, 0.02, 8, "#8f8a80", true);
+      const w = new THREE.Group();
+      w.position.set(0, 0.75, 0.36);
+      w.userData.rest = 0.36;
+      g.add(w);
+      dyn(new THREE.CylinderGeometry(0.33, 0.12, 0.1, 14, 1, true).rotateX(Math.PI / 2), mDouble, w, 0, 0, 0, "#3a3430");
+      dyn(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 8).rotateX(Math.PI / 2), mPlain, w, 0, 0, 0.02, "#5a5248");
+      cones.push(w);
+    });
+  }
+
+  /* ---- the cassette deck on the credenza ---- */
   const deck = new THREE.Group();
-  deck.position.set(CBX, CB + 0.65, -4.85);
+  deck.position.set(CRX, CRT + 0.65, CRZ + 0.05);
   root.add(deck);
   const dbat = kit.batcher();
-  const dbx = (m: THREE.Material, x: number, y: number, z: number, w: number, h: number, d: number, c: string, rz = 0) =>
-    dbat.add(prep(new THREE.BoxGeometry(w, h, d), c), m, x, y, z, 0, 0, rz);
+  const dbx = (m: THREE.Material, x: number, y: number, z: number, w: number, h: number, d: number, c: string) =>
+    dbat.add(prep(new THREE.BoxGeometry(w, h, d), c), m, x, y, z);
   const dcy = (m: THREE.Material, x: number, y: number, z: number, r: number, h: number, seg: number, c: string) =>
     dbat.add(prep(new THREE.CylinderGeometry(r, r, h, seg).rotateX(Math.PI / 2), c), m, x, y, z);
-  dbx(mPlain, 0, 0, 0, 2.6, 1.3, 0.9, "#a3a9b1");
-  dbx(mPlain, -0.8, 0.75, 0, 0.1, 0.2, 0.12, "#2a2c31");
-  dbx(mPlain, 0.8, 0.75, 0, 0.1, 0.2, 0.12, "#2a2c31");
-  dbx(mPlain, 0, 0.9, 0, 1.7, 0.1, 0.12, "#2a2c31");
-  for (const sx of [-1, 1]) {
-    dbx(mPlain, sx * 0.925, 0, 0.48, 0.77, 1.18, 0.06, "#17191d");
-    dcy(mPlain, sx * 0.925, -0.12, 0.52, 0.32, 0.03, 14, "#a9adb3");
-    dcy(mPlain, sx * 0.925, 0.43, 0.51, 0.13, 0.03, 10, "#a9adb3");
-    dcy(mPlain, sx * 0.925, 0.43, 0.525, 0.09, 0.03, 10, "#0e0f12");
+  const SIL = "#c3c6cb";
+  dbx(mPlain, 0, 0, 0, 2.3, 1.3, 0.85, SIL);
+  dbx(mTeak, -1.18, 0, 0, 0.08, 1.34, 0.88, "#ffffff");
+  dbx(mTeak, 1.18, 0, 0, 0.08, 1.34, 0.88, "#ffffff");
+  dbx(mPlain, 0, 0.66, 0, 2.3, 0.02, 0.85, "#9a9da3");
+  // left: tuner window and dial; right: two knobs
+  dbx(mPlain, -0.85, 0.3, 0.43, 0.5, 0.22, 0.02, "#0b0a08");
+  dbx(mDial, -0.85, 0.3, 0.442, 0.44, 0.15, 0.005, "#ffffff");
+  dcy(mPlain, -0.85, -0.2, 0.46, 0.17, 0.08, 14, "#9a9da3");
+  dcy(mPlain, -0.85, -0.2, 0.5, 0.12, 0.02, 10, "#d8dadf");
+  for (const y of [0.25, -0.2]) {
+    dcy(mPlain, 0.85, y, 0.46, 0.14, 0.08, 12, "#9a9da3");
+    dcy(mPlain, 0.85, y, 0.5, 0.1, 0.02, 10, "#d8dadf");
   }
   // centre column: panel around the cassette well
-  dbx(mPlain, 0, 0.47, 0.475, 1.1, 0.36, 0.05, "#2b2e34");
-  dbx(mPlain, 0, -0.52, 0.475, 1.1, 0.26, 0.05, "#2b2e34");
-  dbx(mPlain, -0.54, -0.05, 0.475, 0.06, 0.68, 0.05, "#2b2e34");
-  dbx(mPlain, 0.54, -0.05, 0.475, 0.06, 0.68, 0.05, "#2b2e34");
-  dbx(mPlain, 0, -0.05, 0.4, 1.02, 0.7, 0.04, "#08090b");
-  dbx(mPlain, 0, 0.3, 0.5, 1.04, 0.03, 0.02, "#a9adb3");
-  dbx(mPlain, 0, -0.4, 0.5, 1.04, 0.03, 0.02, "#a9adb3");
-  dbx(mPlain, 0, 0.47, 0.502, 0.96, 0.2, 0.01, "#07120b");
-  dbx(mPlain, 0.98, 0.65, -0.3, 0.04, 1.0, 0.04, "#b9bcc2", 0.55);
+  dbx(mPlain, 0, 0.47, 0.425, 1.1, 0.36, 0.05, "#2b2e34");
+  dbx(mPlain, 0, -0.52, 0.425, 1.1, 0.26, 0.05, "#2b2e34");
+  dbx(mPlain, -0.54, -0.05, 0.425, 0.06, 0.68, 0.05, "#2b2e34");
+  dbx(mPlain, 0.54, -0.05, 0.425, 0.06, 0.68, 0.05, "#2b2e34");
+  dbx(mPlain, 0, -0.05, 0.35, 1.02, 0.7, 0.04, "#08090b");
+  dbx(mPlain, 0, 0.47, 0.452, 0.96, 0.2, 0.01, "#07120b");
   dbat.flush(deck);
   const meters: THREE.Mesh[] = [];
   const meterMats: THREE.ShaderMaterial[] = [];
   for (let i = 0; i < 8; i++) {
     const m = led("#1d2a1f");
     meterMats.push(m);
-    meters.push(dyn(new THREE.BoxGeometry(0.095, 0.1, 0.01), m, deck, -0.42 + i * 0.12, 0.47, 0.51));
+    meters.push(dyn(new THREE.BoxGeometry(0.095, 0.1, 0.01), m, deck, -0.42 + i * 0.12, 0.47, 0.46));
   }
-  dyn(new THREE.BoxGeometry(0.07, 0.07, 0.01), mLedBoom, deck, -0.45, -0.52 + 0.17, 0.505);
-  const keyDefs: [number, string][] = [[-0.4, "#7a2a2a"], [-0.2, "#9a9da3"], [0, "#c3c6cb"], [0.2, "#9a9da3"], [0.4, "#9a9da3"]];
+  dyn(new THREE.BoxGeometry(0.07, 0.07, 0.01), mLedBoom, deck, -0.45, -0.35, 0.455);
+  const keyDefs: [number, string][] = [[-0.4, "#7a2a2a"], [-0.2, "#9a9da3"], [0, "#d8dadf"], [0.2, "#9a9da3"], [0.4, "#9a9da3"]];
   const keys = keyDefs.map(([x, c]) => {
-    const k = dyn(new THREE.BoxGeometry(0.15, 0.12, 0.07), mPlain, deck, x, -0.55, 0.52, c);
+    const k = dyn(new THREE.BoxGeometry(0.15, 0.12, 0.07), mPlain, deck, x, -0.55, 0.47, c);
     k.userData.rest = k.position.z;
     return k;
   });
-  const cones = [-1, 1].map((sx) => {
-    const g = new THREE.Group();
-    g.position.set(sx * 0.925, -0.12, 0.52);
-    deck.add(g);
-    dyn(new THREE.CylinderGeometry(0.27, 0.1, 0.1, 12, 1, true).rotateX(Math.PI / 2), mDouble, g, 0, 0, 0.0, "#34373e");
-    dyn(new THREE.CylinderGeometry(0.1, 0.1, 0.03, 8).rotateX(Math.PI / 2), mPlain, g, 0, 0, 0.02, "#555a63");
-    return g;
-  });
-  const glass = dyn(new THREE.PlaneGeometry(1.02, 0.7), mGlass, deck, 0, -0.05, 0.512);
+  const glass = dyn(new THREE.PlaneGeometry(1.02, 0.7), mGlass, deck, 0, -0.05, 0.462);
   glass.renderOrder = 3;
   deck.updateMatrixWorld(true);
-  const wellW = deck.localToWorld(new THREE.Vector3(0, -0.05, 0.455));
+  const wellW = deck.localToWorld(new THREE.Vector3(0, -0.05, 0.405));
 
-  /* ---- television on a low stand in the corner, turned to the couch; console on the floor ---- */
-  const tvG = turned(TVP.x, TVP.z, Math.atan2(CCX - TVP.x, CCZ - TVP.z));
-  const TVt = tools(kit.batcher());
-  {
-    const { bx: b, cy: c } = TVt;
-    const ST = 0.72, CH = "#34363b";
-    b(mWood, 0, ST - 0.1, 0, 2.7, 0.1, 1.1);
-    b(mWood, -1.29, 0.1, 0, 0.12, ST - 0.2, 1.1);
-    b(mWood, 1.29, 0.1, 0, 0.12, ST - 0.2, 1.1);
-    b(mWood, 0, 0.1, 0, 2.6, 0.06, 1.1);
-    b(mDark, 0, 0.1, -0.52, 2.6, ST - 0.2, 0.05);
-    for (const x of [-1.15, 1.15]) for (const z of [-0.45, 0.45]) b(mDark, x, 0, z, 0.08, 0.1, 0.08);
-    // a few game boxes and a VCR on the shelf
-    b(mPlain, 0.55, 0.16, 0.05, 1.0, 0.16, 0.7, "#2b2d31");
-    b(mLedA, 0.3, 0.22, 0.401, 0.16, 0.05, 0.01);
-    for (let i = 0; i < 5; i++) b(mPlain, -1.0 + i * 0.1, 0.16, 0.0, 0.08, 0.38, 0.55, ["#d8484a", "#2e5f8f", "#e0c84a", "#3e7a4b", "#e8e2d4"][i]);
-    // the set itself, front face at z 0.25
-    const X0 = 0.15;
-    b(mPlain, X0, ST + 1.55, 0, 2.2, 0.25, 0.5, CH);
-    b(mPlain, X0, ST, 0, 2.2, 0.25, 0.5, CH);
-    b(mPlain, X0 - 1.04, ST + 0.25, 0, 0.12, 1.3, 0.5, CH);
-    b(mPlain, X0 + 0.84, ST + 0.25, 0, 0.53, 1.3, 0.5, "#3b3d43");
-    b(mPlain, X0 - 0.2, ST + 0.25, -0.12, 1.55, 1.3, 0.1, "#08090a");
-    b(mPlain, X0, ST + 0.15, -0.45, 1.9, 1.5, 0.4, CH);
-    b(mPlain, X0, ST + 0.4, -0.78, 1.3, 1.0, 0.25, "#2b2d31");
-    c(mPlain, X0 + 0.85, ST + 1.35, 0.26, 0.09, 0.09, 0.05, 10, "#8f9299", true);
-    c(mPlain, X0 + 0.85, ST + 1.0, 0.26, 0.09, 0.09, 0.05, 10, "#8f9299", true);
-    for (let i = 0; i < 6; i++) b(mPlain, X0 + 0.85, ST + 0.28 + i * 0.09, 0.255, 0.34, 0.03, 0.01, "#15161a");
-    b(mLedR, X0 + 0.65, ST + 0.06, 0.255, 0.05, 0.05, 0.01);
-    c(mPlain, X0 - 0.05, ST + 1.8, -0.4, 0.2, 0.22, 0.1, 10, "#2b2d31");
-    for (const s of [-1, 1]) {
-      const geo = new THREE.CylinderGeometry(0.022, 0.022, 0.95, 5).translate(0, 0.475, 0);
-      TVt.bat.add(prep(geo, "#c3c6cb"), mPlain, X0 - 0.05 + s * 0.05, ST + 1.88, -0.4, 0, 0, -s * 0.65);
+  /* ---- console television in the corner, lava lamp on top ---- */
+  const TVX = -5.55, TVZ = -4.35;
+  const TV_TOP = 1.5;
+  const lava: THREE.Mesh[] = [];
+  const tvG = turned(TVX, TVZ, face(TVX, TVZ, SX0, SZ0), ({ bx: b, cy: c, lathe: lt }, g) => {
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b(mTeak, sx * 1.05, 0, sz * 0.35, 0.08, 0.36, 0.08, "#ffffff", 0, sz * 0.1, -sx * 0.1);
+    b(mTeak, 0, 0.35, 0, 2.5, TV_TOP - 0.35, 0.95);
+    b(mDark, 0, TV_TOP - 0.03, 0, 2.56, 0.05, 1.0);
+    b(mPlain, -0.35, 0.45, 0.46, 1.5, 0.95, 0.05, "#2a2420");
+    b(mPlain, -0.35, 0.5, 0.48, 1.38, 0.85, 0.02, "#101012");
+    b(mFab, 0.8, 0.45, 0.47, 0.65, 0.95, 0.03, "#5a4630");
+    for (let i = 0; i < 8; i++) b(mPlain, 0.8, 0.5 + i * 0.11, 0.49, 0.6, 0.02, 0.01, "#3a2c1e");
+    c(mPlain, 0.62, 1.28, 0.5, 0.06, 0.06, 0.04, 8, "#c8a24a", true);
+    c(mPlain, 0.98, 1.28, 0.5, 0.06, 0.06, 0.04, 8, "#c8a24a", true);
+    // lava lamp
+    lt(mPlain, 0.85, TV_TOP, 0.05, [[0, 0], [0.14, 0], [0.08, 0.18], [0, 0.18]], 8, "#c8a24a");
+    lt(mPlain, 0.85, TV_TOP + 0.62, 0.05, [[0, 0], [0.07, 0], [0.04, 0.14], [0, 0.14]], 8, "#c8a24a");
+    dyn(new THREE.LatheGeometry([[0.07, 0], [0.11, 0.22], [0.07, 0.44], [0, 0.44]].map(([r, y]) => new THREE.Vector2(r, y)), 10), mLava, g, 0.85, TV_TOP + 0.18, 0.05);
+    for (let i = 0; i < 2; i++) lava.push(dyn(new THREE.SphereGeometry(0.045 + i * 0.015, 6, 4), mBlob, g, 0.85, TV_TOP + 0.3, 0.05));
+    // a spider plant
+    lt(mPlain, -0.75, TV_TOP, 0.1, [[0, 0], [0.16, 0], [0.19, 0.22], [0, 0.22]], 8, "#e8dcc4");
+    for (let i = 0; i < 8; i++) {
+      const a = i * 0.8;
+      b(mPlain, -0.75 + Math.cos(a) * 0.15, TV_TOP + 0.2, 0.1 + Math.sin(a) * 0.15, 0.03, 0.5, 0.06, i % 2 ? "#9ad07a" : "#5aa060", -a, Math.sin(a) * 0.6, -Math.cos(a) * 0.6);
     }
-  }
-  const TV_ST = 0.72;
-  const tvScreen = dyn(new THREE.PlaneGeometry(1.55, 1.3), mTv, tvG, 0.15 - 0.2, TV_ST + 0.9, -0.07);
-  // console and controller on the floor in front of the stand
-  const CNL = new THREE.Vector3(-0.3, 0, 1.15);
-  {
-    const { bx: b, cy: c } = TVt;
-    const x = CNL.x, z = CNL.z;
-    b(mPlain, x, 0, z, 0.9, 0.17, 0.75, "#454952");
-    b(mPlain, x, 0.17, z, 0.84, 0.03, 0.69, "#646a76");
-    c(mPlain, x, 0.2, z - 0.03, 0.22, 0.22, 0.02, 12, "#2b2e35");
-    c(mPlain, x, 0.22, z - 0.03, 0.05, 0.05, 0.02, 8, "#9a9ea8");
-    for (let i = 0; i < 3; i++) b(mPlain, x + 0.3, 0.2, z - 0.25 + i * 0.07, 0.2, 0.004, 0.03, "#15161a");
-    for (const dx of [-0.3, -0.16]) b(mPlain, x + dx, 0.05, z + 0.375, 0.1, 0.08, 0.02, "#0c0d10");
-    b(mPlain, x + 0.16, 0.1, z + 0.375, 0.09, 0.05, 0.03, "#aab0bc");
-    b(mPlain, x + 0.29, 0.1, z + 0.375, 0.09, 0.05, 0.03, "#aab0bc");
-    const CTX = 0.55, CTZ = 1.95;
-    b(mPlain, CTX, 0.03, CTZ, 0.4, 0.08, 0.26, "#b4b7bd");
-    for (const s of [-1, 1]) b(mPlain, CTX + s * 0.24, 0.03, CTZ + 0.02, 0.17, 0.08, 0.32, "#b4b7bd", s * 0.2);
-    b(mPlain, CTX - 0.24, 0.11, CTZ, 0.12, 0.02, 0.035, "#33353b");
-    b(mPlain, CTX - 0.24, 0.11, CTZ, 0.035, 0.02, 0.12, "#33353b");
-    [["#d8484a", 0.0, -0.055], ["#4a8fd8", -0.055, 0.0], ["#e0c84a", 0.0, 0.055], ["#5ac06a", 0.055, 0.0]].forEach(([cc, dx, dz]) =>
-      b(mPlain, CTX + 0.25 + (dx as number), 0.11, CTZ + (dz as number), 0.05, 0.02, 0.05, cc as string));
-    const cable: [number, number][] = [[CTX, CTZ - 0.13], [CTX - 0.05, CTZ - 0.4], [x + 0.1, z + 0.75], [x - 0.23, z + 0.4]];
-    for (let i = 0; i < cable.length - 1; i++) {
-      const [ax, az] = cable[i], [cx2, cz] = cable[i + 1];
-      b(mPlain, (ax + cx2) / 2, 0.03, (az + cz) / 2, Math.hypot(cx2 - ax, cz - az) + 0.03, 0.03, 0.03, "#1c1c22", -Math.atan2(cz - az, cx2 - ax));
-    }
-  }
-  flushInto(TVt, tvG);
-  const ledConsole = dyn(new THREE.BoxGeometry(0.06, 0.05, 0.01), mLedA, tvG, CNL.x - 0.04, 0.1, CNL.z + 0.385);
-  const tvLight = tvG.localToWorld(new THREE.Vector3(0, TV_ST + 0.9, 0.7));
-  const consoleW = tvG.localToWorld(CNL.clone().setY(0.25));
+  });
+  dyn(new THREE.PlaneGeometry(1.3, 0.8), mTv, tvG, -0.35, 0.92, 0.495);
+  const tvLight = tvG.localToWorld(new THREE.Vector3(-0.35, 0.95, 1.1));
+  const tvFace = tvG.localToWorld(new THREE.Vector3(-0.35, 0.92, 0.5));
+  const tvTop = tvG.localToWorld(new THREE.Vector3(0.05, TV_TOP + TD / 2, 0.05));
+  const lavaW = tvG.localToWorld(new THREE.Vector3(0.85, TV_TOP + 0.4, 0.3));
+  LU.uL1.value.copy(lavaW);
   LU.uL2.value.copy(tvLight);
 
-  /* ---- the computer, on the floor: case flat, monitor on top, keyboard and a cushion in front ---- */
-  const pcG = turned(4.35, -1.45, -0.45);
-  const PC = tools(kit.batcher());
-  const BEIGE = "#d8caa6", BEIGE2 = "#b8aa88";
-  const MY = 0.45, MH = 1.25, MZ = 0.5;
-  {
-    const { bx: b, cy: c } = PC;
-    b(mPlain, 0, 0, 0, 2.0, 0.42, 1.5, BEIGE);
-    b(mPlain, 0, 0.42, 0, 2.0, 0.03, 1.5, BEIGE2);
-    b(mPlain, -0.45, 0.2, 0.75, 0.68, 0.12, 0.02, "#a79e8a");
-    b(mPlain, -0.45, 0.23, 0.76, 0.5, 0.045, 0.02, "#15130f");
-    b(mPlain, 0.25, 0.2, 0.75, 0.82, 0.14, 0.02, BEIGE2);
-    b(mPlain, 0.25, 0.26, 0.76, 0.62, 0.03, 0.02, "#2a2722");
-    for (let i = 0; i < 6; i++) b(mPlain, 0.58 + i * 0.07, 0.06, 0.755, 0.03, 0.12, 0.01, "#8c8370");
-    c(mPlain, 0.8, 0.07, 0.75, 0.055, 0.055, 0.03, 10, "#e8dfc6", true);
-    // monitor: stand, tube, bezel, screen recess
-    c(mPlain, 0, MY, 0.05, 0.5, 0.55, 0.06, 12, BEIGE2);
-    b(mPlain, 0, MY + 0.06, -0.13, 1.3, 1.0, 0.4, BEIGE);
-    b(mPlain, 0, MY + 0.2, -0.5, 0.9, 0.7, 0.35, BEIGE2);
-    b(mPlain, 0, MY + MH - 0.13, MZ - 0.25, 1.75, 0.13, 0.5, BEIGE);
-    b(mPlain, 0, MY + 0.06, MZ - 0.25, 1.75, 0.22, 0.5, BEIGE);
-    b(mPlain, -0.775, MY + 0.28, MZ - 0.25, 0.2, MH - 0.41, 0.5, BEIGE);
-    b(mPlain, 0.775, MY + 0.28, MZ - 0.25, 0.2, MH - 0.41, 0.5, BEIGE);
-    b(mPlain, 0, MY + 0.28, MZ - 0.42, 1.35, MH - 0.41, 0.1, "#0b0d0c");
-    b(mPlain, 0, MY + MH - 0.15, MZ - 0.04, 1.4, 0.03, 0.08, "#8f8670");
-    b(mPlain, 0, MY + 0.26, MZ - 0.04, 1.4, 0.03, 0.08, "#8f8670");
-    b(mPlain, -0.69, MY + 0.28, MZ - 0.04, 0.03, MH - 0.41, 0.08, "#8f8670");
-    b(mPlain, 0.69, MY + 0.28, MZ - 0.04, 0.03, MH - 0.41, 0.08, "#8f8670");
-    b(mPlain, 0.35, MY + 0.07, MZ + 0.005, 0.22, 0.07, 0.03, "#9d937c");
-    c(mPlain, 0.1, MY + 0.1, MZ + 0.01, 0.035, 0.035, 0.03, 8, "#8f8670", true);
-    c(mPlain, -0.05, MY + 0.1, MZ + 0.01, 0.035, 0.035, 0.03, 8, "#8f8670", true);
-    b(mPlain, -0.65, MY + MH - 0.35, MZ, 0.2, 0.2, 0.01, "#f2e34c", 0, 0, 0.12);
-    // keyboard on the floor
-    const KX = 0.1, KZ = 1.55;
-    b(mPlain, KX, 0.03, KZ, 1.7, 0.06, 0.56, BEIGE, 0.06);
-    const rows: [number, number][] = [[14, 0.0], [14, 0.0], [13, 0.055], [12, 0.11]];
-    rows.forEach(([n, off], r) => {
-      for (let k = 0; k < n; k++) {
-        const wide = (r === 1 && k === 13) || (r === 2 && k === 0) || (r === 3 && (k === 0 || k === 11));
-        const lx = -0.78 + off + k * 0.113 + (wide ? 0.03 : 0), lz = -0.19 + r * 0.105;
-        b(mPlain, KX + lx * Math.cos(0.06) + lz * Math.sin(0.06), 0.09, KZ - lx * Math.sin(0.06) + lz * Math.cos(0.06), wide ? 0.15 : 0.092, 0.04, 0.092, k === 0 || wide ? BEIGE2 : "#ece3cb", 0.06);
-      }
-    });
-    // mouse pad and mouse, cables back to the case
-    b(mFab, 1.35, 0.03, 1.55, 0.78, 0.02, 0.66, "#33376a", -0.1);
-    b(mPlain, 1.35, 0.05, 1.53, 0.2, 0.08, 0.32, BEIGE, -0.1);
-    b(mPlain, 1.3, 0.03, 1.05, 0.025, 0.025, 0.7, "#9d937c", 0.3);
-    b(mPlain, 0.1, 0.03, 1.05, 0.025, 0.025, 0.45, "#9d937c");
-    // floor cushion, a can, floppies
-    b(mFab, 0.15, 0.03, 2.75, 1.25, 0.2, 1.15, "#2f7f7a", 0.12);
-    b(mFab, 0.15, 0.23, 2.75, 1.05, 0.04, 0.95, "#3a8f88", 0.12);
-    c(mPlain, -1.05, 0.03, 1.6, 0.08, 0.08, 0.26, 8, "#d8484a");
-    for (let i = 0; i < 3; i++) b(mPlain, -1.2 + i * 0.05, 0.03 + i * 0.02, 0.95 + i * 0.03, 0.3, 0.02, 0.3, ["#2a2f44", "#e8e2d4", "#d8484a"][i], i * 0.4);
-  }
-  flushInto(PC, pcG);
-  const monScreen = dyn(new THREE.PlaneGeometry(1.35, MH - 0.41), mMon, pcG, 0, MY + 0.28 + (MH - 0.41) / 2, MZ - 0.36);
-  dyn(new THREE.BoxGeometry(0.05, 0.05, 0.01), mLedG, pcG, 0.55, MY + 0.08, MZ + 0.005);
-  const ledHdd = dyn(new THREE.BoxGeometry(0.05, 0.05, 0.01), mLedA, pcG, 0.65, MY + 0.08, MZ + 0.005);
-  dyn(new THREE.BoxGeometry(0.05, 0.04, 0.01), mLedG, pcG, -0.1, 0.32, 0.76);
-  LU.uL1.value.copy(pcG.localToWorld(new THREE.Vector3(0, MY + 0.7, MZ + 0.5)));
-  void monScreen;
-  void tvScreen;
-
-  /* ---- light through the window, and soft glows (billboards) ---- */
-  const patch = dyn(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mPatch, root, 0, 0.04, 0);
+  /* ---- light through the glass, and soft glows (billboards) ---- */
+  const patch = dyn(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mPatch, root, 0, 0.035, 0);
   const billboards: THREE.Mesh[] = [];
   const halo = (m: THREE.Material, p: THREE.Vector3, r: number) => {
     const h = dyn(new THREE.PlaneGeometry(r * 2, r * 2), m, root, p.x, p.y, p.z);
     billboards.push(h);
     return h;
   };
-  halo(mHaloLamp, new THREE.Vector3(LH.x, LAMP_Y + 0.1, LH.z), 1.15);
-  const skyHalo = halo(mHaloSky, new THREE.Vector3(0, WY, BACK + 0.1), 0.55);
+  halo(mHaloLamp, new THREE.Vector3(LP.x, LAMP_Y + 0.15, LP.z), 1.1);
+  const skyHalo = halo(mHaloSky, new THREE.Vector3(0, 6, -33.5), 2.2);
   skyHalo.renderOrder = 2;
-  halo(mHaloMon, LU.uL1.value.clone(), 1.4);
-  halo(mHaloTv, tvLight.clone(), 2.0);
-  dyn(new THREE.CircleGeometry(1.0, 16).rotateX(-Math.PI / 2), mPoolLamp, root, CCX, CT + 0.012, CCZ);
+  halo(mHaloLava, lavaW, 0.6);
+  halo(mHaloTv, tvLight.clone(), 1.6);
+  dyn(new THREE.CircleGeometry(1.4, 16).rotateX(-Math.PI / 2), mPoolLamp, root, LP.x + 0.3, 0.04, LP.z + 0.2);
 
   const statics = R.bat.flush(root);
   statics.forEach((m) => { m.frustumCulled = false; });
-  void lampShade;
 
-  const monDraw = (t: number) => {
-    const g = mon.g;
-    g.fillStyle = "#04120a";
-    g.fillRect(0, 0, 64, 48);
-    g.fillStyle = "#103a24";
-    g.fillRect(0, 0, 64, 4);
-    g.fillStyle = "#58f08a";
-    g.fillRect(2, 1, 9, 2);
-    g.fillRect(14, 1, 5, 2);
-    const base = Math.floor(t * 1.6);
-    for (let r = 0; r < 10; r++) {
-      const s = base + r;
-      const h1 = Math.abs(Math.sin(s * 12.9898) * 43758.5453) % 1;
-      let x = 3 + (h1 > 0.7 ? 6 : h1 > 0.45 ? 3 : 0);
-      const y = 6 + r * 4;
-      let k = 0;
-      while (x < 58) {
-        const h2 = Math.abs(Math.sin((s * 7 + k) * 78.233) * 12345.678) % 1;
-        const w = 2 + Math.floor(h2 * 6);
-        g.fillStyle = h2 > 0.86 ? "#ffc24a" : h2 > 0.7 ? "#6fd8ff" : h2 < 0.2 ? "#2d8f55" : "#58f08a";
-        if (h2 > 0.12) g.fillRect(x, y, Math.min(w, 59 - x), 2);
-        x += w + 2;
-        k++;
-      }
-    }
-    // prompt, typing, cursor
-    const typed = Math.floor((t * 5) % 22);
-    g.fillStyle = "#58f08a";
-    g.fillRect(3, 46 - 4, 2, 2);
-    g.fillRect(7, 46 - 4, Math.min(typed, 20), 2);
-    if (Math.floor(t * 2.5) % 2 === 0) g.fillRect(9 + Math.min(typed, 20), 46 - 5, 3, 4);
-    mon.tex.needsUpdate = true;
-  };
   const tvImg = tv.g.createImageData(64, 48);
   let tvAvg: [number, number, number] = [0.5, 0.6, 1];
   const BARS = [[0.82, 0.82, 0.82], [0.82, 0.82, 0.08], [0.08, 0.82, 0.82], [0.08, 0.82, 0.08], [0.82, 0.08, 0.82], [0.82, 0.08, 0.08], [0.08, 0.08, 0.82]];
@@ -928,7 +861,6 @@ export function buildRoom(kit: PsxKit): SceneDef {
     tv.g.putImageData(tvImg, 0, 0);
     tv.tex.needsUpdate = true;
   };
-  monDraw(0);
   tvDraw(0, 0);
 
   /* ---- cassettes ---- */
@@ -970,16 +902,17 @@ export function buildRoom(kit: PsxKit): SceneDef {
   const Qx = (a: number) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), a);
   const Qy = (a: number) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a);
   const flat = (yaw: number) => Qy(yaw).multiply(Qx(-Math.PI / 2));
-  const seat = (ph: number, r = RI + 0.5): [number, number] => [CCX + Math.sin(ph) * r, CCZ + Math.cos(ph) * r];
   const FL = 0.025 + TD / 2;
+  const tvYaw = tvG.rotation.y;
   // x, y (centre), z, yaw
   const HOMES: [number, number, number, number][] = [
-    [CCX + 0.35, CT + TD / 2, CCZ - 0.15, 0.4], [CCX - 0.05, CT + TD / 2, CCZ + 0.45, -0.7], [CCX + 0.05, CT + TD * 1.5, CCZ + 0.5, -0.4],
-    [-2.5, FL, 3.2, 0.15], [2.2, FL, 3.5, -0.5], [3.2, FL, 2.1, 1.0],
-    [seat(A0 + AL * 0.3)[0], SEAT + TD / 2, seat(A0 + AL * 0.3)[1], 0.3],
-    [seat(A0 + AL * 0.8)[0], SEAT + TD / 2, seat(A0 + AL * 0.8)[1], -0.8],
-    [SX + 0.25, SAT + 0.045, -5.0, 0.1], [SX + 0.3, SAT + 0.135, -5.0, -0.12], [SX + 0.23, SAT + 0.225, -5.02, 0.2], [SX + 0.27, SAT + 0.315, -5.0, -0.05],
-    [-2.7, SILL + TD / 2, BACK + 0.26, 0.25], [1.4, SILL + TD / 2, BACK + 0.26, -0.15],
+    [CTX - 0.5, CT + TD / 2, CTZ - 0.15, 0.4], [CTX + 0.15, CT + TD / 2, CTZ - 0.25, -0.6], [CTX + 0.2, CT + TD * 1.5, CTZ - 0.2, -0.3],
+    [-2.6, FL, -3.0, 0.2], [1.7, FL, -0.6, -0.5],
+    [SX0 - 1.3, SEAT + TD / 2, SZ0 - 0.2, 0.3], [SX0 + 0.5, SEAT + TD / 2, SZ0 - 0.25, -0.8],
+    [6.3, SHY + 0.045, -5.2, 0.1], [6.35, SHY + 0.135, -5.2, -0.12], [6.28, SHY + 0.225, -5.22, 0.2], [6.32, SHY + 0.315, -5.2, -0.05],
+    [tvTop.x, tvTop.y, tvTop.z, tvYaw + 0.2],
+    [PF.x, PF.y + TD / 2, PF.z, 0.5],
+    [ottomanTop.x, ottomanTop.y + TD / 2, ottomanTop.z, chairG.rotation.y - 0.3],
   ];
   const tapes: Tape[] = TAPE_SOUNDS.map((snd, i) => {
     const info = INFO[snd.id] ?? { title: snd.id, paper: "#d9cfe0", ink: "#7c2d63" };
@@ -987,9 +920,9 @@ export function buildRoom(kit: PsxKit): SceneDef {
     const g = new THREE.Group();
     const body = new THREE.Mesh(tapeBody, mk({ map: tPlain, tint: shell, gain: 1.1 }));
     const label = mk({ map: labelTex(i, info.paper, info.ink, shell), gain: 1.3 });
-    const face = new THREE.Mesh(tapeFace, label);
-    face.position.z = TD / 2 + 0.002;
-    g.add(body, face);
+    const faceM = new THREE.Mesh(tapeFace, label);
+    faceM.position.z = TD / 2 + 0.002;
+    g.add(body, faceM);
     const reels = [-1, 1].map((s) => {
       const r = new THREE.Mesh(hubGeo, mHub);
       r.position.set(s * 0.2, -0.0, TD / 2 + 0.006);
@@ -1037,12 +970,11 @@ export function buildRoom(kit: PsxKit): SceneDef {
     if (to === "home") {
       t.tp.copy(t.hp);
       t.tq.copy(t.hq);
-      t.ts = 1;
     } else {
       t.tp.copy(wellW);
       t.tq.copy(DECK_Q);
-      t.ts = 1;
     }
+    t.ts = 1;
     t.to = to;
     t.k = 0;
     t.state = "fly";
@@ -1057,39 +989,40 @@ export function buildRoom(kit: PsxKit): SceneDef {
     on: (x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1,
     fit: (x, z) => [clamp(x, x0 + 0.3, x1 - 0.3), clamp(z, z0 + 0.2, z1 - 0.2)],
   });
-  const rOf = (x: number, z: number) => Math.hypot(x - CCX, z - CCZ);
-  const underCouch = (x: number, z: number) => { const r = rOf(x, z); return r > RI - 0.1 && r < RO + 0.25 && !inOpening(x, z); };
-  const floor = rect(-HX + 0.5, HX - 0.5, BACK + 0.6, FRONT - 0.5, 0.025);
+  /** A rectangle turned by `yaw` about its centre. */
+  const turnedRect = (cx: number, cz: number, yaw: number, hw: number, hd: number, y: number): Surface => {
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    const loc = (x: number, z: number): [number, number] => { const dx = x - cx, dz = z - cz; return [dx * c - dz * s, dx * s + dz * c]; };
+    return {
+      y,
+      on: (x, z) => { const [u, v] = loc(x, z); return Math.abs(u) <= hw && Math.abs(v) <= hd; },
+      fit: (x, z) => {
+        let [u, v] = loc(x, z);
+        u = clamp(u, -Math.max(0, hw - 0.3), Math.max(0, hw - 0.3));
+        v = clamp(v, -Math.max(0, hd - 0.2), Math.max(0, hd - 0.2));
+        return [cx + u * c + v * s, cz - u * s + v * c];
+      },
+    };
+  };
+  const SOFA_R = { x0: SX0 - 2.25, x1: SX0 + 2.25, z0: SZ0 - 0.72, z1: SZ0 + 0.72 };
+  const inSofa = (x: number, z: number) => x > SOFA_R.x0 && x < SOFA_R.x1 && z > SOFA_R.z0 && z < SOFA_R.z1;
+  const floor = rect(-HX + 0.5, HX - 0.5, BACK + 0.5, FRONT - 0.5, 0.025);
   const SURFACES: Surface[] = [
     {
       y: 0.025,
-      on: (x, z) => floor.on(x, z) && !underCouch(x, z),
+      on: (x, z) => floor.on(x, z) && !inSofa(x, z),
       fit: (x, z) => {
         [x, z] = floor.fit(x, z);
-        if (!underCouch(x, z)) return [x, z];
-        const r = rOf(x, z), a = Math.atan2(x - CCX, z - CCZ), to = r < (RI + RO) / 2 ? RI - 0.4 : RO + 0.5;
-        return [CCX + Math.sin(a) * to, CCZ + Math.cos(a) * to];
+        if (!inSofa(x, z)) return [x, z];
+        return z < SZ0 ? [x, SOFA_R.z0 - 0.35] : [x, SOFA_R.z1 + 0.35];
       },
     },
-    {
-      y: CT,
-      on: (x, z) => rOf(x, z) < 0.95,
-      fit: (x, z) => { const r = rOf(x, z), k = r > 0.55 ? 0.55 / r : 1; return [CCX + (x - CCX) * k, CCZ + (z - CCZ) * k]; },
-    },
-    {
-      y: SEAT,
-      on: (x, z) => { const r = rOf(x, z); return r > RI && r < RO - 0.45 && !inOpening(x, z); },
-      fit: (x, z) => {
-        let a = Math.atan2(x - CCX, z - CCZ);
-        const d = wrapA(a - PH_TV), lim = OPEN / 2 + 0.25;
-        if (Math.abs(d) < lim) a = PH_TV + Math.sign(d || 1) * lim;
-        const r = clamp(rOf(x, z), RI + 0.35, RO - 0.85);
-        return [CCX + Math.sin(a) * r, CCZ + Math.cos(a) * r];
-      },
-    },
-    rect(-WW / 2 - 0.2, WW / 2 + 0.2, BACK + 0.02, BACK + 0.42, SILL),
-    rect(CBX - 1.55, CBX + 1.55, -5.45, -4.1, CB),
-    rect(SX - 1.45, SX + 1.45, -5.45, -4.75, SAT),
+    rect(CTX - 1.15, CTX + 1.15, CTZ - 0.57, CTZ + 0.57, CT),
+    rect(SX0 - 1.95, SX0 + 1.95, SZ0 - 0.65, SZ0 + 0.25, SEAT),
+    rect(4.65, 7.05, -5.5, -5.0, SHY),
+    turnedRect(TVX, TVZ, tvYaw, 1.28, 0.5, TV_TOP),
+    { y: PF.y, on: (x, z) => Math.hypot(x - PF.x, z - PF.z) < 0.48, fit: () => [PF.x, PF.z] },
+    turnedRect(ottomanTop.x, ottomanTop.z, chairG.rotation.y, 0.38, 0.3, ottomanTop.y),
   ];
   const camDir = new THREE.Vector3();
   /** Where a tape let go of away from the deck comes to rest, and which way it lies. */
@@ -1104,7 +1037,7 @@ export function buildRoom(kit: PsxKit): SceneDef {
       }
     }
     if (!best) {
-      // Pointer on a wall or the ceiling: drop straight down from where the tape was carried.
+      // Pointer on a wall, the glass or the ceiling: drop straight down from where the tape was carried.
       px = t.target.x;
       pz = t.target.z;
       for (const r of SURFACES) if (r.on(px, pz) && r.y <= t.target.y && (!best || r.y > best.y)) best = r;
@@ -1169,7 +1102,7 @@ export function buildRoom(kit: PsxKit): SceneDef {
     }
     return best;
   };
-  const overDeck = () => hitBox(deck, 1.3, 0.65, 0.45) < Infinity;
+  const overDeck = () => hitBox(deck, 1.2, 0.65, 0.45) < Infinity;
   let grab: { i: number; sx: number; sy: number; lifted: boolean } | null = null;
   let hoverTape = -1, hoverDeck = false, deckPressed = false, dropOn = false;
   const plane3 = new THREE.Plane(), nrm = new THREE.Vector3();
@@ -1184,15 +1117,14 @@ export function buildRoom(kit: PsxKit): SceneDef {
       ray.at(10, ndc).project(cam);
       if (!grab.lifted && Math.hypot(ndc.x - grab.sx, ndc.y - grab.sy) > LIFT_NDC) {
         grab.lifted = true;
-        const t = tapes[grab.i];
-        t.state = "lift";
+        tapes[grab.i].state = "lift";
       }
       if (grab.lifted) {
         const t = tapes[grab.i];
         cam.getWorldDirection(nrm).negate();
         plane3.setFromNormalAndCoplanarPoint(nrm, wellW);
         if (ray.intersectPlane(plane3, tmp)) {
-          t.target.set(Math.max(-HX + 0.6, Math.min(HX - 0.6, tmp.x)), Math.max(0.4, Math.min(H - 0.8, tmp.y)), Math.max(BACK + 0.4, Math.min(FRONT - 0.5, tmp.z)));
+          t.target.set(clamp(tmp.x, -HX + 0.6, HX - 0.6), clamp(tmp.y, 0.4, H - 0.8), clamp(tmp.z, BACK + 0.4, FRONT - 0.5));
           dropOn = t.target.distanceTo(wellW) < 0.95;
         }
       }
@@ -1203,26 +1135,30 @@ export function buildRoom(kit: PsxKit): SceneDef {
   };
 
   /* ---- the day outside ---- */
-  const sky = { p: DAY0, e: 0, sun: new THREE.Vector2(), moon: new THREE.Vector2(), body: new THREE.Vector3() };
-  /** Phase 0..1 of the day: the clock, plus half a day for each time the sky egg was fired. */
+  const VIEW_Z = -33.9, YH = 3.2;
+  const sky = { p: 0.5, e: 0, body: new THREE.Vector3(0, 6, VIEW_Z) };
+  /** Sun position in the day (0 midnight, 0.25 sunrise, 0.75 sunset) for a point `u` on the clock,
+   *  where the sun is up for SUNUP of it. */
+  const sunPhase = (u: number) => {
+    u = ((u % 1) + 1) % 1;
+    return u < SUNUP ? 0.25 + (0.5 * u) / SUNUP : 0.75 + (0.5 * (u - SUNUP)) / (1 - SUNUP);
+  };
+  /** Clock position: the scene's own time since it opened, plus half a day for each time the sky egg was fired. */
   let skip = 0, tSkip = -99, t0 = -1;
   const SKIP_T = 3.5;
-  const dayAt = (t: number) => {
-    if (t0 < 0) t0 = t;
-    t -= t0;
-    const u = clamp((t - tSkip) / SKIP_T, 0, 1);
-    const ease = u * u * (3 - 2 * u);
-    if (u >= 1 && tSkip > -99) { skip += 0.5; tSkip = -99; return DAY0 + t / DAY + skip; }
-    return DAY0 + t / DAY + skip + (tSkip > -99 ? 0.5 * ease : 0);
-  };
-  const toWindow = (v: THREE.Vector2, out: THREE.Vector3) => out.set(WX + (v.x - 0.5) * WW, WB + v.y * WH, BACK + 0.1);
-  const amb = new THREE.Color(), cTmp = new THREE.Color();
-  const N_AMB = new THREE.Color(0.2, 0.24, 0.42), D_AMB = new THREE.Color(0.74, 0.73, 0.7), T_AMB = new THREE.Color(0.6, 0.42, 0.42);
-  const ldir = new THREE.Vector3();
   const smooth = (a: number, b: number, x: number) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+  const clockAt = (t: number) => {
+    if (t0 < 0) t0 = t;
+    const s = t - t0;
+    if (tSkip > -99 && s - tSkip >= SKIP_T) { skip += 0.5; tSkip = -99; }
+    return DAY0 + s / DAY + skip + (tSkip > -99 ? 0.5 * smooth(0, 1, (s - tSkip) / SKIP_T) : 0);
+  };
+  const N_AMB = new THREE.Color(0.2, 0.22, 0.38), D_AMB = new THREE.Color(0.86, 0.8, 0.7), T_AMB = new THREE.Color(0.72, 0.48, 0.4);
+  const SUN_C = new THREE.Color(0.7, 0.62, 0.48), SET_C = new THREE.Color(0.65, 0.3, 0.12), MOON_C = new THREE.Color(0.1, 0.14, 0.3);
+  const ldir = new THREE.Vector3(), tmpC = new THREE.Color();
 
   /* ---- eggs ---- */
-  let tLamp = -99, tConsole = -99;
+  let tLamp = -99, tTv = -99;
   const lampFlicker = (t: number) => {
     const e = t - tLamp;
     let k = 1;
@@ -1236,19 +1172,19 @@ export function buildRoom(kit: PsxKit): SceneDef {
 
   /* ---- frame loop ---- */
   const LAMP = new THREE.Color(1.0, 0.6, 0.28);
-  const lastKey = { mon: -1, tv: -1 };
-  let lastT = -1, still = 0, lampOn = 1, dayK = 0;
+  let lastTv = -1;
+  let lastT = -1, still = 0, lampOn = 0, dayK = 1;
   const qFace = new THREE.Quaternion(), qTilt = Qx(-0.3);
   const vuOn = ["#6bff8c", "#6bff8c", "#6bff8c", "#6bff8c", "#b7ff5a", "#ffc23a", "#ffc23a", "#ff4a3a"];
   const vuOff = "#1d2a1f";
   const vuState: boolean[] = new Array(8).fill(false);
-  const CAM = new THREE.Vector3(0.4, 4.9, 5.25);
+  const CAM = new THREE.Vector3(0.3, 3.7, 5.25);
   let sx = 0, sy = 0;
 
   return {
     scene,
     cam,
-    fog: [60, 140],
+    fog: [80, 160],
     fov: [52, 86],
     limits: { pitch: [-0.22, 0.3], zoom: [0.8, 1.8], yaw: 0.6 },
     labels: [],
@@ -1292,9 +1228,9 @@ export function buildRoom(kit: PsxKit): SceneDef {
     },
     cursor: () => (grab ? "" : hoverTape >= 0 ? "grab" : hoverDeck ? "pointer" : ""),
     eggs: [
-      { id: "room-lamp", r: 38, at: (v: V3) => { v.set(LH.x, LAMP_Y + 0.2, LH.z); }, fire: (t) => { tLamp = t; } },
-      { id: "room-console", r: 30, at: (v: V3) => { v.copy(consoleW); }, fire: (t) => { tConsole = t; } },
-      { id: "room-moon", r: 30, at: (v: V3) => { v.copy(sky.body); }, fire: (t) => { if (tSkip <= -99) tSkip = t - Math.max(0, t0); } },
+      { id: "room-lamp", r: 38, at: (v: V3) => { v.set(LP.x, LAMP_Y + 0.2, LP.z); }, fire: (t) => { tLamp = t; } },
+      { id: "room-console", r: 30, at: (v: V3) => { v.copy(tvFace); }, fire: (t) => { tTv = t; } },
+      { id: "room-moon", r: 30, at: (v: V3) => { v.copy(sky.body); }, fire: (t) => { if (tSkip <= -99 && t0 >= 0) tSkip = t - t0; } },
     ],
     update(t) {
       const now = performance.now();
@@ -1307,79 +1243,69 @@ export function buildRoom(kit: PsxKit): SceneDef {
       const snap = still >= 2;
       const dt = Math.max(0, Math.min(0.1, sdt));
 
-      // camera: standing in the room, a slow drift with the pointer
+      // camera: standing behind the sofa, a slow drift with the pointer
       const f = 1 - Math.exp(-rdt * 0.9);
       sx += (view.px - sx) * f;
       sy += (view.py - sy) * f;
-      // A tall frame stands lower and looks at the couch and the deck; a wide one takes in the whole back wall.
+      // A tall frame looks at the sofa and the deck; a wide one takes in the whole glass wall.
       const tall = cam.aspect < 1;
-      cam.position.set(CAM.x + Math.sin(t * 0.07) * 0.05 + sx * 0.5, (tall ? 4.4 : CAM.y) - sy * 0.15, CAM.z);
-      cam.lookAt((tall ? 1.9 : 0.2) + sx * 0.8, (tall ? -1.2 : 1.45) - sy * 0.6, BACK);
+      cam.position.set(CAM.x + Math.sin(t * 0.07) * 0.05 + sx * 0.5, CAM.y - sy * 0.15, CAM.z);
+      cam.lookAt((tall ? 1.6 : 0.2) + sx * 0.8, (tall ? -0.9 : 1.55) - sy * 0.6, BACK);
       kit.look(cam);
 
       // the sky: where the sun and moon are, and how much day there is
-      const p = dayAt(t);
-      sky.p = ((p % 1) + 1) % 1;
+      const clock = clockAt(t);
+      sky.p = sunPhase(clock);
       const A = Math.PI * 2 * (sky.p - 0.25);
       const e = Math.sin(A);
       sky.e = e;
-      sky.sun.set(0.5 - 0.42 * Math.cos(A), 0.2 + 0.7 * e);
-      sky.moon.set(0.5 + 0.42 * Math.cos(A), 0.2 - 0.7 * e);
-      mSky.uniforms.uP.value = sky.p;
-      mSky.uniforms.uTime.value = t;
+      mView.uniforms.uP.value = sky.p;
+      mView.uniforms.uTime.value = t;
       const day = smooth(-0.18, 0.28, e), tw = Math.exp((-e * e) / 0.035);
       dayK = day;
-      const up = e > 0 ? sky.sun : sky.moon, elev = Math.abs(e);
-      toWindow(up, sky.body);
+      const up = e > 0 ? 1 : -1;
+      const bx0 = -12 * Math.cos(A) * up, by0 = YH + 5.2 * Math.abs(e);
+      sky.body.set(bx0, by0, VIEW_Z);
       skyHalo.position.copy(sky.body);
-      const vis = smooth(0.12, 0.3, up.y) * (1 - smooth(0.92, 1.02, up.y));
-      mHaloSky.uniforms.uTint.value.set(e > 0 ? "#ffcf8a" : "#9db6ff");
-      mHaloSky.uniforms.uAlpha.value = vis * (e > 0 ? 0.22 + 0.25 * tw : 0.3) * (1 + 0.6 * pulse(t - t0 - tSkip, SKIP_T));
+      const vis = smooth(YH - 0.3, YH + 0.6, by0);
+      mHaloSky.uniforms.uTint.value.set(e > 0 ? (tw > 0.4 ? "#ff9a58" : "#ffe0a8") : "#9db6ff");
+      mHaloSky.uniforms.uAlpha.value = vis * (e > 0 ? 0.28 + 0.3 * tw : 0.18) * (1 + 0.6 * pulse(t - t0 - tSkip, SKIP_T));
 
-      // room light follows the window
-      amb.copy(N_AMB).lerp(D_AMB, day).lerp(T_AMB, tw * 0.45);
-      LU.uAmb.value.copy(amb);
-      ldir.set(-(up.x - 0.5) * 1.4, -(0.25 + elev * 1.3), 1).normalize();
-      LU.uMoonDir.value.copy(ldir);
-      const sunK = e > 0 ? smooth(0.0, 0.35, e) : 0, moonK = e < 0 ? smooth(0.0, 0.3, -e) : 0;
-      cTmp.setRGB(0.62, 0.56, 0.44).multiplyScalar(sunK).add(new THREE.Color(0.55, 0.26, 0.1).multiplyScalar(tw * vis));
-      cTmp.add(new THREE.Color(0.12, 0.17, 0.34).multiplyScalar(moonK));
-      LU.uMoonCol.value.copy(cTmp);
-      // the panes of light on the floor
-      const kf = WY / Math.max(0.2, -ldir.y);
-      const cz = clamp(BACK + ldir.z * kf, BACK + 1.0, 2.2), cxp = WX + ldir.x * kf;
-      const depth = clamp(WH * (ldir.z / Math.max(0.2, -ldir.y)), 1.5, 6.5);
-      patch.position.set(cxp, 0.04, cz);
-      patch.scale.set(WW, 1, depth);
-      patch.rotation.y = Math.atan2(ldir.x, ldir.z);
-      mPatch.uniforms.uTint.value.set(e > 0 ? "#ffd59a" : "#6f8fd8");
-      if (tw > 0.5 && e > 0) mPatch.uniforms.uTint.value.set("#ff9a58");
-      mPatch.uniforms.uAlpha.value = vis * (e > 0 ? 0.22 + 0.1 * sunK : 0.16 * moonK);
+      // room light follows the sky
+      LU.uAmb.value.copy(N_AMB).lerp(D_AMB, day).lerp(T_AMB, tw * 0.45);
+      ldir.set(-bx0 / 20, -(0.18 + Math.abs(e) * 1.1), 1).normalize();
+      LU.uSunDir.value.copy(ldir);
+      const sunK = e > 0 ? smooth(-0.02, 0.3, e) : 0, moonK = e < 0 ? smooth(0, 0.3, -e) : 0;
+      LU.uSunCol.value.copy(SUN_C).multiplyScalar(sunK).lerp(SET_C, tw * (e > 0 ? 0.8 : 0)).add(tmpC.copy(MOON_C).multiplyScalar(moonK));
+      // the doors' panes of light on the floor
+      const run = clamp((GT * ldir.z) / Math.max(0.15, -ldir.y), 1.5, 9.5);
+      const skew = (GT * ldir.x) / Math.max(0.15, -ldir.y);
+      patch.position.set(skew / 2, 0.035, BACK + run / 2);
+      patch.scale.set(GX * 2, 1, run);
+      patch.rotation.y = Math.atan2(ldir.x, ldir.z) * 0.6;
+      mPatch.uniforms.uTint.value.set(e > 0 ? (tw > 0.45 ? "#ff9a58" : "#ffe2b0") : "#6f8fd8");
+      mPatch.uniforms.uAlpha.value = vis * (e > 0 ? 0.2 + 0.12 * sunK : 0.14 * moonK);
 
       // the lamp comes on as the light goes
-      const want = 1 - 0.92 * smooth(-0.02, 0.22, e);
+      const want = 1 - smooth(-0.02, 0.22, e);
       lampOn += (want - lampOn) * (1 - Math.exp(-rdt * 1.5));
-      const k = lampOn * lampFlicker(t);
-      LU.uC0.value.copy(LAMP).multiplyScalar(2.3 * k);
-      const mm = 0.9 + 0.1 * Math.sin(t * 7.3);
-      LU.uC1.value.set(0.35, 1.0, 0.6).multiplyScalar(0.6 * mm * (1 - 0.5 * day));
-      LU.uC2.value.set(tvAvg[0], tvAvg[1], tvAvg[2]).multiplyScalar(1.6 * (1 - 0.45 * day));
-      mShade.uniforms.uGain.value = 0.6 + 0.65 * k;
-      mHaloLamp.uniforms.uAlpha.value = 0.26 * k;
-      mPoolLamp.uniforms.uAlpha.value = 0.28 * k;
-      mHaloMon.uniforms.uAlpha.value = 0.05 * (1 - day * 0.7);
-      mBulbs.uniforms.uGain.value = 1.25 - 0.4 * day;
+      const k = Math.max(0.04, lampOn) * lampFlicker(t);
+      LU.uC0.value.copy(LAMP).multiplyScalar(2.2 * k);
+      mShade.uniforms.uGain.value = 0.55 + 0.7 * k;
+      mHaloLamp.uniforms.uAlpha.value = 0.3 * k;
+      mPoolLamp.uniforms.uAlpha.value = 0.3 * k;
+      LU.uC1.value.setRGB(1.0, 0.4, 0.15).multiplyScalar(0.7 * (1 - 0.6 * day));
+      mHaloLava.uniforms.uAlpha.value = 0.12 * (1 - 0.6 * day);
+      LU.uC2.value.set(tvAvg[0], tvAvg[1], tvAvg[2]).multiplyScalar(1.5 * (1 - 0.5 * day));
       for (const b of billboards) b.quaternion.copy(cam.quaternion);
+      lava.forEach((m, i) => { m.position.y = TV_TOP + 0.3 + Math.sin(t * (0.6 + i * 0.27) + i * 2) * 0.13; });
 
-      // screens, 10 fps
+      // the television, 10 fps
       const km = Math.floor(t * 10);
-      if (km !== lastKey.mon) { lastKey.mon = km; monDraw(t); }
-      const et = t - tConsole;
+      const et = t - tTv;
       const mode = et > 0 && et < 3.2 ? 1 : 0;
-      if (km !== lastKey.tv) { lastKey.tv = km; tvDraw(t, mode); }
-      mHaloTv.uniforms.uAlpha.value = (0.12 + 0.12 * (mode === 1 ? 1 : 0)) * (1 - 0.6 * day);
-      ledConsole.visible = mode === 1 ? Math.floor(t * 8) % 2 === 0 : true;
-      ledHdd.visible = Math.sin(t * 13) * Math.sin(t * 5.1) > 0.55;
+      if (km !== lastTv) { lastTv = km; tvDraw(t, mode); }
+      mHaloTv.uniforms.uAlpha.value = (0.12 + 0.12 * mode) * (1 - 0.6 * day);
 
       // tapes
       const loadedTape = loadedIdx >= 0 ? tapes[loadedIdx] : null;
@@ -1407,10 +1333,10 @@ export function buildRoom(kit: PsxKit): SceneDef {
       }
       if (loadedTape && loadedTape.state === "loaded" && spinning) for (let r = 0; r < 2; r++) loadedTape.reels[r].rotation.z -= dt * (3.6 + r * 0.5);
 
-      // deck: level lights, cones, keys, glass
+      // deck and speakers: level lights, cones, keys, glass
       const raw = spinning ? audio.level() : 0;
       level += (raw - level) * (raw > level ? 0.7 : 0.15);
-      cones.forEach((c) => { c.position.z = 0.52 + level * 0.05; c.scale.setScalar(1 + level * 0.06); });
+      cones.forEach((c) => { c.position.z = (c.userData.rest as number) + level * 0.05; c.scale.setScalar(1 + level * 0.06); });
       for (let i = 0; i < 8; i++) {
         const on = level * 9.5 > i + 0.3;
         if (on !== vuState[i]) {
@@ -1421,6 +1347,7 @@ export function buildRoom(kit: PsxKit): SceneDef {
       }
       const loadedNow = loadedTape !== null;
       mLedBoom.uniforms.uTint.value.set(spinning ? "#ff5a3a" : loadedNow ? "#6a2a22" : "#3a1a18");
+      mDial.uniforms.uGain.value = spinning ? 1.4 : 0.9;
       keys[2].position.z = (keys[2].userData.rest as number) - (spinning ? 0.05 : 0);
       keys[3].position.z = (keys[3].userData.rest as number) - (!spinning && loadedNow ? 0.05 : 0);
       const gl = dropOn ? 0.3 : hoverDeck && grab === null ? 0.14 : 0.07;
