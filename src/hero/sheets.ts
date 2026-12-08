@@ -117,11 +117,11 @@ export const SHEETS: SheetMeta[] = ALL_SHEETS.filter((s) => s.enabled !== false)
 /** Eggs across every listed scene. */
 export const EGG_TOTAL = SHEETS.reduce((n, s) => n + (s.eggs ?? 0), 0);
 
-/** Still frame of a scene, shown in its window on /scenes and while the live scene loads.
+/** Still frame of a scene, shown on the home stage while the live scene loads.
  *  Made by scripts/capture-scene-posters.ts. */
 export const posterUrl = (id: SheetMeta["id"]) => `/posters/scenes/${id}.webp`;
 
-/** Position of a scene by its id (the /scenes/:id slug), or -1. */
+/** Position of a scene by its id (the /?scene=<id> value), or -1. */
 export const sheetIndex = (id: string | undefined) => SHEETS.findIndex((s) => s.id === id);
 
 /**

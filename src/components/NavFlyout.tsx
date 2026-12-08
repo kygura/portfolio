@@ -1,5 +1,5 @@
 /**
- * Hover menus for the nav's folder routes (Writings, Scenes, Software).
+ * Hover menus for the nav's folder routes (Writings, Software).
  * Mouse: hovering the link opens its pages; leaving both closes after a beat.
  * Keyboard: ↓ on the focused link opens it and focuses the first page,
  * ↑/↓ move, Esc returns to the link. Touch screens get no hover, so they
@@ -13,7 +13,6 @@ import { Link, useLocation } from "react-router-dom";
 import * as Popover from "@radix-ui/react-popover";
 import { useMarkdownPosts } from "@/hooks/useMarkdownPosts";
 import { useShowcase } from "@/lib/showcase";
-import { SHEETS } from "@/hero/sheets";
 import { scrollToId, type FlyoutId } from "@/theme/keymap";
 
 
@@ -54,21 +53,6 @@ function WritingsPanel() {
   );
 }
 
-function ScenesPanel() {
-  return (
-    <>
-      <p className="fly-head">Scenes</p>
-      <div className="fly-grid">
-        {SHEETS.map((s) => (
-          <Row key={s.id} to={`/scenes/${s.id}`}>
-            {s.name}
-          </Row>
-        ))}
-      </div>
-    </>
-  );
-}
-
 function SoftwarePanel() {
   // Mounts on first open, so the repo index is only fetched once someone looks.
   const { data, isPending, error } = useShowcase();
@@ -90,7 +74,6 @@ function SoftwarePanel() {
 
 const PANELS: Record<FlyoutId, () => JSX.Element> = {
   writings: WritingsPanel,
-  scenes: ScenesPanel,
   software: SoftwarePanel,
 };
 

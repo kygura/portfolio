@@ -5,7 +5,7 @@ import type { HeroEngine } from "./engine/hero-engine";
 import { createCipherField, type CipherField } from "./cipher";
 
 /**
- * Engine + cipher wiring shared by the home hero and the /scenes viewer.
+ * Engine + cipher wiring for the home hero.
  * three.js and the scene's builder are fetched with dynamic imports the first time a WebGL scene
  * is shown, so routes (and the home hero when it lands on Cipher) never download them. The cipher sheet is a black stage in the engine
  * with a 2D glyph canvas over it; the engine's clock stops while it is up.

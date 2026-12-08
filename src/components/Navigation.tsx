@@ -16,8 +16,6 @@ const NAV_ITEMS: { path: string; label: string; wide?: boolean }[] = [
   { path: "/", label: "Home" },
   { path: "/writings", label: "Writings" },
   { path: "/projects", label: "Software" },
-  // Below 1024px the bar has room for four links; Scenes stays reachable from the hero strip, g v and the palette.
-  { path: "/scenes", label: "Scenes", wide: true },
   { path: "/cv", label: "CV" },
 ];
 
