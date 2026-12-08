@@ -107,7 +107,7 @@ const ALL_SHEETS: SheetMeta[] = [
     id: "room",
     eggs: 3,
     name: "Room",
-    aria: "Interactive low-poly scene: a small bedroom at night lit by one warm lamp on a nightstand, with a wooden desk holding a beige CRT computer, a boombox cassette deck on a low cabinet, a wall shelf of books, a plant and tapes, a CRT television with a game console on a low stand, a rug, a window with the moon, and cassette tapes lying about. Drag a tape onto the deck and it loads, the reels turn and the deck plays an original loop. Drag the loaded tape out to eject it, or tap a tape to play it.",
+    aria: "Interactive low-poly scene: a 1970s living room with wood-panelled walls and a wall of sliding glass doors onto a sunny balcony with an iron railing and a striped awning. Beyond it the sea runs to the horizon, waves roll onto a beach dotted with umbrellas, a headland with a lighthouse closes the bay and a sailboat drifts by. A day passes in a couple of minutes, mostly in sunshine: the light falls across the parquet, the sun sets into the sea, then come the moon, the stars and the lighthouse beam. Inside are a low orange corduroy sofa on a shag rug facing the view, a teak coffee table, a mustard swivel chair, a mushroom lamp that switches on at dusk, a wood console television playing psychedelic animations with a lava lamp on top, a teak credenza with a silver cassette deck, two floor speakers, a sunburst mirror and a macram\u00e9 plant hanger. Cassette tapes lie about. Drag a tape onto the deck and it loads, the reels turn and the deck plays an original loop. Drag the loaded tape out to eject it, or tap a tape to play it.",
     hint: "DRAG A TAPE ONTO THE DECK \u00b7 DRAG TO LOOK",
   },
 ];
