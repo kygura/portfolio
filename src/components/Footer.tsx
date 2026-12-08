@@ -1,7 +1,6 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { QUOTES_ARRAY } from "../lib/consts";
 import { useState, useEffect, useCallback } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { isTyping } from "@/theme/keymap";
 import { cv } from "../../content/cv";
@@ -53,12 +52,6 @@ const Footer = () => {
   const hasNext = currentQuote.index < QUOTES_ARRAY.length - 1;
   const lines = currentQuote.content.split("<br>");
 
-  const variants = {
-    enter: (d: number) => ({ opacity: 0, x: d * 40, scale: 0.97 }),
-    center: { opacity: 1, x: 0, scale: 1 },
-    exit: (d: number) => ({ opacity: 0, x: d * -30, scale: 0.97 }),
-  };
-
   return (
     <footer className="w-full relative overflow-hidden flex flex-col mt-auto bg-background">
       {/* Divider line */}
@@ -67,12 +60,10 @@ const Footer = () => {
       <div className="relative [width:var(--content-w)] mx-auto py-6 sm:py-8 md:py-10 grid grid-cols-2 gap-x-6 gap-y-3 sm:gap-x-0 sm:flex items-center justify-center">
         {/* Left */}
         <div className="justify-self-end sm:justify-self-auto sm:absolute sm:-left-2 z-10 flex flex-col items-center gap-1 sm:gap-2">
-          <motion.button
+          <button
             onClick={hasPrev ? handlePrev : undefined}
             disabled={!hasPrev}
-            whileTap={hasPrev ? { scale: 0.85 } : undefined}
-            transition={{ type: "spring", stiffness: 500, damping: 22 }}
-            className={`group p-2 border border-transparent transition-all duration-300 ${
+            className={`group p-2 border border-transparent transition-all duration-300 active:scale-[0.85] active:duration-75 ${
               hasPrev
                 ? "hover:border-[var(--accent-terracotta)] hover:text-[var(--accent-terracotta)]"
                 : "opacity-20 cursor-not-allowed hidden sm:block"
@@ -83,7 +74,7 @@ const Footer = () => {
               className="w-5 h-5 md:w-6 md:h-6 transition-transform duration-300 ease-out group-hover:-translate-x-1 group-active:-translate-x-1.5"
               strokeWidth={1.5}
             />
-          </motion.button>
+          </button>
           <span className="hidden sm:block text-[9px] font-mono text-muted-foreground tracking-widest">
             [A]
           </span>
@@ -118,16 +109,10 @@ const Footer = () => {
           </div>
 
           {/* Animated quote overlay */}
-          <AnimatePresence mode="wait" custom={direction} initial={false}>
-            <motion.div
+          <div
               key={currentQuote.index}
-              custom={direction}
-              variants={variants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-0 w-full flex flex-col items-center justify-center"
+              data-dir={direction}
+              className="quote-enter absolute inset-0 w-full flex flex-col items-center justify-center"
             >
               <p
                 className="font-serif font-normal text-base sm:text-xl md:text-2xl text-foreground tracking-[0.04em] leading-relaxed max-w-3xl break-words px-1 sm:px-4 text-center"
@@ -148,18 +133,15 @@ const Footer = () => {
                   </span>
                 ))}
               </p>
-            </motion.div>
-          </AnimatePresence>
+            </div>
         </div>
 
         {/* Right */}
         <div className="justify-self-start sm:justify-self-auto sm:absolute sm:-right-2 z-10 flex flex-col items-center gap-1 sm:gap-2">
-          <motion.button
+          <button
             onClick={hasNext ? handleNext : undefined}
             disabled={!hasNext}
-            whileTap={hasNext ? { scale: 0.85 } : undefined}
-            transition={{ type: "spring", stiffness: 500, damping: 22 }}
-            className={`group p-2 border border-transparent transition-all duration-300 ${
+            className={`group p-2 border border-transparent transition-all duration-300 active:scale-[0.85] active:duration-75 ${
               hasNext
                 ? "hover:border-[var(--accent-sage)] hover:text-[var(--accent-sage)]"
                 : "opacity-20 cursor-not-allowed hidden sm:block"
@@ -170,7 +152,7 @@ const Footer = () => {
               className="w-5 h-5 md:w-6 md:h-6 transition-transform duration-300 ease-out group-hover:translate-x-1 group-active:translate-x-1.5"
               strokeWidth={1.5}
             />
-          </motion.button>
+          </button>
           <span className="hidden sm:block text-[9px] font-mono text-muted-foreground tracking-widest">
             [D]
           </span>

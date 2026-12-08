@@ -4,7 +4,6 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from "
 import Layout from "./components/Layout";
 import Index from "./pages/Index";
 import SmoothScroll from "./components/SmoothScroll";
-import CustomCursor from "./components/CustomCursor";
 import ScrollProgress from "./components/ScrollProgress";
 import TerminalHost from "./components/TerminalHost";
 import CommandHost from "./components/CommandHost";
@@ -54,7 +53,6 @@ const App = () => (
     </Suspense>
     <BrowserRouter>
       <SmoothScroll>
-        <CustomCursor />
         <ScrollProgress />
         <TerminalHost />
         <CommandHost />
