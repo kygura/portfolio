@@ -1960,7 +1960,6 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     overflow-x: hidden;
-    cursor: none;
   }
 
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -1976,23 +1975,17 @@
     color: var(--on-accent);
   }
 
-  /* No native pointer cursor — custom cursor handles hover feedback */
-  a, button, [data-cursor],
-  [role="button"], input[type="submit"], input[type="button"],
-  summary, select, [tabindex]:not([tabindex="-1"]) {
-    cursor: none !important;
-  }
-
-  /* restore pointer on mobile / touch devices */
-  @media (pointer: coarse) {
-    body { cursor: auto; }
-    a, button, [data-cursor],
-    [role="button"], input[type="submit"], input[type="button"],
-    summary, select, [tabindex]:not([tabindex="-1"]) {
-      cursor: auto !important;
-    }
-  }
 }
+
+/* Route change: the new page fades up; nothing waits on the old one. */
+.page-enter { animation: pageEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes pageEnter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* Footer quote: slides in from the side it was stepped towards. */
+.quote-enter { animation: quoteEnter 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.quote-enter[data-dir="-1"] { animation-name: quoteEnterL; }
+@keyframes quoteEnter { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes quoteEnterL { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .page-enter, .quote-enter { animation: none; } }
 
 @layer utilities {
   .smear {

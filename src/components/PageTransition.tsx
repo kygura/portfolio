@@ -1,32 +1,19 @@
 import { ReactNode } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { useLocation } from "react-router-dom";
 
 interface PageTransitionProps {
   children: ReactNode;
 }
 
-const variants = {
-  initial: { opacity: 0, y: 18 },
-  animate: { opacity: 1, y: 0 },
-  exit:    { opacity: 0, y: -10 },
-};
-
+/**
+ * A short fade-in on each route. The old page is swapped out at once rather
+ * than faded first, so a click never waits on the page it is leaving.
+ */
 export default function PageTransition({ children }: PageTransitionProps) {
   const { pathname } = useLocation();
-  const key = pathname;
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={key}
-        variants={variants}
-        initial="initial"
-        animate="animate"
-        exit="exit"
-        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <div key={pathname} className="page-enter">
+      {children}
+    </div>
   );
 }

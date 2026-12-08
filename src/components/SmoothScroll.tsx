@@ -23,7 +23,8 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
     if (skip) return;
 
     const lenis = new Lenis({
-      duration: 1.1,
+      // Short glide: long enough to smooth a wheel notch, short enough not to feel floaty.
+      duration: 0.6,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: "vertical",
       smoothWheel: true,
