@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
 import Layout from "./components/Layout";
 import Index from "./pages/Index";
 import SmoothScroll from "./components/SmoothScroll";
@@ -29,7 +29,6 @@ const Codebase = lazy(() => import("./pages/Codebase"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Artifacts = lazy(() => import("./pages/Artifacts"));
 const CV = lazy(() => import("./pages/CV"));
-const Scenes = lazy(() => import("./pages/Scenes"));
 const Boot = lazy(() => import("./pages/Boot"));
 
 // Unknown paths land here. One of them, matched by hash so it never appears
@@ -37,6 +36,12 @@ const Boot = lazy(() => import("./pages/Boot"));
 const Fallthrough = () => {
   const { pathname } = useLocation();
   return isGate(pathname) ? <Boot /> : <NotFound />;
+};
+
+// Scenes used to have their own page; they now live in the home hero's frame.
+const OldScene = () => {
+  const { id } = useParams();
+  return <Navigate to={id ? `/?scene=${encodeURIComponent(id)}` : "/"} replace />;
 };
 
 const queryClient = new QueryClient();
@@ -99,14 +104,7 @@ const App = () => (
                 </Layout>
               }
             />
-            <Route
-              path="/scenes/:id?"
-              element={
-                <Layout>
-                  <Scenes />
-                </Layout>
-              }
-            />
+            <Route path="/scenes/:id?" element={<OldScene />} />
             <Route
               path="/cv"
               element={

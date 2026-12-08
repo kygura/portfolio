@@ -17,6 +17,16 @@
       "permanent": false
     },
     {
+      "source": "/scenes",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/scenes/:id",
+      "destination": "/?scene=:id",
+      "permanent": false
+    },
+    {
       "source": "/software/:name",
       "destination": "/projects/:name",
       "permanent": false

@@ -4,7 +4,6 @@ export const CHORDS: Record<string, { to: string; label: string }> = {
   h: { to: "/", label: "Home" },
   w: { to: "/writings", label: "Writings" },
   s: { to: "/projects", label: "Software" },
-  v: { to: "/scenes", label: "Scenes" },
   c: { to: "/cv", label: "CV" },
 };
 
@@ -49,10 +48,9 @@ export function pushRecent(path: string) {
 }
 
 /** Nav routes that open a hover menu of their pages (NavFlyout). */
-export type FlyoutId = "writings" | "scenes" | "software";
+export type FlyoutId = "writings" | "software";
 export const FLYOUT_FOR_PATH: Record<string, FlyoutId> = {
   "/writings": "writings",
-  "/scenes": "scenes",
   "/projects": "software",
 };
 

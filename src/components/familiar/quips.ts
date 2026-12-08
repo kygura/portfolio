@@ -38,10 +38,6 @@ const BY_SECTION: Record<string, string[]> = {
     "machines that build machines. the old masters would be worried. i am only curious.",
     "i was a project once. eleven men and a mule.",
   ],
-  scenes: [
-    "i stood in a view like this for two hundred years. it was mostly weather.",
-    "the old kingdom had a valley like this. and a dragon. the dragon was the problem.",
-  ],
   artifacts: [
     "relics. we should form a guild.",
     "i'll wait here until someone catalogues me.",

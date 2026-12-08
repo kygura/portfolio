@@ -4,7 +4,7 @@
  *
  * Getting around without chords:
  * - Type any part of a name. Matching is on word starts ("sc", "kotr").
- * - Writings, Scenes and Software are folders. Tab (or →) on one opens it
+ * - Writings, Scenes (under Home) and Software are folders. Tab (or →) on one opens it
  *   and the list narrows to its pages; Backspace on an empty field leaves.
  * - Paths work too: "writings/", "sc/oc", "/software/".
  * - With an empty field, Recent lists the last pages you visited.
@@ -38,7 +38,8 @@ type FolderId = "writings" | "scenes" | "software";
 
 const FOLDERS: Record<FolderId, { label: string; to: string; aliases: string[] }> = {
   writings: { label: "Writings", to: "/writings", aliases: ["writings", "posts", "blog", "notes"] },
-  scenes: { label: "Scenes", to: "/scenes", aliases: ["scenes", "hero"] },
+  // Scenes live in the home hero, so Home is the folder that holds them.
+  scenes: { label: "Scenes", to: "/", aliases: ["home", "scenes", "hero"] },
   software: { label: "Software", to: "/projects", aliases: ["software", "projects", "repos", "code"] },
 };
 
@@ -147,7 +148,7 @@ export default function CommandPalette({
       value: `scenes/${s.id}`,
       label: s.name,
       keywords: [s.id],
-      run: () => navigate(`/scenes/${s.id}`),
+      run: () => navigate(`/?scene=${s.id}`),
     }));
     const software: Entry[] = (showcase.data?.repos ?? []).map((r) => ({
       value: `software/${r.name}`,
@@ -181,10 +182,6 @@ export default function CommandPalette({
     if (route) return route.label;
     const [, head, slug] = path.split("/");
     if (head === "writings" && slug) return children.writings.find((e) => e.value === `writings/${slug}`)?.label ?? null;
-    if (head === "scenes" && slug) {
-      const s = SHEETS.find((x) => x.id === slug);
-      return s ? `Scenes / ${s.name}` : null;
-    }
     return null;
   };
 

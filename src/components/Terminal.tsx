@@ -315,7 +315,7 @@ export const Terminal = ({ defaultOpen = false }: TerminalProps = {}) => {
             projects: "/projects",
             artifacts: "/artifacts",
             gallery: "/artifacts",
-            scenes: "/scenes",
+            scenes: "/",
           };
 
           if (routes[target]) {
