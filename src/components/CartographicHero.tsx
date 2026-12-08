@@ -46,6 +46,20 @@ const CartographicHero = () => {
   const cur = SHEETS[sheet];
   // The still stays up until the live scene is on the canvas (or for good, without WebGL).
   const live = cipherOn || shown === sheet;
+  /** Which way the last step went, for the label's slide and the still's wipe (0: arrived by link). */
+  const [dir, setDir] = useState<1 | -1 | 0>(0);
+  // The still only covers the stage when the scene is slow to arrive: a scene
+  // the engine already has goes live within a frame or two and shows its own
+  // dither dissolve instead.
+  const [cover, setCover] = useState(true);
+  const firstSheet = useRef(true);
+  useEffect(() => {
+    if (firstSheet.current) return void (firstSheet.current = false);
+    setCover(false);
+    const t = window.setTimeout(() => setCover(true), 140);
+    return () => window.clearTimeout(t);
+  }, [sheet]);
+  const loading = !live && !noGl && cover;
 
   const go = useCallback((to: number) => {
     const next = (to + SHEETS.length) % SHEETS.length;
@@ -53,14 +67,23 @@ const CartographicHero = () => {
     writeStored(HOME_SCENE_KEY, SHEETS[next].id);
     setSheet(next);
   }, []);
-  const step = useCallback((dir: 1 | -1) => go((homeScene ?? 0) + dir), [go]);
+  const step = useCallback(
+    (d: 1 | -1) => {
+      setDir(d);
+      go((homeScene ?? 0) + d);
+    },
+    [go],
+  );
 
   // /?scene=<id> (the palette, old /scenes links): switch to it, then drop the query.
   const asked = params.get("scene");
   useEffect(() => {
     if (asked === null) return;
     const i = sheetIndex(asked);
-    if (i >= 0) go(i);
+    if (i >= 0) {
+      setDir(0);
+      go(i);
+    }
     setParams({}, { replace: true });
   }, [asked, go, setParams]);
 
@@ -130,13 +153,15 @@ const CartographicHero = () => {
         {!cipherOn && (
           <img
             key={cur.id}
-            className={`hero__still${live ? " is-gone" : ""}`}
+            className={`hero__still${live || !cover ? " is-gone" : ""}`}
+            data-dir={dir}
             src={posterUrl(cur.id)}
             alt=""
             aria-hidden="true"
             decoding="async"
           />
         )}
+        <div className={`hero__loading${loading ? " is-on" : ""}`} aria-hidden="true" />
         <div className="hero__vignette" />
 
         <div className="hero__egg" role="status" aria-live="polite">
@@ -175,6 +200,7 @@ const CartographicHero = () => {
         {/* Hairline footer strip: the scene switcher on the left, the scroll
             cue on the right. */}
         <footer ref={footerRef} className="hero__strip">
+          <span className={`hero__progress${loading ? " is-on" : ""}`} aria-hidden="true" />
           <nav className="hero__scene" aria-label="Scenes" data-no-orbit>
             <button
               type="button"
@@ -186,12 +212,11 @@ const CartographicHero = () => {
             >
               <ChevronLeft size={14} aria-hidden="true" />
             </button>
-            <span className="hero__scene-now" aria-live="polite">
+            <span key={cur.id} className="hero__scene-now" data-dir={dir} aria-live="polite">
               <span className="hero__scene-no">
                 {pad(sheet + 1)}/{pad(SHEETS.length)}
               </span>
               <span className="hero__scene-name">{cur.name}</span>
-              {!live && !noGl && <span className="hero__scene-loading">Arriving</span>}
             </span>
             <button
               type="button"
