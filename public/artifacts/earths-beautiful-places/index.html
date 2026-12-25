@@ -81,7 +81,7 @@ dialog[open]{animation:in .2s ease-out}@keyframes in{from{transform:translateX(2
 .fb{padding-inline:16px}.pc{--H:clamp(260px,calc(100svh - 420px),460px)}.tk{gap:1px}#posters .ctl{flex-direction:column;align-items:stretch;gap:0}
 .nv{padding-left:18px}.en{padding:0 18px 40px}.hd{margin-inline:-18px;padding:12px 18px 16px}.en dl>div{grid-template-columns:minmax(0,1fr)}.fg{gap:12px}}
 /* map: a real map over the whole screen, a small year dial half under its lower edge */
-#alm{display:none;position:fixed;inset:0;height:100vh;height:100dvh;z-index:40;overflow:hidden;background:light-dark(#a9c5ce,#384f63);color:var(--ink);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--D:clamp(300px,25vw,360px);--vis:calc(var(--D)*.33);--up:calc(var(--D)*.31)}
+#alm{display:none;position:fixed;inset:0;height:100vh;height:100dvh;z-index:40;overflow:hidden;overflow:clip;background:light-dark(#a9c5ce,#384f63);color:var(--ink);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--D:clamp(300px,25vw,360px);--vis:calc(var(--D)*.33);--up:calc(var(--D)*.31)}
 [data-view=map] #alm{display:block}[data-view=map]{overflow:hidden}[data-view=map] #posters{display:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}#cv.on{cursor:grabbing}
 #mk{position:absolute;inset:0;overflow:hidden;pointer-events:none;isolation:isolate}
