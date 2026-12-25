@@ -2137,7 +2137,7 @@
   width: 100%;
 }
 
-/* Below ~360px the four links are wider than the row. Scrolling them is
+/* Below ~360px the links are wider than the row. Scrolling them is
    the graceful failure; overflowing the viewport is not. */
 .nav-items {
   overflow-x: auto;
@@ -2146,6 +2146,8 @@
 }
 
 @media (max-width: 1023px) { .nav-item--wide { display: none; } }
+/* Five links don't fit a phone: Home drops out and the wordmark leads home. */
+@media (max-width: 639px) { .nav-item--home { display: none; } }
 
 .nav-items::-webkit-scrollbar {
   display: none;
@@ -2160,13 +2162,16 @@
 }
 
 /* Space between the links grows with the bar, sized per range from the room
-   each one has left once all four links fit unscrolled (checked 360–1600px). */
-.nav-bar .nav-items { gap: clamp(10px, 6vw - 10px, 28px); }
+   each one has left once all its links fit unscrolled (from 360px). */
+.nav-bar .nav-items { gap: clamp(8px, 10vw - 28px, 20px); }
 @media (min-width: 640px) {
   .nav-bar .nav-items { gap: clamp(12px, 4vw - 13px, 24px); }
 }
 @media (min-width: 800px) {
   .nav-bar .nav-items { gap: clamp(12px, 6vw - 36px, 28px); }
+}
+@media (min-width: 900px) {
+  .nav-bar .nav-items { gap: clamp(12px, 6vw - 42px, 24px); }
 }
 @media (min-width: 1024px) {
   .nav-bar .nav-items { gap: clamp(28px, 6vw - 30px, 48px); }
@@ -2953,7 +2958,7 @@
    NAV LINKS — terminal brackets, a ">" cursor that fades in
    ───────────────────────────────────────────── */
 /* Brackets and cursor are always in the box and only change opacity or
-   colour, so nothing shifts on hover. Below sm they drop out and the
+   colour, so nothing shifts on hover. Below 900px they drop out and the
    active link is carried by colour alone. */
 .nav-link {
   display: inline-flex;
@@ -3015,7 +3020,7 @@
 .nav-link:hover .nav-br,
 .nav-link--active .nav-br { color: var(--accent); }
 
-@media (max-width: 639px) {
+@media (max-width: 899px) {
   .nav-br, .nav-cur { display: none; }
   .nav-link--active { color: var(--accent); }
 }
@@ -3058,12 +3063,14 @@ kbd {
 /* "nca.ink" in Silkscreen (caps-only, so it reads NCA.INK) + "// Ventures":
    the slashes stay on the pixel grid, "Ventures" in Literata italic, in the accent. */
 .wordmark { display: inline-flex; align-items: baseline; gap: 0.35em; letter-spacing: 0; }
+a.wordmark { text-decoration: none; }
+a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
 .wordmark b { font-family: var(--f-pixel); font-weight: 400; font-size: 1.18em; letter-spacing: 0.02em; color: var(--ink); }
 .wordmark i { font-family: var(--f-pixel); font-style: normal; font-size: 1.18em; color: var(--text-secondary); }
 .wordmark em { font-family: var(--f-body); font-style: italic; font-weight: 400; font-size: 1.28em; color: var(--accent); }
 
 @media (max-width: 639px) {
-  .nav-bar .nav-link { padding-inline: 0.15rem; font-size: clamp(8.5px, 2.5vw, 11px); letter-spacing: 0.04em; }
+  .nav-bar .nav-link { padding-inline: 0.15rem; font-size: clamp(8.5px, 2.4vw, 11px); letter-spacing: 0.04em; }
   .wordmark em, .wordmark i { display: none; }
 }
 

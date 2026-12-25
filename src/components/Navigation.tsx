@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
+import { Link } from "react-router-dom";
 import { NavLink } from "@/components/NavLink";
 import { ACCENTS, FAMILIES, familyAccents, setAccent, useAccent, type FamilyId } from "@/theme/accent";
 import { CHORD_FOR, FLYOUT_FOR_PATH, openCommands } from "@/theme/keymap";
@@ -16,6 +17,7 @@ const NAV_ITEMS: { path: string; label: string; wide?: boolean }[] = [
   { path: "/", label: "Home" },
   { path: "/writings", label: "Writings" },
   { path: "/projects", label: "Software" },
+  { path: "/artifacts", label: "Artifacts" },
   { path: "/cv", label: "CV" },
 ];
 
@@ -39,7 +41,7 @@ function NavItem({ path, label, end, wide }: { path: string; label: string; end?
   );
   const flyout = FLYOUT_FOR_PATH[path];
   return (
-    <li className={wide ? "nav-item--wide" : undefined}>
+    <li className={wide ? "nav-item--wide" : path === "/" ? "nav-item--home" : undefined}>
       {flyout ? (
         <NavFlyout id={flyout} label={label}>
           {(handlers) => link(handlers)}
@@ -272,9 +274,10 @@ const Navigation = () => {
     >
       <div className="flex h-full justify-between items-center gap-2 sm:gap-6">
         <div className="nav-micro flex items-baseline gap-1.5 sm:gap-2.5 font-mono tracking-[0.16em] font-medium whitespace-nowrap">
-          <span className="wordmark text-foreground">
+          {/* The way home on phones, where the Home link gives its room to the others. */}
+          <Link to="/" className="wordmark text-foreground" aria-label="nca.ink, home">
             <b>nca.ink</b>
-          </span>
+          </Link>
         </div>
 
         <ul onKeyDown={arrowNav} className="nav-items flex flex-nowrap min-w-0 gap-0 sm:gap-4 md:gap-7 items-center">
