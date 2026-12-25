@@ -1,3 +1,55 @@
+import { ArrowUpRight } from "lucide-react";
+
+interface Artifact {
+  title: string;
+  /** Static folder under public/. Keep the trailing slash: the page's own paths are relative. */
+  href: string;
+  cover: string;
+  meta: string[];
+  description: string;
+}
+
+const ARTIFACTS: Artifact[] = [
+  {
+    title: "Earth's beautiful places",
+    href: "/artifacts/earths-beautiful-places/",
+    cover: "/artifacts/earths-beautiful-places/cover.webp",
+    meta: ["Atlas", "36 places", "Proof of concept"],
+    description:
+      "Thirty wild places and six cities, each with its own printed poster. Move around a relief map of the world and turn the dial to see what is in season.",
+  },
+];
+
+// A plain link, not a router one: each artifact is a page of its own, outside the app.
+const ArtifactCard = ({ artifact, index }: { artifact: Artifact; index: number }) => (
+  <article className="repo-card" style={{ animationDelay: `${index * 80}ms` }}>
+    <div className="repo-card__preview">
+      <div className="repo-window">
+        <div className="repo-window__viewport">
+          <img src={artifact.cover} alt="" width={1280} height={800} decoding="async" className="repo-window__image" />
+          <a href={artifact.href} tabIndex={-1} aria-hidden="true" className="repo-window__link" />
+        </div>
+      </div>
+    </div>
+
+    <div className="repo-card__body">
+      <p className="repo-card__index">{String(index + 1).padStart(2, "0")}</p>
+      <h2 className="repo-card__title">{artifact.title}</h2>
+      <p className="repo-card__meta">
+        {artifact.meta.map((fact) => (
+          <span key={fact}>{fact}</span>
+        ))}
+      </p>
+      <p className="repo-card__description">{artifact.description}</p>
+      <div className="repo-card__links">
+        <a href={artifact.href} className="repo-card__link repo-card__link--live">
+          Open
+          <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  </article>
+);
 
 const Artifacts = () => {
   return (
@@ -7,10 +59,12 @@ const Artifacts = () => {
         <p className="text-xl text-muted-foreground mb-12">
           A collection of digital objects and experiments.
         </p>
+      </div>
 
-        <div className="p-12 border border-dashed border-primary/20 rounded-lg text-center text-muted-foreground bg-card/50">
-          <p className="italic">The gallery is currently empty.</p>
-        </div>
+      <div className="grid gap-16">
+        {ARTIFACTS.map((artifact, i) => (
+          <ArtifactCard key={artifact.href} artifact={artifact} index={i} />
+        ))}
       </div>
     </div>
   );
