@@ -84,7 +84,7 @@ dialog[open]{animation:in .2s ease-out}@keyframes in{from{transform:translateX(2
 #alm{display:none;position:fixed;inset:0;height:100vh;height:100dvh;z-index:40;overflow:hidden;background:light-dark(#a9c5ce,#384f63);color:var(--ink);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--D:clamp(300px,25vw,360px);--vis:calc(var(--D)*.33);--up:calc(var(--D)*.31)}
 [data-view=map] #alm{display:block}[data-view=map]{overflow:hidden}[data-view=map] #posters{display:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}#cv.on{cursor:grabbing}
-#mk{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#mk{position:absolute;inset:0;overflow:hidden;pointer-events:none;isolation:isolate}
 .pn{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
 .pn i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--bg);transition:transform .25s,opacity .25s}
 .pn.out i{transform:scale(.62);opacity:.55}.pn.soon i{background:var(--bg);box-shadow:inset 0 0 0 3px var(--c),0 0 0 2px var(--bg)}.pn.dim{opacity:.16}
@@ -110,7 +110,7 @@ dialog[open]{animation:in .2s ease-out}@keyframes in{from{transform:translateX(2
 #hb{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);padding:0 15px;font-size:17px;font-weight:750;font-stretch:92%;font-variant-numeric:tabular-nums}#hb span{font-weight:550;font-size:15px;padding-left:10px;border-left:1.5px solid color-mix(in srgb,var(--bg) 40%,transparent);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}#td{background:var(--bg);border:1.5px solid var(--ink)}
 /* the chosen place */
 #cd{position:absolute;left:14px;bottom:calc(18px + var(--sb));width:min(430px,calc(50vw - var(--D)*.62));min-width:300px;max-height:calc(100% - 100px);overflow:hidden auto;display:grid;grid-template-columns:112px minmax(0,1fr);grid-template-rows:auto 1fr;background:var(--p);color:var(--q);box-shadow:0 0 0 3px var(--bg),0 8px 30px rgb(8 20 28/.35)}#cd[hidden]{display:none}
-#cd img{grid-row:1/3;width:100%;height:100%;min-height:176px;object-fit:cover}#cd .hd{padding:14px 46px 0 16px}#cd .bd{padding:9px 16px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+#cd img{grid-row:1/3;width:100%;height:100%;min-height:176px;object-fit:cover}#cd .kh{padding:14px 46px 0 16px}#cd .kb{padding:9px 16px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:9px}
 #cd h2{font-family:var(--d);font-weight:400;font-size:calc(var(--s)*30px);line-height:1.04;color:var(--h);overflow-wrap:anywhere}#cd.f-po h2{text-transform:uppercase}#cd.f-wo h2{font-weight:800}
 #cd p{line-height:1.42;text-wrap:pretty}#cd .c0{margin-top:3px;font-weight:650}#cd .s0{font-size:14.5px;font-weight:600;line-height:1.35}#cd .op{margin-top:3px;min-height:44px;padding:0 18px;background:var(--q);color:var(--p);font-weight:700}#cd .cx{position:absolute;right:2px;top:2px;width:44px;height:44px;text-align:center;font-size:22px}
 /* the list */
@@ -123,7 +123,7 @@ dialog[open]{animation:in .2s ease-out}@keyframes in{from{transform:translateX(2
 @media(max-width:760px){
 #alm{--D:min(72vw,290px);--vis:calc(var(--D)*.335);--up:calc(var(--D)*.3)}.ab{left:10px;top:calc(10px + var(--st))}.zb{right:10px;top:calc(10px + var(--st))}.zb button:not(#xm){display:none}.ab button{padding:0 12px}
 #dk text{font-size:43px}.dr{bottom:calc(100% + 18px)}#hb{font-size:16px;padding:0 13px}#hb span{font-size:14px}
-#cd{left:10px;right:10px;width:auto;min-width:0;bottom:auto;top:calc(64px + var(--st));max-height:max(200px,calc(100% - var(--vis) - var(--sb) - var(--st) - 300px));grid-template-columns:64px minmax(0,1fr)}#cd img{grid-row:1;min-height:0;height:64px}#cd .hd{padding:6px 44px 6px 12px;align-self:center}#cd .bd{grid-column:1/-1;padding:9px 12px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 12px;align-items:center}#cd h2{font-size:calc(var(--s)*23px)}#cd p{font-size:15px;line-height:1.36}#cd .c0{margin-top:1px;font-size:14px}#cd .w0{grid-column:1/-1}#cd .s0{font-size:13.5px;line-height:1.3}#cd .op{margin:0;padding:0 15px}
+#cd{left:10px;right:10px;width:auto;min-width:0;bottom:auto;top:calc(64px + var(--st));max-height:max(200px,calc(100% - var(--vis) - var(--sb) - var(--st) - 300px));grid-template-columns:64px minmax(0,1fr)}#cd img{grid-row:1;min-height:0;height:64px}#cd .kh{padding:6px 44px 6px 12px;align-self:center}#cd .kb{grid-column:1/-1;padding:9px 12px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 12px;align-items:center}#cd h2{font-size:calc(var(--s)*23px)}#cd p{font-size:15px;line-height:1.36}#cd .c0{margin-top:1px;font-size:14px}#cd .w0{grid-column:1/-1}#cd .s0{font-size:13.5px;line-height:1.3}#cd .op{margin:0;padding:0 15px}
 #sh{top:auto;width:100%;height:min(74dvh,640px);border-left:0;border-top:2px solid var(--ink);padding:14px 16px calc(20px + var(--sb));transform:translateY(104%)}
 .sp2{scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.sp2 a{flex:0 0 128px;height:230px}
 }
@@ -459,7 +459,7 @@ function almanac(host){
 
  // ---- a chosen place: its arc, its spot on the map and its card
  const when=p=>{const s=pin[p.id].st;return s.k==='in'?`In season until the end of ${MN[s.u.z-1]}`:s.k==='end'?`Last month of its season`:`Season starts in ${MN[s.u.a-1]}`};
- const card=()=>{cd.hidden=!chosen;if(!chosen)return;const p=by(chosen);cd.className='f-'+p.st;cd.style.cssText=look(p);cd.innerHTML=`<img src="s/${p.f1}" alt=""><div class="hd"><h2>${p.n}</h2><p class="c0">${p.c}</p></div><div class="bd"><p class="w0">${about[p.id]}</p><p class="s0">Best ${best(p)}. ${when(p)}.</p><button class="op" data-id="${p.id}">Full story</button></div><button class="cx" aria-label="Close">×</button>`};
+ const card=()=>{cd.hidden=!chosen;if(!chosen)return;const p=by(chosen);cd.className='f-'+p.st;cd.style.cssText=look(p);cd.innerHTML=`<img src="s/${p.f1}" alt=""><div class="kh"><h2>${p.n}</h2><p class="c0">${p.c}</p></div><div class="kb"><p class="w0">${about[p.id]}</p><p class="s0">Best ${best(p)}. ${when(p)}.</p><button class="op" data-id="${p.id}">Full story</button></div><button class="cx" aria-label="Close">×</button>`};
  cd.addEventListener('click',e=>{if(e.target.closest('.cx')){choose(null);cv.focus({preventScroll:true,focusVisible:false})}});
  function choose(id){chosen=id;hover=null;card();paint();if(id){list(false);const q=pin[id],s=Math.max(V.s,phone?5:6),br=box.getBoundingClientRect(),lo=hb.getBoundingClientRect().top-br.top,hi=phone?cd.offsetTop+cd.offsetHeight:60,aim=(hi+lo)/2+tw*.5;goto(q.x,q.y+(free.cy-aim)/s,s)}else req()}
  // ---- the sheet: the same answer in words, and the chapters to choose from
