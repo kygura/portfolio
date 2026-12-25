@@ -239,7 +239,7 @@ function show(v){
  if(v==='map'){if(!alm)alm=almanac({places:order,about:ABOUT,chapters:CH,kind,fits,look,months:MN,best:p=>fm(p.b),picks:m=>MT[m][4].map(e=>e[0]),note:m=>MT[m][3],xy:XY,tiles:TL,coarse:COAST,open,calm,leave:()=>show('posters'),full:()=>full()});$('#yr2').before($('#leg'));alm.size();if(!by(location.hash.slice(1))&&location.hash!=='#map')location.hash='map';if(matchMedia('(pointer:coarse)').matches)full(true)}
  else{$('main').prepend($('#leg'));if(alm&&location.hash==='#map')history.replaceState(null,'',location.pathname+location.search);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
  document.querySelector('.top').inert=v==='map';
- if(v==='posters'&&!cp)posters();
+ if(v==='posters'){if(!cp)posters();cp.go(cp.at(),true);cp.set()} // the strip can't be measured while the map covers it
  scrollTo(0,0);
 }
 $('#leg').innerHTML=`<button data-g="" style="--c:var(--ink)">All</button>`+CH.map(c=>`<button data-g="${c[0]}" style="--c:var(--${c[0]})">${c[1]}</button>`).join('');
@@ -491,7 +491,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function car(el,on){
  let at=-1,want=null,raf,tm;
  const list=()=>[...el.children].filter(x=>!x.hidden);
- const set=()=>{const k=list(),c=el.scrollLeft+el.clientWidth/2;let b=0,d=1e9;k.forEach((x,i)=>{const q=Math.abs(x.offsetLeft+x.offsetWidth/2-c);if(q<d){d=q;b=i}});at=b;[...el.children].forEach(x=>x.classList.toggle('cur',x===k[b]));on(b,k.length,k[b])};
+ const set=()=>{if(at>=0&&!el.getClientRects().length)return;const k=list(),c=el.scrollLeft+el.clientWidth/2;let b=0,d=1e9;k.forEach((x,i)=>{const q=Math.abs(x.offsetLeft+x.offsetWidth/2-c);if(q<d){d=q;b=i}});at=b;[...el.children].forEach(x=>x.classList.toggle('cur',x===k[b]));on(b,k.length,k[b])};
  const go=(i,jump)=>{const k=list(),n=k.length;i=(i%n+n)%n;want=i;clearTimeout(tm);tm=setTimeout(()=>want=null,700);const x=k[i];el.scrollTo({left:x.offsetLeft-(el.clientWidth-x.offsetWidth)/2,behavior:jump||calm||Math.abs(i-at)>4?'auto':'smooth'})};
  el.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(set)},{passive:true});
  set();return el.car={go,set,list,step:d=>go((want??at)+d),at:()=>at,near:x=>{const k=list(),c=el.scrollLeft+el.clientWidth/2;return k.reduce((b,x,i)=>Math.abs(x.offsetLeft+x.offsetWidth/2-c)<Math.abs(k[b].offsetLeft+k[b].offsetWidth/2-c)?i:b,0)}};
