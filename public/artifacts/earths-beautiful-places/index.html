@@ -100,16 +100,16 @@ dialog[open]{animation:in .2s ease-out}@keyframes in{from{transform:translateX(2
 .zb{position:absolute;right:14px;top:calc(14px + var(--st));display:flex;flex-direction:column;align-items:flex-end;gap:6px}.zb button{background:var(--bg);border:1.5px solid var(--ink)}.zb button:not(.wd2){width:46px;padding:0;font-size:23px;font-weight:500;line-height:1}#xm{background:var(--ink)!important;color:var(--bg);margin-bottom:8px}
 /* the dial */
 #dl{position:absolute;left:50%;bottom:0;width:0;height:calc(var(--vis) + var(--sb));transition:transform .28s cubic-bezier(.2,.8,.2,1)}#dl.big{transform:translateY(calc(var(--up)*-1))}
-#wl{position:absolute;left:calc(var(--D)/-2);top:0;width:var(--D);height:var(--D);border-radius:50%;background:var(--pane);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;box-shadow:0 0 0 2px var(--ink),0 0 0 6px var(--bg),0 0 26px rgb(8 20 28/.4);transition:transform .28s cubic-bezier(.2,.8,.2,1);transform-origin:50% 0}#wl.on{cursor:grabbing}#dl.big #wl{transform:scale(1.18)}
-#wl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}#dk{will-change:transform}
-#dk .rm{fill:none;stroke:var(--pane);stroke-width:5}#dk .rn{fill:none;stroke:var(--ink);stroke-width:2.5}#dk .tkk{stroke:var(--ink);stroke-width:1.6}#dk .ml{stroke:var(--line);stroke-width:2}
-#dk text{font:750 37px Archivo,sans-serif;font-stretch:88%;fill:#fff;stroke:#0b1114;stroke-width:9px;paint-order:stroke;stroke-linejoin:round;text-anchor:middle}
+#wl{position:absolute;left:calc(var(--D)/-2);top:0;width:var(--D);height:var(--D);border-radius:50%;background:var(--pane);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;--mk:#17232b;--m1:#c89b48;--m2:#efd597;box-shadow:0 0 26px 9px rgb(8 20 28/.42);transition:transform .28s cubic-bezier(.2,.8,.2,1);transform-origin:50% 0}#wl.on{cursor:grabbing}#dl.big #wl{transform:scale(1.18)}
+#wl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}#wl .gr{inset:auto;will-change:transform}#wl .st{--m1:#4f6f7b;--m2:#a9c3cb}#an{transform-origin:50% -9.6%;will-change:transform}#dk{will-change:transform}#dk .cg{fill:var(--m1);stroke:var(--mk);stroke-width:3.4;stroke-linejoin:round}#dk .bz{fill:none;stroke:var(--m2);stroke-width:28}
+#dk .rm{fill:none;stroke:var(--mk);stroke-width:3}#dk .rn{fill:none;stroke:var(--mk);stroke-width:3}#dk .tkk{stroke:var(--mk);stroke-width:1.9}#dk .ml{stroke:var(--line);stroke-width:2}
+#dk text{font:750 36px Archivo,sans-serif;font-stretch:88%;fill:#fff;stroke:#0b1114;stroke-width:9px;paint-order:stroke;stroke-linejoin:round;text-anchor:middle}
 #dk .ar2{fill:none;stroke:var(--c);opacity:.34}#dk .ar2.on{opacity:1}#dk.has .ar2{opacity:.13}#dk .ar2.dim{opacity:.07}#dk.has .ar2.sel{opacity:1}
-#nd .wd{fill:var(--ink);opacity:.1}#nd .wn{fill:none;stroke:var(--ink);stroke-width:4}#nd .pt{fill:var(--ink);stroke:var(--bg);stroke-width:5}
-.dr{position:absolute;bottom:calc(100% + 24px);left:0;transform:translateX(-50%);display:flex;gap:6px;white-space:nowrap}
+#nd .wd{fill:var(--ink);opacity:.1}#nd .wn{fill:none;stroke:var(--ink);stroke-width:4}#nd .pt{fill:var(--ink);stroke:var(--pane);stroke-width:4;paint-order:stroke}#nd .jw{fill:#b3283a;stroke:var(--m2);stroke-width:5}
+.dr{position:absolute;bottom:calc(100% + var(--D)*.106);left:0;transform:translateX(-50%);display:flex;gap:6px;white-space:nowrap}
 #hb{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);padding:0 15px;font-size:17px;font-weight:750;font-stretch:92%;font-variant-numeric:tabular-nums}#hb span{font-weight:550;font-size:15px;padding-left:10px;border-left:1.5px solid color-mix(in srgb,var(--bg) 40%,transparent);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}#td{background:var(--bg);border:1.5px solid var(--ink)}
 /* the chosen place */
-#cd{position:absolute;left:14px;bottom:calc(18px + var(--sb));width:min(430px,calc(50vw - var(--D)*.62));min-width:300px;max-height:calc(100% - 100px);overflow:hidden auto;display:grid;grid-template-columns:112px minmax(0,1fr);grid-template-rows:auto 1fr;background:var(--p);color:var(--q);box-shadow:0 0 0 3px var(--bg),0 8px 30px rgb(8 20 28/.35)}#cd[hidden]{display:none}
+#cd{position:absolute;left:14px;bottom:calc(18px + var(--sb));z-index:2;width:min(430px,calc(50vw - var(--D)*.8));min-width:300px;max-height:calc(100% - 100px);overflow:hidden auto;display:grid;grid-template-columns:112px minmax(0,1fr);grid-template-rows:auto 1fr;background:var(--p);color:var(--q);box-shadow:0 0 0 3px var(--bg),0 8px 30px rgb(8 20 28/.35)}#cd[hidden]{display:none}
 #cd img{grid-row:1/3;width:100%;height:100%;min-height:176px;object-fit:cover}#cd .kh{padding:14px 46px 0 16px}#cd .kb{padding:9px 16px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:9px}
 #cd h2{font-family:var(--d);font-weight:400;font-size:calc(var(--s)*30px);line-height:1.04;color:var(--h);overflow-wrap:anywhere}#cd.f-po h2{text-transform:uppercase}#cd.f-wo h2{font-weight:800}
 #cd p{line-height:1.42;text-wrap:pretty}#cd .c0{margin-top:3px;font-weight:650}#cd .s0{font-size:14.5px;font-weight:600;line-height:1.35}#cd .op{margin-top:3px;min-height:44px;padding:0 18px;background:var(--q);color:var(--p);font-weight:700}#cd .cx{position:absolute;right:2px;top:2px;width:44px;height:44px;text-align:center;font-size:22px}
@@ -122,7 +122,7 @@ dialog[open]{animation:in .2s ease-out}@keyframes in{from{transform:translateX(2
 .st2{margin-top:18px}.st2 p{padding:10px 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center}.st2 p>span{font-weight:700;flex:0 0 172px}.st2 a{min-height:36px;display:inline-flex;align-items:center;text-decoration-thickness:2px;text-decoration-color:var(--c);text-underline-offset:4px}
 @media(max-width:760px){
 #alm{--D:min(72vw,290px);--vis:calc(var(--D)*.335);--up:calc(var(--D)*.3)}.ab{left:10px;top:calc(10px + var(--st))}.zb{right:10px;top:calc(10px + var(--st))}.zb button:not(#xm){display:none}.ab button{padding:0 12px}
-#dk text{font-size:43px}.dr{bottom:calc(100% + 18px)}#hb{font-size:16px;padding:0 13px}#hb span{font-size:14px}
+#dk text{font-size:41px}#hb{font-size:16px;padding:0 13px}#hb span{font-size:14px}
 #cd{left:10px;right:10px;width:auto;min-width:0;bottom:auto;top:calc(64px + var(--st));max-height:max(200px,calc(100% - var(--vis) - var(--sb) - var(--st) - 300px));grid-template-columns:64px minmax(0,1fr)}#cd img{grid-row:1;min-height:0;height:64px}#cd .kh{padding:6px 44px 6px 12px;align-self:center}#cd .kb{grid-column:1/-1;padding:9px 12px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 12px;align-items:center}#cd h2{font-size:calc(var(--s)*23px)}#cd p{font-size:15px;line-height:1.36}#cd .c0{margin-top:1px;font-size:14px}#cd .w0{grid-column:1/-1}#cd .s0{font-size:13.5px;line-height:1.3}#cd .op{margin:0;padding:0 15px}
 #sh{top:auto;width:100%;height:min(74dvh,640px);border-left:0;border-top:2px solid var(--ink);padding:14px 16px calc(20px + var(--sb));transform:translateY(104%)}
 .sp2{scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.sp2 a{flex:0 0 128px;height:230px}
@@ -143,7 +143,7 @@ dialog[open]{animation:in .2s ease-out}@keyframes in{from{transform:translateX(2
 <div class="zb"><button id="xm" aria-label="Close the map">×</button><button data-zm="1" aria-label="Zoom in">+</button><button data-zm="-1" aria-label="Zoom out">−</button><button class="wd2" data-zm="0">World</button><button class="wd2" id="fs">Full screen</button></div>
 <div id="cd" aria-live="polite" hidden></div>
 <div id="dl"><div class="dr"><button id="hb" aria-expanded="false" aria-controls="sh"></button><button id="td" hidden>Today</button></div>
-<div id="wl" role="slider" tabindex="0" aria-label="Date" aria-valuemin="1" aria-valuemax="365"><svg id="dk" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg><svg id="nd" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg></div></div>
+<div id="wl" role="slider" tabindex="0" aria-label="Date" aria-valuemin="1" aria-valuemax="365"><svg class="gr" id="g1" aria-hidden="true"></svg><svg class="gr" id="g2" aria-hidden="true"></svg><svg id="dk" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg><svg class="gr" id="g3" aria-hidden="true"></svg><svg id="nd" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg><svg id="an" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg></div></div>
 <div id="sh" role="region" aria-label="In season"><button class="cx" aria-label="Close the list">×</button><div id="yr2"></div></div>
 </section>
 <section id="posters" aria-label="Posters"><ul class="car pc" id="pc"></ul><div class="ctl"><output id="pn"></output><div class="sld" id="sld" role="slider" tabindex="0" aria-label="Posters" aria-valuemin="1"><div class="tk" id="tk"></div><b class="th" id="th"></b></div></div></section>
@@ -412,13 +412,28 @@ function almanac(host){
  // places whose seasons never overlap share a ring, chapter by chapter
  const lanes=[];CH.forEach(c=>{const own=[];[c[2],...c[3].split(' ')].map(by).forEach(p=>{const days=new Set();p.runs.forEach(u=>{for(let k=-6;k<u.n+6;k++)days.add(mod(u.s+k,365))});let l=own.find(l=>![...days].some(d=>l.days.has(d)));if(!l){l={days:new Set(),c:c[0]};own.push(l)}days.forEach(d=>l.days.add(d));p.lane=l});lanes.push(...own)});
  const R0=176,R1=368,lw=(R1-R0)/lanes.length;lanes.forEach((l,i)=>l.r=R1-lw*(i+.5));
+ // the works: the dial is a cogwheel of 73 teeth, five days to a tooth, and turns two smaller cogs that mesh with it
+ const TN=73,RP=520,cog=(n,r,up=18,dn=21)=>{const p=2*PI/n;let s='';for(let k=0;k<n;k++){const a=k*p;s+=(k?'L':'M')+xy(r-dn,a-.31*p)+'L'+xy(r,a-.235*p)+'L'+xy(r+up*.7,a-.16*p)+`Q${xy(r+up,a-.13*p)} ${xy(r+up,a-.08*p)}L${xy(r+up,a+.08*p)}Q${xy(r+up,a+.13*p)} ${xy(r+up*.7,a+.16*p)}L${xy(r,a+.235*p)}L${xy(r-dn,a+.31*p)}A${r-dn} ${r-dn} 0 0 1 ${xy(r-dn,a+.69*p)}`}return s+'Z'},
+  ratchet=(n,r,h)=>{let s='';for(let k=0;k<n;k++)s+=(k?'L':'M')+xy(r-h,k*2*PI/n)+`Q${xy(r-h*.35,(k+.55)*2*PI/n)} ${xy(r,(k+.92)*2*PI/n)}`;return s+'Z'},
+  // the openings between the spokes, straight sided
+  open5=(m,r0,r1,w)=>{let s='';for(let k=0;k<m;k++){const a=k*2*PI/m,b=a+2*PI/m,i=Math.asin(w/2/r0),o=Math.asin(w/2/r1);s+=`M${xy(r1,a+o)}A${r1} ${r1} 0 0 1 ${xy(r1,b-o)}L${xy(r0,b-i)}A${r0} ${r0} 0 0 0 ${xy(r0,a+i)}Z`}return s},
+  screw=(x,y,r,a=30)=>`<g transform="translate(${x} ${y}) rotate(${a})"><circle r="${r}" fill="var(--m2)" stroke="var(--mk)" stroke-width="${(r*.22).toFixed(1)}"/><path d="M${-r*.62} 0H${r*.62}" stroke="var(--mk)" stroke-width="${(r*.3).toFixed(1)}"/></g>`;
+ // where each small cog sits round the dial, in degrees from the top, and its number of teeth
+ const TR=[{e:$('#g1'),n:15,at:-61.5,c:'br'},{e:$('#g2'),n:18,at:58.5,c:'st'}];
+ const seat=(e,r,x,y)=>{e.setAttribute('viewBox',`${-r} ${-r} ${2*r} ${2*r}`);e.style.cssText=`left:${50+(x-r)/10}%;top:${50+(y-r)/10}%;width:${r/5}%;height:${r/5}%`};
+ TR.forEach(g=>{const r=RP*g.n/TN,R=r+24,[x,y]=xy(RP+r,g.at*PI/180).map(Number);seat(g.e,R,x,y);g.e.classList.add(g.c);
+  g.e.innerHTML=`<path fill-rule="evenodd" d="${cog(g.n,r)+open5(5,r*.34,r*.66,r*.13)}" fill="var(--m1)" stroke="var(--mk)" stroke-width="3.4" stroke-linejoin="round"/><circle r="${(r*.73).toFixed(1)}" fill="none" stroke="var(--m2)" stroke-width="3"/><circle r="${(r*.27).toFixed(1)}" fill="none" stroke="var(--m2)" stroke-width="3"/>${screw(0,0,r*.15)}`});
+ const g3=$('#g3'),an=$('#an');seat(g3,160,0,0);g3.classList.add('st');
+ g3.innerHTML=`<path fill-rule="evenodd" d="${ratchet(24,154,17)+open5(6,52,112,13)}" fill="var(--m1)" stroke="var(--mk)" stroke-width="3" stroke-linejoin="round"/><circle r="124" fill="none" stroke="var(--m2)" stroke-width="3"/><circle r="42" fill="none" stroke="var(--m2)" stroke-width="3"/>`;
+ // the anchor rocks once for every day that passes
+ an.innerHTML=`<path d="M0 -611C46 -611 80 -584 85 -535L64 -526C62 -561 38 -581 0 -581C-38 -581 -62 -561 -64 -526L-85 -535C-80 -584 -46 -611 0 -611Z" fill="var(--mk)" stroke="var(--bg)" stroke-width="3" stroke-linejoin="round"/>${screw(0,-596,13)}`;
  let ticks='';for(let d=0;d<365;d++){const m=D0.includes(d),dd=d-D0[monthOf(d)];ticks+=`M${xy(376,ang(d))}L${xy(m?402:dd%5===0&&dd<30?390:383,ang(d))}`}
- dk.innerHTML=`<defs>${DM.map((n,i)=>`<clipPath id="k${i}"><path d="${sect(404,492,-ang(n/2),ang(n/2))}"/></clipPath>`).join('')}</defs>`+
-  DM.map((n,i)=>`<g transform="rotate(${(ang(D0[i]+n/2)*180/PI).toFixed(3)})"><g clip-path="url(#k${i})"><image href="t/m${i+1}.jpg" x="-130" y="-494" width="260" height="106" preserveAspectRatio="xMidYMid slice"/></g><path class="rm" d="${sect(404,492,-ang(n/2),ang(n/2))}"/><text y="-432">${MN[i].slice(0,3)}</text></g>`).join('')+
-  `<path class="ml" d="${D0.map(d=>`M${xy(170,ang(d))}L${xy(372,ang(d))}`).join('')}"/><path class="tkk" d="${ticks}"/><circle class="rn" r="376"/><circle class="rn" r="404"/>`+
+ dk.innerHTML=`<defs>${DM.map((n,i)=>`<clipPath id="k${i}"><path d="${sect(404,480,-ang(n/2),ang(n/2))}"/></clipPath>`).join('')}</defs><path class="cg" fill-rule="evenodd" d="${cog(TN,RP)}M0 -404A404 404 0 1 0 .01 -404Z"/><circle class="bz" r="390"/>`+
+  DM.map((n,i)=>`<g transform="rotate(${(ang(D0[i]+n/2)*180/PI).toFixed(3)})"><g clip-path="url(#k${i})"><image href="t/m${i+1}.jpg" x="-130" y="-484" width="260" height="88" preserveAspectRatio="xMidYMid slice"/></g><path class="rm" d="${sect(404,480,-ang(n/2),ang(n/2))}"/><text y="-428">${MN[i].slice(0,3)}</text></g>`).join('')+
+  `<path class="ml" d="${D0.map(d=>`M${xy(170,ang(d))}L${xy(372,ang(d))}`).join('')}"/><path class="tkk" d="${ticks}"/><circle class="rn" r="376"/><circle class="rn" r="404"/><circle class="rn" r="480"/>${D0.map(d=>{const[x,y]=xy(490.5,ang(d));return screw(x,y,6.5,d)}).join('')}`+
   order.map(p=>p.runs.map(u=>`<path class="ar2" data-a="${p.id}" style="--c:var(--${kind[p.id][0]})" stroke-width="${(lw-1.8).toFixed(2)}" d="${arc(p.lane.r,ang(u.s+.6),ang(u.s+u.n-.6))}"/>`).join('')).join('');
  A=[...dk.querySelectorAll('.ar2')];
- const needle=()=>{const h=stepBy==='day'?0:stepBy==='week'?ang(3.5):ang(DM[monthOf(win.mid)]/2);nd.innerHTML=(h?`<path class="wd" d="${sect(168,496,-h,h)}"/><path class="wn" d="M${xy(168,-h)}L${xy(496,-h)}M${xy(168,h)}L${xy(496,h)}"/>`:`<path class="wn" d="M0 -168V-496"/>`)+`<path class="pt" d="M0 -476L-21 -522H21Z"/>`};
+ const needle=()=>{const h=stepBy==='day'?0:stepBy==='week'?ang(3.5):ang(DM[monthOf(win.mid)]/2);nd.innerHTML=(h?`<path class="wd" d="${sect(168,480,-h,h)}"/><path class="wn" d="M${xy(168,-h)}L${xy(480,-h)}M${xy(168,h)}L${xy(480,h)}"/>`:'')+`<path class="pt" fill-rule="evenodd" d="M-9 44L-6 -232C-20 -238 -26 -250 -26 -262C-26 -278 -14 -290 -5 -293L0 -403L5 -293C14 -290 26 -278 26 -262C26 -250 20 -238 6 -232L9 44ZM0 -278A16 16 0 1 0 .01 -278Z"/><circle class="pt" r="30"/><circle class="jw" r="13"/>`};
  const label=()=>{const f=d=>d-D0[monthOf(d)]+1,{a,b}=win,ma=monthOf(mod(a,365)),mb=monthOf(mod(b,365));
   if(stepBy==='day')return{t:f(mod(a,365)),m:MN[ma],s:`${f(mod(a,365))} ${MN[ma]}`,c:''};
   if(stepBy==='month')return{t:MN[ma],m:'',s:MN[ma],c:'mo'};
@@ -426,9 +441,14 @@ function almanac(host){
  const hub=()=>{const n=pins.filter(q=>fits(q.p)&&(q.st.k==='in'||q.st.k==='end')).length,l=label();hb.innerHTML=`<b>${l.s}</b><span>${hover?by(hover).n:`${n} in season`}</span>`};
  // the dial rests half under the edge, rises while it is turned and sinks back after
  let low=0;const rise=()=>{clearTimeout(low);dl.classList.add('big')},sink=(ms=900)=>{clearTimeout(low);low=setTimeout(()=>{if(t||wl.matches(':hover')&&matchMedia('(hover:hover)').matches)return;dl.classList.remove('big')},ms)};
+ // one turn of the dial drives everything: a cog with n teeth turns 73/n times as fast, the other way, tooth in gap
+ let wob=0,wf=0;
+ const gears=()=>{const f=-pos/365*360+wob,rot=(e,a)=>e.style.transform=`rotate(${a.toFixed(3)}deg)`;rot(dk,f);TR.forEach(g=>rot(g.e,mod(g.at+180-180/g.n-(f-g.at)*TN/g.n,360)));rot(g3,mod(-f*6,360));rot(an,7*Math.sin(PI*pos)+wob*5)};
+ // every stop ends in a small recoil, the way a clock hand settles
+ const tick=()=>{cancelAnimationFrame(wf);if(calm)return;const t0=performance.now(),f=t=>{const k=t-t0;wob=k>340?0:.62*Math.exp(-k/85)*Math.sin(k/19);gears();if(k<=340)wf=requestAnimationFrame(f)};wf=requestAnimationFrame(f)};
  let bt=0;
  function sync(){
-  dk.style.transform=`rotate(${(-pos/365*360).toFixed(3)}deg)`;const d=mod(Math.floor(pos),365);let a=d,b=d;if(stepBy==='week'){a=d-3;b=d+3}else if(stepBy==='month'){const m=monthOf(d);a=D0[m];b=a+DM[m]-1}
+  gears();const d=mod(Math.floor(pos),365);let a=d,b=d;if(stepBy==='week'){a=d-3;b=d+3}else if(stepBy==='month'){const m=monthOf(d);a=D0[m];b=a+DM[m]-1}
   if(win&&win.a===a&&win.b===b&&win.st===stepBy)return;const nm=!win||monthOf(win.mid)!==monthOf(d)||win.st!==stepBy;win={a,b,mid:d,st:stepBy};
   pins.forEach(q=>q.st=seasonAt(q.p,a,b));if(nm)needle();paint();hub();const l=label();wl.setAttribute('aria-valuenow',d+1);wl.setAttribute('aria-valuetext',l.s);td.hidden=today>=a&&today<=b;
   if(free)mark();clearTimeout(bt);bt=setTimeout(()=>{words();if(SV)fresh()},220);
@@ -436,8 +456,8 @@ function almanac(host){
  const paint=()=>{dk.classList.toggle('has',!!(chosen||hover));A.forEach(x=>{const q=pin[x.dataset.a],on=q.st.k==='in'||q.st.k==='end',s=x.dataset.a===chosen||x.dataset.a===hover;x.setAttribute('class','ar2'+(on?' on':'')+(s?' sel':'')+(fits(q.p)?'':' dim'))})};
  // turning: round the rim, or straight left and right across the hub; both glide on and come to rest on a day, week or month
  const rest=p=>{if(stepBy==='month'){const m=monthOf(mod(Math.floor(p),365));return Math.floor(p/365)*365+D0[m]+DM[m]/2}return Math.floor(p)+.5};
- let turn=0;const halt=()=>{cancelAnimationFrame(turn);turn=0};
- const spin=(to,ms=420)=>{halt();const a=pos,t0=performance.now();if(calm){pos=to;return sync()}const f=t=>{const k=Math.min(1,(t-t0)/ms);pos=a+(to-a)*(1-Math.pow(1-k,3));sync();if(k<1)turn=requestAnimationFrame(f)};turn=requestAnimationFrame(f)};
+ let turn=0;const halt=()=>{cancelAnimationFrame(turn);cancelAnimationFrame(wf);turn=wob=0};
+ const spin=(to,ms=420)=>{halt();const a=pos,t0=performance.now();if(calm){pos=to;return sync()}const f=t=>{const k=Math.min(1,(t-t0)/ms);pos=a+(to-a)*(1-Math.pow(1-k,3));sync();if(k<1)turn=requestAnimationFrame(f);else if(Math.abs(to-a)>.4)tick()};turn=requestAnimationFrame(f)};
  let goal=null,gt=0;const move=n=>{const p=goal??pos;let to;if(stepBy==='month'){const m=monthOf(mod(Math.floor(p),365))+n,y=Math.floor(p/365)+Math.floor(m/12),k=mod(m,12);to=y*365+D0[k]+DM[k]/2}else to=rest(p)+n*(stepBy==='week'?7:1);goal=to;clearTimeout(gt);gt=setTimeout(()=>goal=null,460);spin(to,300)};
  const wp=e=>{const b=wl.getBoundingClientRect(),r=b.width/2,x=(e.clientX-b.left-r)/r*500,y=(e.clientY-b.top-r)/r*500;return{x,y,r:Math.hypot(x,y),a:Math.atan2(x,-y)}};
  let t=null;
