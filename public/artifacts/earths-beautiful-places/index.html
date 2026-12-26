@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>/* every path here is relative, so the address has to end in a slash */if(!/\/$|\.html$/.test(location.pathname))location.replace(location.pathname+"/"+location.search+location.hash)</script>
+<script>/* every path here is relative, so the address has to end in a slash */if(!/\/$|\.html$/.test(location.pathname))location.replace(location.pathname+"/"+location.search+location.hash);/* ?theme=dark or ?theme=light shows one theme whatever the device is set to */{const t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Earth's beautiful places</title>
 <meta name="description" content="An atlas of thirty wild places and six cities: a poster carousel, the months in pictures, six chapters printed in the style of each place, a full-screen relief map of the world to move around in, with a small year dial that shows what is in season on any day, week or month, and a finder. Each place opens into a short entry: when to go, how to get there, what to do, how it formed, what threatens it, and then photos.">
