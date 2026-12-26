@@ -9,5 +9,5 @@ setTimeout(()=>L.forEach(async v=>{const d=document.createElement('div'),f=docum
  go();await wait(500);go();await wait(300);go();
  const bad=[];for(const e of (box||D.querySelector('#pg')).querySelectorAll('*')){const r=e.getBoundingClientRect();if(!r.width||e.closest('.car,.pc,.tj,.sld'))continue;if(r.right>w.innerWidth+1||r.left<-1)bad.push(e.tagName+'.'+e.className+' '+Math.round(r.left)+'..'+Math.round(r.right))}
  const S=[...D.querySelectorAll('#pg>*,.cp,.lx,.rw')].slice(0,40).map(e=>(e.id||e.className||e.tagName)+' '+Math.round(e.getBoundingClientRect().height)).join(' | ');
- p.textContent='page '+D.documentElement.scrollHeight+' wide '+D.documentElement.scrollWidth+'\nover: '+bad.slice(0,12).join('; ')+(L.length===1?'\n'+S:'')}),1500);
+ p.textContent='page '+D.documentElement.scrollHeight+' wide '+D.documentElement.scrollWidth+'\nover: '+bad.slice(0,12).join('; ')+(L.length===1?'\n'+S:'')}),+(q.get('d')||6000));
 </script></body></html>
