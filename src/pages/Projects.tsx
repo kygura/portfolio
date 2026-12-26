@@ -1,129 +1,116 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, GitBranch, MessageSquare, Star } from "lucide-react";
+import { IconOut } from "@/components/icons";
 import RepoPreview from "@/components/RepoPreview";
 import { timeAgo, useShowcase, type ShowcaseRepo } from "@/lib/showcase";
-import PageHead from "../components/PageHead";
+import { usePageInk } from "@/theme/ink";
 
-const RepoMeta = ({ repo }: { repo: ShowcaseRepo }) => (
-  <p className="repo-card__meta">
-    <span className="repo-card__stars">
-      <Star className="w-3.5 h-3.5" aria-hidden="true" />
-      {repo.stars}
-      <span className="sr-only"> stars</span>
+const RepoFacts = ({ repo }: { repo: ShowcaseRepo }) => (
+  <p className="facts t-fact">
+    <span>
+      {repo.stars} {repo.stars === 1 ? "star" : "stars"}
     </span>
     {repo.language && <span>{repo.language}</span>}
     <span>pushed {timeAgo(repo.pushedAt)}</span>
-    {repo.archived && <span className="repo-card__flag">archived</span>}
+    {repo.archived && <span>archived</span>}
   </p>
 );
 
+const RepoTopics = ({ topics }: { topics: string[] }) =>
+  topics.length > 0 && (
+    <ul className="facts topics t-fact" aria-label="Topics">
+      {topics.map((topic) => (
+        <li key={topic}>{topic}</li>
+      ))}
+    </ul>
+  );
+
 const RepoLinks = ({ repo }: { repo: ShowcaseRepo }) => (
-  <div className="repo-card__links">
+  <p className="links">
     {repo.preview.kind === "map" && !repo.private && (
-      <Link to={`/projects/${repo.name}`} className="repo-card__link repo-card__link--live">
-        <MessageSquare className="w-4 h-4" aria-hidden="true" />
+      <Link to={`/projects/${repo.name}`} className="btn">
         Talk to the codebase
       </Link>
     )}
     {repo.liveUrl && (
-      <a href={repo.liveUrl} target="_blank" rel="noopener noreferrer" className="repo-card__link repo-card__link--live">
-        Visit site
-        <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+      <a href={repo.liveUrl} target="_blank" rel="noopener noreferrer" className="btn">
+        Visit site <IconOut />
       </a>
     )}
     {repo.private ? (
-      <span className="repo-card__link repo-card__link--muted">Private source</span>
+      <span className="t-fact">Private source</span>
     ) : (
-      <a
-        href={repo.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="repo-card__link"
-      >
-        <GitBranch className="w-4 h-4" aria-hidden="true" />
+      <a href={repo.url} target="_blank" rel="noopener noreferrer" className="btn line">
         Source
       </a>
     )}
-  </div>
+  </p>
 );
 
-type RepoCardProps = { repo: ShowcaseRepo; index: number; featured?: boolean };
-
-const RepoCard = ({ repo, index, featured }: RepoCardProps) => (
-  <article
-    id={`repo-${repo.name}`}
-    className={`repo-card${featured ? " repo-card--featured" : ""}`}
-    style={{ animationDelay: `${index * 80}ms` }}
-  >
-    <div className="repo-card__preview">
-      <RepoPreview repo={repo} />
+/** The first repo: its preview as a full-width print, its name across the lower edge. */
+const LeadRepo = ({ repo }: { repo: ShowcaseRepo }) => (
+  <article id={`repo-${repo.name}`} className="lead field">
+    <RepoPreview repo={repo} lead />
+    <h2 className="t-title" data-length={repo.name.length > 9 ? "long" : undefined}>
+      {repo.name}
+    </h2>
+    <div className="about wrap">
+      <div>
+        {repo.description && <p className="d">{repo.description}</p>}
+        <RepoTopics topics={repo.topics.slice(0, 8)} />
+      </div>
+      <div>
+        <RepoFacts repo={repo} />
+        <RepoLinks repo={repo} />
+      </div>
     </div>
+  </article>
+);
 
-    <div className="repo-card__body">
-      <p className="repo-card__index">{String(index + 1).padStart(2, "0")}</p>
-      <h2 className="repo-card__title">{repo.name}</h2>
-      <RepoMeta repo={repo} />
-      {repo.description && <p className="repo-card__description">{repo.description}</p>}
-      {repo.topics.length > 0 && (
-        <ul className="repo-card__topics" aria-label="Topics">
-          {repo.topics.slice(0, featured ? 8 : 4).map((topic) => (
-            <li key={topic}>{topic}</li>
-          ))}
-        </ul>
-      )}
+const Repo = ({ repo }: { repo: ShowcaseRepo }) => (
+  <article id={`repo-${repo.name}`} className="repo">
+    <RepoPreview repo={repo} />
+    <div className="about">
+      <h2>{repo.name}</h2>
+      <RepoFacts repo={repo} />
+      {repo.description && <p className="d">{repo.description}</p>}
+      <RepoTopics topics={repo.topics.slice(0, 4)} />
       <RepoLinks repo={repo} />
     </div>
   </article>
 );
 
 const Projects = () => {
+  usePageInk("sky");
   const { data, isPending, error } = useShowcase();
   const [lead, ...rest] = data?.repos ?? [];
 
   return (
-    <div className="page-shell page-shell--wide animate-fade-in">
-      <PageHead
-        no="02"
-        label="Software"
-        title="Software"
-        lede="Things I've built, live from GitHub."
-      >
+    <div className="software">
+      <header className="field wrap page-top">
+        <h1 className="t-title">Software</h1>
+        <p className="t-lede">Things I've built, live from GitHub.</p>
         {data && (
-          <p className="page-head__facts">
+          <p className="facts t-fact">
             <a href={`https://github.com/${data.user}`} target="_blank" rel="noopener noreferrer">
               github.com/{data.user}
             </a>
             <span>synced {timeAgo(data.generatedAt)}</span>
           </p>
         )}
-      </PageHead>
+      </header>
 
-      {isPending && (
-        <div className="repo-grid" aria-busy="true" aria-label="Loading repositories">
-          {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className={`repo-skeleton${i === 0 ? " repo-card--featured" : ""}`} />
-          ))}
-        </div>
-      )}
+      {isPending && <div className="lead lead--loading field" aria-busy="true" aria-label="Loading repositories" />}
 
       {error && (
-        <div className="notice">
-          Couldn't reach GitHub ({error.message}).{" "}
-          <a href="https://github.com/kygura">
-            Browse the repositories there
-          </a>
-          .
+        <div className="notice" role="alert">
+          Couldn't reach GitHub ({error.message}). <a href="https://github.com/kygura">Browse the repositories there</a>.
         </div>
       )}
 
-      {lead && (
-        <div className="repo-grid">
-          <RepoCard repo={lead} index={0} featured />
-          {rest.map((repo, i) => (
-            <RepoCard key={repo.fullName} repo={repo} index={i + 1} />
-          ))}
-        </div>
-      )}
+      {lead && <LeadRepo repo={lead} />}
+      {rest.map((repo) => (
+        <Repo key={repo.fullName} repo={repo} />
+      ))}
     </div>
   );
 };

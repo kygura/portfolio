@@ -3,8 +3,10 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { ArrowLeft, ArrowUp, ChevronRight, FileText, GitBranch, Square } from "lucide-react";
-import { SyntaxHighlighter, languageForPath, tokenTheme } from "@/lib/highlight";
+import { ArrowUp, ChevronRight, FileText, Square } from "lucide-react";
+import { IconOut, IconPrev } from "@/components/icons";
+import { DIM, SyntaxHighlighter, languageForPath, tokenTheme } from "@/lib/highlight";
+import { usePageInk } from "@/theme/ink";
 import {
   askCodebase,
   formatBytes,
@@ -77,7 +79,7 @@ type TreeProps = {
 };
 
 const TreeLevel = ({ nodes, depth, open, selected, read, onToggle, onSelect }: TreeProps) => (
-  <ul role={depth === 0 ? "tree" : "group"} className="cb-tree__level">
+  <ul role={depth === 0 ? "tree" : "group"}>
     {nodes.map((node) => {
       const isDir = Boolean(node.children);
       const expanded = isDir && open.has(node.path);
@@ -89,14 +91,14 @@ const TreeLevel = ({ nodes, depth, open, selected, read, onToggle, onSelect }: T
             data-dir={isDir}
             data-selected={node.path === selected}
             data-read={read.has(node.path)}
-            style={{ paddingLeft: `${0.5 + depth * 0.85}rem` }}
+            style={{ paddingLeft: `calc(12px + ${depth * 2}ch)` }}
             onClick={() => (isDir ? onToggle(node.path) : onSelect(node.path))}
             title={node.path}
           >
             {isDir ? (
-              <ChevronRight className="cb-tree__chevron" data-open={expanded} aria-hidden="true" />
+              <ChevronRight className="cb-tree__chevron" data-open={expanded} strokeWidth={3} aria-hidden="true" />
             ) : (
-              <FileText className="cb-tree__icon" aria-hidden="true" />
+              <FileText aria-hidden="true" />
             )}
             <span className="cb-tree__name">{node.name}</span>
           </button>
@@ -135,7 +137,7 @@ const FileViewer = ({ codebase, target, shown }: { codebase: CodebaseData; targe
     const el = scrollRef.current;
     if (!el || !data) return;
     const line = target?.start ? el.querySelector<HTMLElement>(`[data-line="${target.start}"]`) : null;
-    if (line) el.scrollTo({ top: Math.max(0, line.offsetTop - el.clientHeight / 4), behavior: "smooth" });
+    if (line) el.scrollTo({ top: Math.max(0, line.offsetTop - el.clientHeight / 4) });
     else el.scrollTo({ top: 0 });
   }, [data, target?.start, target?.path, shown]);
 
@@ -162,6 +164,7 @@ const FileViewer = ({ codebase, target, shown }: { codebase: CodebaseData; targe
           className="cb-viewer__out"
         >
           GitHub
+          <IconOut />
         </a>
       </div>
       <div ref={scrollRef} className="cb-viewer__body">
@@ -184,10 +187,10 @@ const FileViewer = ({ codebase, target, shown }: { codebase: CodebaseData; targe
               PreTag="div"
               showLineNumbers
               wrapLines
-              lineNumberStyle={{ minWidth: "3em", paddingRight: "1em", color: "var(--ink-3)", textAlign: "right", userSelect: "none" }}
+              lineNumberStyle={{ minWidth: "3em", paddingRight: "1em", color: DIM, textAlign: "right", userSelect: "none" }}
               lineProps={(n: number) => ({ "data-line": n, "data-hit": inRange(n), className: "cb-line" })}
               codeTagProps={{ style: { fontFamily: "inherit", background: "transparent" } }}
-              customStyle={{ margin: 0, padding: "0.75rem 0", background: "transparent", fontSize: "0.78rem", lineHeight: 1.6 }}
+              customStyle={{ margin: 0, padding: "12px 0", background: "transparent", fontSize: "14.5px", lineHeight: 1.6 }}
             >
               {data}
             </SyntaxHighlighter>
@@ -390,12 +393,12 @@ const Chat = ({ codebase, known, onOpen }: ChatProps) => {
           aria-label="Question"
         />
         {busy ? (
-          <button type="button" className="cb-chat__send" onClick={() => abortRef.current?.abort()} aria-label="Stop">
-            <Square className="w-4 h-4" aria-hidden="true" />
+          <button type="button" className="btn" onClick={() => abortRef.current?.abort()} aria-label="Stop">
+            <Square fill="currentColor" aria-hidden="true" />
           </button>
         ) : (
-          <button type="submit" className="cb-chat__send" disabled={!draft.trim()} aria-label="Send">
-            <ArrowUp className="w-4 h-4" aria-hidden="true" />
+          <button type="submit" className="btn" disabled={!draft.trim()} aria-label="Send">
+            <ArrowUp strokeWidth={3} aria-hidden="true" />
           </button>
         )}
       </form>
@@ -408,6 +411,7 @@ const Chat = ({ codebase, known, onOpen }: ChatProps) => {
 type Pane = "chat" | "files" | "code";
 
 const Codebase = () => {
+  usePageInk("sky");
   const { name = "" } = useParams();
   const { data: codebase, error, isPending } = useCodebase(name);
   const [params, setParams] = useSearchParams();
@@ -467,40 +471,33 @@ const Codebase = () => {
     });
   }, []);
 
-  if (isPending) {
-    return (
-      <div className="cb-page animate-fade-in">
-        <div className="cb-skeleton" aria-busy="true" aria-label={`Loading ${name}`} />
-      </div>
-    );
-  }
+  const back = (
+    <Link to="/projects" className="cb-back">
+      <IconPrev />
+      Software
+    </Link>
+  );
+
+  if (isPending) return <div className="cb-wait" aria-busy="true" aria-label={`Loading ${name}`} />;
 
   if (error || !codebase) {
     return (
-      <div className="page-shell page-shell--wide animate-fade-in">
-        <Link to="/projects" className="cb-back">
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          Software
-        </Link>
-        <div className="border border-dashed border-foreground/30 px-6 py-8 text-sm uppercase tracking-[0.2em] text-muted-foreground">
-          {error?.message ?? `No repository named ${name}`}.
-        </div>
-      </div>
+      <>
+        <div className="wrap">{back}</div>
+        <div className="notice">{error?.message ?? `No repository named ${name}`}.</div>
+      </>
     );
   }
 
   const totalBytes = codebase.entries.reduce((sum, entry) => sum + entry.size, 0);
 
   return (
-    <div className="cb-page animate-fade-in">
-      <header className="cb-head">
-        <Link to="/projects" className="cb-back">
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          Software
-        </Link>
-        <h1 className="cb-head__title">{codebase.name}</h1>
-        {codebase.description && <p className="cb-head__description">{codebase.description}</p>}
-        <p className="cb-head__meta">
+    <div>
+      <header className="cb-head field wrap">
+        {back}
+        <h1 className="t-card">{codebase.name}</h1>
+        {codebase.description && <p className="t-lede">{codebase.description}</p>}
+        <p className="facts t-fact">
           <span>
             {codebase.entries.length}
             {codebase.truncated && "+"} files · {formatBytes(totalBytes)}
@@ -509,11 +506,11 @@ const Codebase = () => {
             {codebase.branch} @ {codebase.commit.slice(0, 7)}
           </span>
           <span>pushed {timeAgo(codebase.pushedAt)}</span>
-          <a href={codebase.url} target="_blank" rel="noopener noreferrer">
-            <GitBranch className="w-3.5 h-3.5" aria-hidden="true" />
-            Source
-          </a>
         </p>
+        <a href={codebase.url} target="_blank" rel="noopener noreferrer" className="btn">
+          Source
+          <IconOut />
+        </a>
       </header>
 
       <div className="cb-panes" role="tablist" aria-label="Views">

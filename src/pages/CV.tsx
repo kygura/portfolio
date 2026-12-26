@@ -1,103 +1,83 @@
 import type { ReactNode } from "react";
-import { Download } from "lucide-react";
-import PageHead from "../components/PageHead";
 import { cv } from "../../content/cv";
+import { usePageInk } from "../theme/ink";
 
-/**
- * CV as a ledger: each section is a row with its label in a left margin
- * column and its content beside it, on the same measure as the other index
- * pages. Skills are set as plain lines of text, not a wall of chips.
- */
+/** The CV: black on paper, no ink and no slant. It prints without the bar and the footer. */
 
-const Section = ({ no, label, children }: { no: string; label: string; children: ReactNode }) => (
-  <section className="cv-sec" aria-labelledby={`cv-${no}`}>
-    <h2 id={`cv-${no}`} className="cv-sec__label">
-      <i aria-hidden="true">{no}</i>
-      {label}
-    </h2>
-    <div className="cv-sec__body">{children}</div>
+const Section = ({ label, children }: { label: string; children: ReactNode }) => (
+  <section aria-labelledby={`cv-${label.toLowerCase()}`}>
+    <h2 id={`cv-${label.toLowerCase()}`}>{label}</h2>
+    <div>{children}</div>
   </section>
 );
 
+const Item = ({ title, when, children }: { title: string; when: string; children?: ReactNode }) => (
+  <article className="item">
+    <h3>{title}</h3>
+    <p className="when">{when}</p>
+    {children}
+  </article>
+);
+
 const CV = () => {
+  usePageInk("paper");
   const { contact, summary, experience, education, projects, languages, skills } = cv;
 
   return (
-    <div className="page-shell page-shell--wide animate-fade-in">
-      <PageHead
-        no="04"
-        label="CV"
-        title="Curriculum Vitae"
-        lede={
-          <>
-            {contact.name}. <span className="cv-headline">{contact.headline}</span>
-          </>
-        }
-      >
-        <div className="cv-contact">
-          <p className="page-head__facts">
-            <span>{contact.location}</span>
-            <a href={`mailto:${contact.email}`}>{contact.email}</a>
-            <a href={`https://${contact.website}`} target="_blank" rel="noopener noreferrer">
-              {contact.website}
-            </a>
-            <a href={`https://${contact.github}`} target="_blank" rel="noopener noreferrer">
-              {contact.github}
-            </a>
-          </p>
-          <a href={cv.pdf} download="CV_NCA.pdf" className="cv-download-btn">
-            <Download size={14} aria-hidden="true" />
-            Download PDF
-          </a>
-        </div>
-      </PageHead>
+    <div className="cv">
+      <h1>Curriculum Vitae</h1>
+      <p className="headline">
+        {contact.name}. {contact.headline}
+      </p>
+      <div className="contact">
+        <span>{contact.location}</span>
+        <a href={`mailto:${contact.email}`}>{contact.email}</a>
+        <a href={`https://${contact.website}`} target="_blank" rel="noopener noreferrer">
+          {contact.website}
+        </a>
+        <a href={`https://${contact.github}`} target="_blank" rel="noopener noreferrer">
+          {contact.github}
+        </a>
+        <a href={cv.pdf} download="CV_NCA.pdf" className="btn">
+          Download PDF
+        </a>
+      </div>
 
-      <Section no="01" label="About">
-        <p className="cv-summary">{summary}</p>
+      <Section label="About">
+        <p>{summary}</p>
       </Section>
 
-      <Section no="02" label="Projects">
+      <Section label="Projects">
         {projects.map((project) => (
-          <article key={project.title} className="cv-item">
-            <h3 className="cv-item__title">{project.title}</h3>
-            <p className="cv-item__meta">{project.tech}</p>
-            <p className="cv-item__text">{project.description}</p>
-          </article>
+          <Item key={project.title} title={project.title} when={project.tech}>
+            <p>{project.description}</p>
+          </Item>
         ))}
       </Section>
 
-      <Section no="03" label="Skills">
-        <dl className="cv-skills">
+      <Section label="Skills">
+        <dl>
           {Object.entries(skills).map(([category, items]) => (
             <div key={category}>
               <dt>{category}</dt>
-              <dd>
-                {items.map((skill) => (
-                  <span key={skill}>{skill}</span>
-                ))}
-              </dd>
+              <dd>{items.join(", ")}</dd>
             </div>
           ))}
         </dl>
       </Section>
 
-      <Section no="04" label="Experience">
+      <Section label="Experience">
         {experience.map((job) => (
-          <article key={job.role} className="cv-item cv-item--dated">
-            <h3 className="cv-item__title">{job.role}</h3>
-            <p className="cv-item__when">{job.period}</p>
-            <p className="cv-item__text">{job.place}</p>
+          <Item key={job.role} title={job.role} when={`${job.period}, ${job.place}`}>
             {job.points.map((point) => (
-              <p key={point} className="cv-item__aside">
-                {point}
-              </p>
+              <p key={point}>{point}</p>
             ))}
-          </article>
+          </Item>
         ))}
       </Section>
 
-      <Section no="05" label="Languages">
-        <dl className="cv-langs">
+      <Section label="Languages">
+        <dl>
           {languages.map((lang) => (
             <div key={lang.name}>
               <dt>{lang.name}</dt>
@@ -107,14 +87,11 @@ const CV = () => {
         </dl>
       </Section>
 
-      <Section no="06" label="Education">
+      <Section label="Education">
         {education.map((edu) => (
-          <article key={edu.degree} className="cv-item cv-item--dated">
-            <h3 className="cv-item__title">{edu.degree}</h3>
-            <p className="cv-item__when">{edu.period}</p>
-            <p className="cv-item__text">{edu.institution}</p>
-            {edu.description && <p className="cv-item__aside">{edu.description}</p>}
-          </article>
+          <Item key={edu.degree} title={edu.degree} when={`${edu.period}, ${edu.institution}`}>
+            {edu.description && <p>{edu.description}</p>}
+          </Item>
         ))}
       </Section>
     </div>

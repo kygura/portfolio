@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ACCENTS, EGGS_KEY, readStored, useAccent, writeStored } from "@/theme/accent";
+import { EGGS_KEY, INK_HEX, readStored, writeStored } from "@/theme/ink";
 import { SHEETS } from "./sheets";
 import type { HeroEngine } from "./engine/hero-engine";
 import { createCipherField, type CipherField } from "./cipher";
@@ -7,9 +7,11 @@ import { createCipherField, type CipherField } from "./cipher";
 /**
  * Engine + cipher wiring for the home hero.
  * three.js and the scene's builder are fetched with dynamic imports the first time a WebGL scene
- * is shown, so routes (and the home hero when it lands on Cipher) never download them. The cipher sheet is a black stage in the engine
- * with a 2D glyph canvas over it; the engine's clock stops while it is up.
+ * is shown, so routes (and the home hero when it lands on Cipher) never download them. Cipher is a 2D glyph canvas of its own;
+ * the engine's clock stops while it is up.
  */
+
+const CIPHER_INK = SHEETS.find((s) => s.id === "cipher")?.ink ?? "sky";
 
 export interface EggNote {
   n: number;
@@ -31,7 +33,6 @@ export const reduceQuery = () =>
   typeof window.matchMedia === "function" ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
 export function useHeroStage(sheet: number) {
-  const accent = useAccent();
   const [noGl, setNoGl] = useState(false);
   const [egg, setEgg] = useState<EggNote | null>(null);
   /** Sheet whose first frame is on the canvas, or -1 before the engine has drawn. */
@@ -45,8 +46,8 @@ export function useHeroStage(sheet: number) {
   const engineRef = useRef<HeroEngine | null>(null);
   const cipherRef = useRef<CipherField | null>(null);
   const cipherOn = SHEETS[sheet].id === "cipher";
-  const live = useRef({ accent, sheet, motion: !cipherOn && !reduceQuery()?.matches });
-  live.current = { accent, sheet, motion: !cipherOn && !reduceQuery()?.matches };
+  const live = useRef({ sheet, motion: !cipherOn && !reduceQuery()?.matches });
+  live.current = { sheet, motion: !cipherOn && !reduceQuery()?.matches };
 
   // The WebGL engine (three.js plus every scene builder) is only fetched once a
   // scene other than Cipher is shown. Cipher is a 2D canvas, so a home visit
@@ -71,13 +72,11 @@ export function useHeroStage(sheet: number) {
           readKeys: [],
           readVals: [],
           compass: null,
-          accent: ACCENTS[live.current.accent],
           sheet: first,
           initial,
           load: registry.loadBuilder,
           onShown: setShown,
           motion: live.current.motion,
-          psx: true,
           reducedMotion: Boolean(reduceQuery()?.matches),
           onContextLost: () => setNoGl(true),
           onEgg: ({ id, total }) => {
@@ -111,7 +110,7 @@ export function useHeroStage(sheet: number) {
   useEffect(() => {
     if (!cipherCanvasRef.current) return;
     const field = createCipherField(cipherCanvasRef.current, {
-      accent: ACCENTS[live.current.accent].hex,
+      ink: INK_HEX[CIPHER_INK],
       reducedMotion: Boolean(reduceQuery()?.matches),
     });
     cipherRef.current = field;
@@ -121,10 +120,6 @@ export function useHeroStage(sheet: number) {
     };
   }, []);
 
-  useEffect(() => {
-    engineRef.current?.setAccent(ACCENTS[accent]);
-    cipherRef.current?.setAccent(ACCENTS[accent].hex);
-  }, [accent]);
   useEffect(() => {
     engineRef.current?.setSheet(sheet);
   }, [sheet]);

@@ -1,3 +1,17 @@
+# Manga ink (current look)
+
+This section replaces everything below about colour, palettes, type, the dither pass and page layout. The older notes stay for the scenes and their behaviour.
+
+- **Colour:** black, paper and five inks (red, marigold, sky, rose, sea). One ink per screen, set with `usePageInk` (`src/theme/ink.ts`): home takes its scene's ink (`src/hero/sheets.ts`), Software sky, Artifacts rose, each cluster and its essays their own, the CV none. Text on an ink is always black.
+- **Day and night:** day is an ink field with black type, night a black field with ink type. One attribute, `data-theme="night"`, stored as `nca-theme`; keys `t`, `1`, `2`.
+- **Type:** Dela Gothic One for names and headings, League Gothic for numerals, Zen Kaku Gothic New for UI (15px at least), Source Serif 4 for essays, Fragment Mono for code only.
+- **Shape:** one slant (`--cut`), one gap (`--gap`), 5px rules. No radius, shadow or gradient.
+- **Motion:** hard `steps()` on an 80ms beat. Reduced motion shows the final state.
+- **Scenes:** drawn at a modest size, then printed as black ink on a clear canvas (`src/hero/engine/ink-pass.ts`); the page's ink is the paper. A scene can tune its own `print` tones. After changing one, run `npm run posters`.
+- **CSS:** tokens and shared parts in `src/index.css`, everything else in `src/styles/`.
+
+---
+
 # NCA Ventures · design brief
 
 Source of truth for the look: `design/mock/ruins-mock.html` (approved). This file records what was carried into the site and what was left out, so later changes can be checked against it.

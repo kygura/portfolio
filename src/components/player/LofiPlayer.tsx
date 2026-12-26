@@ -1,15 +1,15 @@
 /**
- * Tape deck: a small lofi player fixed to the bottom-right corner. Collapsed
- * it is a cassette outline; open, the cassette itself is the interface (press
- * it to play, wind a reel to scrub) and whatever it holds plays through one
+ * Tape deck: a small lofi player that drops from under the bar, opened by the
+ * tape button in the nav (DECK_EVENT). The cassette itself is the interface
+ * (press it to play, wind a reel to scrub) and whatever it holds plays through one
  * <audio> element: the site's own tapes or a SomaFM stream. It sits outside
  * the routes, so playback carries across page changes. `m` plays and pauses.
- * Colours are the theme tokens, so it follows the theme switch with no
- * code of its own.
+ * It is black with the page's ink by day and by night.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { isTyping } from "@/theme/keymap";
-import { readStored } from "@/theme/accent";
+import { useLocation } from "react-router-dom";
+import { DECK_EVENT, isTyping } from "@/theme/keymap";
+import { readStored } from "@/theme/ink";
 import Cassette from "./Cassette";
 import { PLAYLIST_URL, STATIONS, type Playlist, type Station } from "./stations";
 
@@ -34,14 +34,17 @@ function loadSaved(): Saved {
 const clock = (s: number) =>
   Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "–:––";
 
-// The label is a strip of monospace; past this many characters it's cut.
+// The label is one short line; past this many characters it's cut.
 const labelOf = (s: string) => (s.length > 30 ? `${s.slice(0, 29)}…` : s);
+
+/** The bar's tape button: every route mounts its own, so look it up each time. */
+const navButton = () => document.querySelector<HTMLButtonElement>(".nav .tape");
 
 export default function LofiPlayer() {
   const saved = useRef(loadSaved()).current;
   const audioRef = useRef<HTMLAudioElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const fabRef = useRef<HTMLButtonElement>(null);
+  const { pathname } = useLocation();
 
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Saved["mode"]>(saved.mode);
@@ -154,22 +157,41 @@ export default function LofiPlayer() {
   // `m` plays / pauses whatever is in the deck, with the site's usual key guards.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || isTyping(e.target)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
+      // Esc also closes from the volume slider, which counts as a field.
+      if (isTyping(e.target) && !(e.key === "Escape" && panelRef.current?.contains(e.target as Node))) return;
       if (e.key === "m") {
         e.preventDefault();
         toggle();
       } else if (e.key === "Escape" && open) {
         setOpen(false);
-        fabRef.current?.focus();
+        navButton()?.focus();
       }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [toggle, open]);
 
+  useEffect(() => {
+    const onDeck = () => setOpen((o) => !o);
+    window.addEventListener(DECK_EVENT, onDeck);
+    return () => window.removeEventListener(DECK_EVENT, onDeck);
+  }, []);
+
+  useEffect(() => {
+    navButton()?.setAttribute("aria-expanded", String(open));
+  }, [open, pathname]);
+
+  useEffect(() => {
+    if (playing) document.documentElement.dataset.tape = "playing";
+    else delete document.documentElement.dataset.tape;
+  }, [playing]);
+
   // `inert` isn't in React 18's types; it keeps the closed panel out of the tab order.
+  // The panel is far from the nav button in the document, so focus moves into it.
   useEffect(() => {
     panelRef.current?.toggleAttribute("inert", !open);
+    if (open) panelRef.current?.focus({ preventScroll: true });
   }, [open]);
 
   // Clicking anywhere outside closes the panel; playback keeps going.
@@ -177,7 +199,7 @@ export default function LofiPlayer() {
     if (!open) return;
     const onDown = (e: PointerEvent) => {
       const t = e.target as Node;
-      if (!panelRef.current?.contains(t) && !fabRef.current?.contains(t)) setOpen(false);
+      if (!panelRef.current?.contains(t) && !navButton()?.contains(t)) setOpen(false);
     };
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);
@@ -212,7 +234,7 @@ export default function LofiPlayer() {
         onError={() => setPlaying(false)}
       />
 
-      <div ref={panelRef} className="deck__panel" role="dialog" aria-label="Music player">
+      <div ref={panelRef} className="deck__panel" role="dialog" aria-label="Music player" tabIndex={-1} data-lenis-prevent>
         <Cassette
           progress={progress}
           label={labelOf(label)}
@@ -254,7 +276,7 @@ export default function LofiPlayer() {
           )}
         </p>
 
-        {/* The seek line is a road; the square is how far along it you are. */}
+        {/* The seek bar; the square is how far along you are. */}
         <div
           className="deck__road"
           data-live-stream={station ? "" : undefined}
@@ -327,7 +349,7 @@ export default function LofiPlayer() {
           ))}
         </div>
 
-        {/* The shelf: what can go in the deck. Choices read as dialogue options. */}
+        {/* The shelf: what can go in the deck. */}
         <ol className="deck__choices">
           {mode === "tapes"
             ? tracks.map((t, i) => (
@@ -363,30 +385,6 @@ export default function LofiPlayer() {
         </ol>
       </div>
 
-      <button
-        ref={fabRef}
-        type="button"
-        className="deck__fab"
-        aria-expanded={open}
-        aria-label={open ? "Close music player" : "Open music player"}
-        title="Music (m to play / pause)"
-        onClick={() => setOpen((o) => !o)}
-      >
-        {/* A tiny cassette whose reels turn while anything plays. */}
-        <svg viewBox="0 0 28 18" aria-hidden="true">
-          <rect className="fab__shell" x="0.5" y="0.5" width="27" height="17" />
-          <rect className="fab__window" x="5" y="4" width="18" height="6" />
-          <g className="fab__reel" style={{ transformOrigin: "9.5px 7px" }}>
-            <circle cx="9.5" cy="7" r="2" />
-            <path d="M9.5 5v4" />
-          </g>
-          <g className="fab__reel" style={{ transformOrigin: "18.5px 7px" }}>
-            <circle cx="18.5" cy="7" r="2" />
-            <path d="M18.5 5v4" />
-          </g>
-          <path className="fab__shell" d="M7 17.5 8.5 14h11l1.5 3.5" />
-        </svg>
-      </button>
     </div>
   );
 }

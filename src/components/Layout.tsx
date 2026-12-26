@@ -1,7 +1,6 @@
 import { ReactNode, Suspense } from "react";
 import Navigation from "./Navigation";
 import Footer from "./Footer";
-import PageTransition from "./PageTransition";
 
 interface LayoutProps {
   children: ReactNode;
@@ -12,11 +11,11 @@ const Layout = ({ children }: LayoutProps) => {
     <div className="min-h-screen flex flex-col">
       <a className="skip-link" href="#main">Skip to content</a>
       <Navigation />
-      <main id="main" tabIndex={-1} className="flex-grow outline-none">
+      <main id="main" tabIndex={-1} className="flex-grow focus:outline-none">
         {/* Only page content suspends — Navigation + Footer stay mounted
             when navigating to a lazily-loaded route. */}
         <Suspense fallback={<div className="min-h-[60vh]" />}>
-          <PageTransition>{children}</PageTransition>
+          {children}
         </Suspense>
       </main>
       <Footer />

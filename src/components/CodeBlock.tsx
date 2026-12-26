@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { SyntaxHighlighter, tokenTheme } from "@/lib/highlight";
+import { DIM, SyntaxHighlighter, tokenTheme } from "@/lib/highlight";
 
 interface CodeBlockProps {
   language?: string;
@@ -25,47 +25,22 @@ const CodeBlock = ({ language, value, className }: CodeBlockProps) => {
   };
 
   return (
-    <div className={cn("codeblock relative group overflow-hidden my-6 border", className)}>
-      <div className="absolute right-4 top-4 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-        <button
-          onClick={handleCopy}
-          className="p-2 border border-[var(--rule-2)] bg-[var(--bg-2)] text-[var(--ink-2)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-colors"
-          aria-label="Copy code"
-        >
-          {isCopied ? (
-            <Check className="w-4 h-4 text-[var(--accent)]" />
-          ) : (
-            <Copy className="w-4 h-4" />
-          )}
+    <div className={cn("codeblock", className)}>
+      <div className="codeblock__bar">
+        <span>{language || "text"}</span>
+        <button type="button" onClick={handleCopy} className="sq" aria-label="Copy code">
+          {isCopied ? <Check strokeWidth={3} aria-hidden="true" /> : <Copy strokeWidth={2.5} aria-hidden="true" />}
         </button>
-      </div>
-      <div className="pt-2 pl-4 text-xs text-[var(--ink-3)] select-none uppercase tracking-wider font-mono">
-        {language || "text"}
       </div>
       <SyntaxHighlighter
         language={language || "text"}
         style={tokenTheme}
         PreTag="div"
-        codeTagProps={{
-          style: {
-            backgroundColor: "transparent",
-            fontFamily: "inherit",
-          }
-        }}
-        customStyle={{
-          margin: 0,
-          padding: "1.5rem",
-          background: "transparent",
-          fontSize: "0.875rem",
-          lineHeight: "1.6",
-        }}
+        className="codeblock__code"
+        codeTagProps={{ style: { fontFamily: "inherit", background: "transparent", whiteSpace: "pre" } }}
+        customStyle={{}}
         showLineNumbers={true}
-        lineNumberStyle={{
-          minWidth: "2.5em",
-          paddingRight: "1em",
-          color: "var(--ink-3)",
-          textAlign: "right",
-        }}
+        lineNumberStyle={{ minWidth: "2.5em", paddingRight: "1em", color: DIM, textAlign: "right", userSelect: "none" }}
         wrapLines={true}
       >
         {value}

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-/** Reading-progress hairline at the top: one transform write per frame, only while scrolling. */
+/** Reading progress along the top edge: one transform write per frame, only while scrolling. */
 export default function ScrollProgress() {
   const bar = useRef<HTMLDivElement>(null);
 
@@ -25,12 +25,5 @@ export default function ScrollProgress() {
     };
   }, []);
 
-  return (
-    <div
-      ref={bar}
-      className="fixed top-0 left-0 right-0 h-[2px] z-[99997] pointer-events-none"
-      style={{ transform: "scaleX(0)", transformOrigin: "left", background: "var(--accent-amber)" }}
-      aria-hidden="true"
-    />
-  );
+  return <div ref={bar} className="progress" aria-hidden="true" />;
 }

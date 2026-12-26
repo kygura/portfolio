@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
 import Layout from "./components/Layout";
 import Index from "./pages/Index";
-import SmoothScroll from "./components/SmoothScroll";
+import ScrollReset from "./components/ScrollReset";
 import ScrollProgress from "./components/ScrollProgress";
 import TerminalHost from "./components/TerminalHost";
 import CommandHost from "./components/CommandHost";
@@ -52,7 +52,7 @@ const App = () => (
       <Sonner />
     </Suspense>
     <BrowserRouter>
-      <SmoothScroll>
+      <ScrollReset>
         <ScrollProgress />
         <TerminalHost />
         <CommandHost />
@@ -121,7 +121,7 @@ const App = () => (
             />
           </Routes>
         </Suspense>
-      </SmoothScroll>
+      </ScrollReset>
     </BrowserRouter>
   </QueryClientProvider>
 );

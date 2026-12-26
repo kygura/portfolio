@@ -1,9 +1,7 @@
 /**
  * Hero engine: builds each sheet the first time it is shown, renders only the active one
- * (plus the outgoing one during a dither dissolve) into a quarter-resolution
- * target, then blits through a 15-bit quantize + Bayer dither pass. A scene
- * marked `clean` (Field) skips all of that and is drawn straight to the canvas,
- * or, if it is also `soft`, through a half-res target and a lighter version of the same pass.
+ * (plus the outgoing one while a new print wipes across) into one modest target, then
+ * prints it as black ink on a transparent canvas (ink-pass.ts). The page's colour is the paper.
  *
  * Loaded with a dynamic import from useHeroStage (home hero, /scenes), so three.js stays out of every
  * other route's bundle. Each scene's builder is its own chunk (registry.ts). A switch to a scene
@@ -13,31 +11,15 @@
  * is paused and nothing is dirty.
  */
 import * as THREE from "three";
-import type { Accent } from "@/theme/accent";
 import { createKit, type SceneDef } from "./psx";
-import { EGG_TOTAL, SHEETS } from "../sheets";
+import { DEFAULT_LIGHT, EGG_TOTAL, SHEETS } from "../sheets";
 import type { SceneBuilder } from "./registry";
+import { createInkPass } from "./ink-pass";
 
-const POST_V = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
-const POST_F = `
-uniform sampler2D tA; uniform sampler2D tB; uniform float uMix; uniform vec2 uLow; uniform float uLevels;
-uniform float uDither; uniform float uVig; varying vec2 vUv;
-float b2(vec2 a){ a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
-float b4(vec2 a){ return b2(0.5 * a) * 0.25 + b2(a); }
-void main(){
-  vec2 px = floor(vUv * uLow);
-  vec2 uv = (px + 0.5) / uLow;
-  vec3 c = texture2D(tA, uv).rgb;
-  if (uMix < 1.0) {
-    vec2 blk = floor(px / 3.0);
-    float n = fract(sin(dot(blk, vec2(12.9898, 78.233))) * 43758.5453);
-    float th = mix(b4(blk), n, 0.55);
-    c = mix(texture2D(tB, uv).rgb, c, step(th, uMix * 1.02 - 0.01));
-  }
-  vec2 q = vUv - 0.5; c *= 1.0 - dot(q, q) * uVig;
-  c = floor(c * uLevels + 0.5 + (b4(px) - 0.5) * uDither) / uLevels;
-  gl_FragColor = vec4(c, 1.0);
-}`;
+/** A new print wipes across in five hard steps of one beat. */
+const WIPE_STEPS = 5, WIPE_SECONDS = 0.4;
+/** Ambient motion is drawn at this rate; input and wipes always draw at the display's. */
+const IDLE_FPS = 30;
 
 export interface HeroEngineOptions {
   canvas: HTMLCanvasElement;
@@ -47,7 +29,6 @@ export interface HeroEngineOptions {
   readKeys: HTMLElement[];
   readVals: HTMLElement[];
   compass: SVGGElement | null;
-  accent: Accent;
   sheet: number;
   /** Builder for `sheet`, already loaded, so the first frame needs no wait. */
   initial: SceneBuilder;
@@ -56,7 +37,6 @@ export interface HeroEngineOptions {
   /** A sheet's first frame has been drawn (after a switch, or on start). */
   onShown?: (sheet: number) => void;
   motion: boolean;
-  psx: boolean;
   reducedMotion: boolean;
   onContextLost: () => void;
   /** A tap landed on a hidden egg. `total` counts the eggs across every scene. */
@@ -64,9 +44,7 @@ export interface HeroEngineOptions {
 }
 
 export interface HeroEngine {
-  setAccent: (a: Accent) => void;
   setSheet: (i: number) => void;
-  setPsx: (on: boolean) => void;
   setMotion: (on: boolean) => void;
   /** Step the camera: yaw/pitch in radians, zoom as a multiplier (>1 = closer). */
   nudge: (yaw: number, pitch: number, zoom?: number) => void;
@@ -77,17 +55,18 @@ export interface HeroEngine {
 
 export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
   const { canvas, host } = o;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "low-power" });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: "low-power" });
   // Match r128 behaviour: no output conversion (built-in materials like the motes' PointsMaterial).
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 
-  const kit = createKit(o.accent);
+  renderer.setClearColor(0x000000, 1);
+
+  const kit = createKit(DEFAULT_LIGHT);
   const { U } = kit;
   /* A scene is built the first time it is shown and kept. Nothing is built in the
      background: the heavy builders (Rift, Beach) hold the main thread for a few
      hundred ms, which read as a freeze when it landed mid-view. */
   const built: (SceneDef | undefined)[] = new Array(SHEETS.length);
-  let accentHex = o.accent.hex;
   let dead = false;
   const fitCam = (s: SceneDef) => {
     s.cam.aspect = cssW / cssH;
@@ -97,7 +76,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
   const make = (i: number, build: SceneBuilder) => {
     kit.reseed(SHEETS[i].id);
     const s = build(kit);
-    s.moteMat?.color.set(accentHex);
+    s.moteMat?.color.set((SHEETS[i].light ?? DEFAULT_LIGHT).hex);
     built[i] = s;
     fitCam(s);
     if (import.meta.env.DEV && (s.eggs?.length ?? 0) !== (SHEETS[i].eggs ?? 0))
@@ -134,41 +113,10 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
     return p;
   };
 
-  /* ---- post: two low-res targets, dissolve + dither/quantize blit ---- */
-  const rtOpt = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, stencilBuffer: false };
-  const rtA = new THREE.WebGLRenderTarget(320, 180, rtOpt);
-  const rtB = new THREE.WebGLRenderTarget(320, 180, rtOpt);
-  const postMat = new THREE.ShaderMaterial({
-    depthTest: false,
-    depthWrite: false,
-    uniforms: {
-      tA: { value: rtA.texture }, tB: { value: rtB.texture }, uMix: { value: 1 },
-      uLow: { value: new THREE.Vector2(320, 180) }, uLevels: { value: 31.0 }, uDither: { value: 1 }, uVig: { value: 0.55 },
-    },
-    vertexShader: POST_V,
-    fragmentShader: POST_F,
-  });
-  /* A soft scene's pass: half-res target, twice the colour levels, half the dither, a faint vignette. */
-  const rtS = new THREE.WebGLRenderTarget(2, 2, rtOpt);
-  const softMat = new THREE.ShaderMaterial({
-    depthTest: false,
-    depthWrite: false,
-    uniforms: {
-      tA: { value: rtS.texture }, tB: { value: rtS.texture }, uMix: { value: 1 },
-      uLow: { value: new THREE.Vector2(2, 2) }, uLevels: { value: 63.0 }, uDither: { value: 0.5 }, uVig: { value: 0.2 },
-    },
-    vertexShader: POST_V,
-    fragmentShader: POST_F,
-  });
-  const postScene = new THREE.Scene();
-  const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat);
-  quad.frustumCulled = false;
-  postScene.add(quad);
+  const ink = createInkPass(renderer);
 
   /* ---- state ---- */
   let motion = o.motion;
-  let psxOn = o.psx;
   let cur = Math.max(0, Math.min(SHEETS.length - 1, o.sheet));
   let prev = cur;
   /** Sheet asked for most recently; differs from `cur` while it is being prepared. */
@@ -301,77 +249,52 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
   };
 
   /* ---- sizing ---- */
-  const setSnap = () => {
-    if (psxOn) U.uSnap.value.set(lw * 0.5, lh * 0.5);
-    else U.uSnap.value.set(1e5, 1e5);
-  };
-  /* A clean scene shades every pixel of the drawing buffer itself, so its buffer is capped
-     lower than the 2x the low-res scenes blit at, and drops a step while frames run long. */
-  const CLEAN_RATIO = [1.5, 1.25, 1];
+  /* The scene is drawn at about half the stage's CSS size: the print smooths and thresholds it
+     anyway, and the bilinear read keeps the ink's edges clean at full resolution. Phones are
+     drawn near 1:1. The canvas itself drops a step while frames run long. */
+  const RATIO = [2, 1.5, 1];
   let ratioStep = 0, slow = 0, lastLoop = 0, lastDraw = 0;
-  const softOn = (sc: SceneDef) => psxOn && Boolean(sc.clean && sc.soft);
-  const wantRatio = () => {
-    const dpr = window.devicePixelRatio || 1, sc = scene(cur);
-    // The soft frame is already coarse: blit it at 1x and let the pixelated canvas scale it up.
-    if (softOn(sc)) return 1;
-    return sc.clean ? Math.min(dpr, CLEAN_RATIO[ratioStep]) : Math.min(dpr, 2);
-  };
-  const sizeSoft = () => {
-    const f = scene(cur).soft ?? 0.5;
-    const w = Math.max(1, Math.round(cssW * f)), h = Math.max(1, Math.round(cssH * f));
-    rtS.setSize(w, h);
-    softMat.uniforms.uLow.value.set(w, h);
-  };
+  const wantRatio = () => Math.min(window.devicePixelRatio || 1, RATIO[ratioStep]);
   const resize = () => {
     cssW = Math.max(1, host.clientWidth);
     cssH = Math.max(1, host.clientHeight);
     renderer.setPixelRatio(wantRatio());
     renderer.setSize(cssW, cssH, false);
     builtScenes().forEach(fitCam);
-    lw = Math.max(200, Math.min(360, Math.round(cssW / 3.6)));
+    const res = SHEETS[cur].res ?? 1;
+    lw = Math.round(Math.max(Math.min(cssW, 340), Math.min(820, cssW * 0.6)) * res);
     lh = Math.max(120, Math.round((lw * cssH) / cssW));
-    rtA.setSize(lw, lh);
-    rtB.setSize(lw, lh);
-    postMat.uniforms.uLow.value.set(lw, lh);
-    sizeSoft();
-    setSnap();
+    ink.resize(lw, lh, cssW, cssH);
+    // Vertices are not snapped to a grid: the line work should hold still.
+    U.uSnap.value.set(1e5, 1e5);
     dirty = true;
     kick();
   };
 
   /* ---- render loop ---- */
-  const apply = (sc: SceneDef) => {
+  const apply = (i: number) => {
+    const sc = scene(i), light = SHEETS[i].light ?? DEFAULT_LIGHT;
     U.uFogNear.value = sc.fog[0];
     U.uFogFar.value = sc.fog[1];
+    U.uAccent.value.set(light.hex);
+    U.uAccent2.value.set(light.deep);
+    U.uFogColor.value.set(light.fog);
+    U.uZen.value.set(light.zen);
+  };
+  /** Draws sheet `i` into the ink target, between `x0` and `x1` of its width. */
+  const drawSheet = (i: number, x0: number, x1: number) => {
+    apply(i);
+    ink.target.scissorTest = x0 > 0 || x1 < 1;
+    const a = Math.round(x0 * lw), b = Math.round(x1 * lw);
+    ink.target.scissor.set(a, 0, b - a, lh);
+    renderer.setRenderTarget(ink.target);
+    renderer.render(scene(i).scene, scene(i).cam);
   };
   const render = () => {
-    const sc = scene(cur);
-    if (psxOn && !sc.clean) {
-      if (mixT < 1) {
-        const ps = scene(prev);
-        apply(ps);
-        renderer.setRenderTarget(rtB);
-        renderer.render(ps.scene, ps.cam);
-      }
-      apply(sc);
-      renderer.setRenderTarget(rtA);
-      renderer.render(sc.scene, sc.cam);
-      postMat.uniforms.uMix.value = mixT;
-      quad.material = postMat;
-      renderer.setRenderTarget(null);
-      renderer.render(postScene, postCam);
-    } else if (softOn(sc)) {
-      apply(sc);
-      renderer.setRenderTarget(rtS);
-      renderer.render(sc.scene, sc.cam);
-      quad.material = softMat;
-      renderer.setRenderTarget(null);
-      renderer.render(postScene, postCam);
-    } else {
-      apply(sc);
-      renderer.setRenderTarget(null);
-      renderer.render(sc.scene, sc.cam);
-    }
+    const split = mixT >= 1 ? 1 : (Math.floor(mixT * WIPE_STEPS) + 1) / (WIPE_STEPS + 1);
+    if (split < 1) drawSheet(prev, split, 1);
+    drawSheet(cur, 0, split);
+    ink.print(SHEETS[cur].print, SHEETS[prev].print, split);
   };
   const wants = () => visible && !document.hidden && (motion || dirty || mixT < 1 || !viewSettled() || Boolean(scene(cur).pointer?.busy()));
   function loop(now: number) {
@@ -379,16 +302,17 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
     const sc0 = scene(cur), gap = now - lastLoop;
     lastLoop = now;
     // With only ambient motion to show, a scene may ask for a lower frame rate.
-    if (sc0.idleFps && motion && !dirty && mixT >= 1 && viewSettled() && !sc0.pointer?.busy() && now - lastDraw < 1000 / sc0.idleFps - 3) {
+    if (motion && !dirty && mixT >= 1 && viewSettled() && !sc0.pointer?.busy() && now - lastDraw < 1000 / IDLE_FPS - 3) {
       raf = requestAnimationFrame(loop);
       return;
     }
     lastDraw = now;
-    // Frames arriving under ~40 a second for a while: a clean scene gives up some resolution.
-    if (sc0.clean && !softOn(sc0) && ratioStep < CLEAN_RATIO.length - 1 && gap < 250) {
-      slow = gap > 25 ? slow + 1 : Math.max(0, slow - 1);
-      if (slow > 30 && wantRatio() > CLEAN_RATIO[ratioStep + 1]) {
-        ratioStep++;
+    // Frames arriving under ~22 a second for a while: give up some resolution.
+    if (ratioStep < RATIO.length - 1 && gap < 250) {
+      slow = gap > 45 ? slow + 1 : Math.max(0, slow - 1);
+      if (slow > 20) {
+        const was = wantRatio();
+        while (ratioStep < RATIO.length - 1 && wantRatio() === was) ratioStep++;
         slow = 0;
         renderer.setPixelRatio(wantRatio());
         renderer.setSize(cssW, cssH, false);
@@ -397,7 +321,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
     const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
     last = now;
     if (motion) t += dt;
-    if (mixT < 1) mixT = Math.min(1, mixT + dt / 0.7);
+    if (mixT < 1) mixT = Math.min(1, mixT + dt / WIPE_SECONDS);
     kit.view.px += (tpx - kit.view.px) * 0.05;
     kit.view.py += (tpy - kit.view.py) * 0.05;
     if (!drag && !pinch && (yawV || pitchV)) {
@@ -679,36 +603,25 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
   const ro = new ResizeObserver(resize);
   ro.observe(host);
 
-  // The stylesheet upscales the canvas with nearest-neighbour; a clean scene wants it smooth.
   make(cur, o.initial);
 
-  function setCrisp() {
-    canvas.style.imageRendering = scene(cur).clean && !softOn(scene(cur)) ? "auto" : "";
+  function setCursor() {
     // A free-camera scene draws with the plain drag, so the grab hand would mislead.
     host.style.cursor = scene(cur).freeCam ? "crosshair" : "";
   }
-  setCrisp();
+  setCursor();
   buildLabels(scene(cur));
   resize();
 
   const api: HeroEngine = {
-    setAccent(a) {
-      U.uAccent.value.set(a.hex);
-      U.uAccent2.value.set(a.deep);
-      U.uFogColor.value.set(a.fog);
-      U.uZen.value.set(a.zen);
-      accentHex = a.hex;
-      for (const s of builtScenes()) s.moteMat?.color.set(a.hex);
-      dirty = true;
-      kick();
-    },
     setSheet(i) {
       i = ((i % SHEETS.length) + SHEETS.length) % SHEETS.length;
       want = i;
       if (i === cur) return;
       if (!built[i]) {
         prepare(i).then(
-          () => { if (!dead && want === i && built[i]) api.setSheet(i); },
+          // Its still has covered the stage meanwhile, so the live scene cuts in under it.
+          () => { if (!dead && want === i && built[i]) { api.setSheet(i); mixT = 1; } },
           () => { if (!dead && want === i) o.onContextLost(); },
         );
         return;
@@ -720,22 +633,12 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
       yawT = pitchT = yawV = pitchV = panXT = panZT = 0;
       view.panX = view.panZ = 0;
       zoomT = 1;
-      // A clean scene has no low-res frame to dissolve, so it cuts in and out.
-      mixT = psxOn && !o.reducedMotion && !scene(prev).clean && !scene(cur).clean ? 0 : 1;
-      setCrisp();
-      ratioStep = slow = 0;
-      sizeSoft();
-      if (renderer.getPixelRatio() !== wantRatio()) resize();
+      mixT = o.reducedMotion ? 1 : 0;
+      setCursor();
+      slow = 0;
+      resize();
       buildLabels(scene(cur));
       announce = cur;
-      dirty = true;
-      kick();
-    },
-    setPsx(on) {
-      psxOn = on;
-      setSnap();
-      setCrisp();
-      if (renderer.getPixelRatio() !== wantRatio()) resize();
       dirty = true;
       kick();
     },
@@ -778,14 +681,13 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
       host.removeEventListener("gesturestart", onGesture);
       host.removeEventListener("dblclick", onDouble);
       host.classList.remove("is-dragging");
-      canvas.style.imageRendering = "";
       host.style.cursor = "";
       for (const s of builtScenes()) s.dispose?.();
       document.removeEventListener("visibilitychange", onVisibility);
       canvas.removeEventListener("webglcontextlost", onLost);
       const geos = new Set<THREE.BufferGeometry>();
       const mats = new Set<THREE.Material>();
-      for (const s of [...builtScenes().map((x) => x.scene), postScene]) {
+      for (const s of builtScenes().map((x) => x.scene)) {
         s.traverse((obj) => {
           const m = obj as THREE.Mesh;
           if (m.geometry) geos.add(m.geometry);
@@ -795,10 +697,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
       geos.forEach((g) => g.dispose());
       mats.forEach((m) => m.dispose());
       Object.values(kit.tex).forEach((tx) => tx.dispose());
-      rtA.dispose();
-      rtB.dispose();
-      rtS.dispose();
-      softMat.dispose();
+      ink.dispose();
       renderer.dispose();
       o.labelLayer?.replaceChildren();
     },

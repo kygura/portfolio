@@ -1,4 +1,4 @@
-import { readStored, writeStored } from "@/theme/accent";
+import { readStored, writeStored } from "@/theme/ink";
 
 /** Set once the hidden route has been visited; never cleared by the site. */
 export const FAMILIAR_KEY = "nca-familiar";

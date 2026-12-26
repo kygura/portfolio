@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Check, Languages } from "lucide-react";
+import { Check } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { LANGUAGES, findLanguage } from "../lib/languages";
 
@@ -32,32 +32,31 @@ const TranslateMenu = ({ value, onChange }: TranslateMenuProps) => {
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger className="post-translate__trigger" aria-label="Translate this post">
-        <Languages size={13} aria-hidden="true" />
+      <PopoverTrigger className="go" aria-label={value ? `Translate this post (now ${label})` : "Translate this post"}>
         {label}
       </PopoverTrigger>
-      <PopoverContent align="end" className="post-translate__menu">
-        <button type="button" className="post-translate__item" onClick={() => pick(null)}>
+      <PopoverContent align="start" className="langs">
+        <button type="button" className="langs__item" onClick={() => pick(null)}>
           <span>English</span>
-          <span className="post-translate__hint">original</span>
-          {!value && <Check size={12} aria-hidden="true" />}
+          <span className="langs__hint">original</span>
+          {!value && <Check size={18} strokeWidth={4} aria-hidden="true" />}
         </button>
-        <div className="post-translate__list" role="list">
+        <div className="langs__list" role="list">
           {LANGUAGES.map((lang) => (
             <button
               key={lang.code}
               type="button"
               role="listitem"
-              className="post-translate__item"
+              className="langs__item"
               onClick={() => pick(lang.code)}
             >
               <span lang={lang.code}>{lang.native}</span>
-              <span className="post-translate__hint">{lang.name}</span>
-              {current?.code === lang.code && <Check size={12} aria-hidden="true" />}
+              <span className="langs__hint">{lang.name}</span>
+              {current?.code === lang.code && <Check size={18} strokeWidth={4} aria-hidden="true" />}
             </button>
           ))}
         </div>
-        <form onSubmit={submit} className="post-translate__form">
+        <form onSubmit={submit} className="langs__form">
           <input
             value={custom}
             onChange={(event) => setCustom(event.target.value)}

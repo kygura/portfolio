@@ -152,7 +152,7 @@ export function NavFlyout({
           className="fly"
           side="bottom"
           align="start"
-          sideOffset={6}
+          sideOffset={5}
           aria-label={label}
           onPointerEnter={enter}
           onPointerLeave={leave}

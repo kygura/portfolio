@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#111617" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fafaf7" />
     <title>Nicolas Cerrato Anton | Software Engineer</title>
 
 
@@ -18,34 +18,28 @@
          which serialises fonts behind the CSS request. -->
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Silkscreen&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Fragment+Mono&family=League+Gothic&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap"
     >
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23111617' d='M1 0h14v1h1v14h-1v1H1v-1H0V1h1z'/%3E%3Cpath fill='%23e0d9c8' d='M2 4h1v7H2zM6 4h1v7H6zM3 5h1v2H3zM4 7h1v1H4zM5 8h1v2H5zM9 4h3v1H9zM8 5h1v5H8zM9 10h3v1H9z'/%3E%3Cpath fill='%23bcc77c' d='M13 9h2v2h-2z'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%230a0a0a' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23fafaf7' d='M2 4h1v7H2zM6 4h1v7H6zM3 5h1v2H3zM4 7h1v1H4zM5 8h1v2H5zM9 4h3v1H9zM8 5h1v5H8zM9 10h3v1H9z'/%3E%3Cpath fill='%23e8392b' d='M13 9h2v2h-2z'/%3E%3C/svg%3E" />
     <script>
-      // Apply the saved accent before first paint (storage may be blocked).
+      // Apply the saved theme before first paint (storage may be blocked; see src/theme/ink.ts).
       try {
-        var a = localStorage.getItem("nca-accent-v2") ||
-          ["lichen", "torch", "astral", "madder", "mono", "manuscript"][parseInt(localStorage.getItem("nca-accent"), 10)];
-        if (a === "glacier") a = "sunset";
-        if (a && a !== "lichen") document.documentElement.setAttribute("data-accent", a);
-        // Grounds per palette, so mobile browser chrome matches from first paint (see src/theme/accent.ts).
-        var g = { madder: "#1a0f14", manuscript: "#1b1a17", sunset: "#1a0c18", torch: "#17121a", saffron: "#1b130e",
-          willow: "#151810", moss: "#0e1611", sage: "#131614", jade: "#0b1615",
-          astral: "#0b1424", azure: "#0b121e", iris: "#111024", orchid: "#170d1b", mauve: "#1b0e19",
-          mono: "#121212", vermilion: "#0d0c0c", sodium: "#0f0e0d", phosphor: "#080c09", ultramarine: "#0d0d0f" }[a];
-        if (g) document.querySelector('meta[name="theme-color"]').setAttribute("content", g);
+        if (localStorage.getItem("nca-theme") === "night") {
+          document.documentElement.dataset.theme = "night";
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0a0a0a");
+        }
       } catch (e) {}
 
-      // Hold the hero name reveal until Literata is in: with display=swap the
-      // fallback serif paints first, sits higher, and jumps mid-reveal. The
-      // timeout keeps a slow font from hiding the name.
+      // Hold the hero name's drop until its typeface is in: with display=swap the
+      // fallback paints first and jumps. The timeout keeps a slow font from
+      // hiding the name.
       (function () {
         var root = document.documentElement;
         if (!document.fonts || !document.fonts.load) return;
         root.classList.add("fonts-pending");
         var done = function () { root.classList.remove("fonts-pending"); };
         Promise.race([
-          document.fonts.load('400 1em "Literata"'),
+          document.fonts.load('400 1em "Dela Gothic One"'),
           new Promise(function (r) { setTimeout(r, 1500); })
         ]).then(done, done);
       })();

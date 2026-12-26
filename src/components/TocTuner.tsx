@@ -11,15 +11,15 @@ type Knob = { key: string; label: string; min: number; max: number; step: number
 
 const KNOBS: Knob[] = [
   { key: "--toc-bar", label: "bar length", min: 0.6, max: 3, step: 0.05, unit: "rem", value: 1.9 },
-  { key: "--toc-bar-h", label: "bar thickness", min: 1, max: 6, step: 0.5, unit: "px", value: 3 },
+  { key: "--toc-bar-h", label: "bar thickness", min: 3, max: 8, step: 1, unit: "px", value: 5 },
   { key: "--toc-step", label: "spacing", min: 0.6, max: 2.4, step: 0.05, unit: "rem", value: 1.45 },
   { key: "--toc-label", label: "numeral width", min: 0, max: 10, step: 0.25, unit: "rem", value: 5 },
-  { key: "--toc-label-size", label: "numeral size", min: 0.6, max: 1.6, step: 0.01, unit: "rem", value: 1 },
-  { key: "--toc-edge", label: "edge gap", min: 0.5, max: 6, step: 0.25, unit: "rem", value: 2 },
+  { key: "--toc-label-size", label: "numeral size", min: 0.94, max: 1.6, step: 0.01, unit: "rem", value: 1 },
+  { key: "--toc-edge", label: "edge gap", min: 0.5, max: 6, step: 0.25, unit: "rem", value: 1.5 },
   { key: "--toc-max-h", label: "max height", min: 30, max: 90, step: 1, unit: "vh", value: 70 },
 ];
 
-const STORE = "post-toc-tune";
+const STORE = "post-toc-tune-ink";
 
 const load = (): Record<string, number> => {
   try {

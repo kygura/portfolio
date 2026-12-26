@@ -1,14 +1,14 @@
 /**
  * Sheet 07 · Cipher: a black field of random strings drawn on a plain 2D
- * canvas layered over the (black) WebGL stage. Kept out of the PS1 pipeline
- * on purpose: the quarter-res dither would smear the type into mush.
+ * canvas, already in ink: solid black with the glyphs left bare. At rest the
+ * sizes of the glyphs draw a disc over a horizon, as the dots do in the other prints.
  *
  * - The field is still until touched.
  * - Hover: glyphs near the cursor light up and lean away from it; the run under
  *   the cursor rolls like slot reels and stops letter by letter on a word,
  *   which holds while the cursor stays near and rolls back to noise once it leaves.
- * - Click / tap: a small pulse in the current accent rings out from the click and
- *   leaves a glow behind it that fades out slowly.
+ * - Click / tap: a pulse rings out from the click, turning its front to black type on
+ *   bare colour, and the glyphs behind it shrink back slowly.
  *
  * The loop only runs while the sheet is active, on screen, the tab is visible
  * and something is actually moving.
@@ -16,7 +16,6 @@
 
 export interface CipherField {
   setActive: (on: boolean) => void;
-  setAccent: (hex: string) => void;
   dispose: () => void;
 }
 
@@ -77,9 +76,13 @@ const REEL_MS = 520, REEL_STAGGER = 70;
 /** Click surge on a word: delay between neighbouring letters and the pop length (s). */
 const HIT_STAGGER = 0.05, HIT_POP = 0.55;
 
-// Neutral grey, so the accent (in the pulse and in words) is the only colour on the sheet.
-const INK = "#b4b4b4";
-const HOT = "#ffffff";
+/* The sheet is solid black with the glyphs left bare, so the page's one colour shows in them.
+   There is no grey in ink: a quiet glyph is a small one and a lit glyph a large one, in five
+   sizes. A word, or the front of a pulse, turns its cells round: black type on bare colour. */
+const BLACK = "#0a0a0a";
+const SIZES = [0.34, 0.52, 0.76, 1, 1.18];
+/** Strength 0 to 1 as an index into SIZES. */
+const sizeOf = (a: number) => (a < 0.19 ? 0 : a < 0.29 ? 1 : a < 0.5 ? 2 : a < 0.85 ? 3 : 4);
 
 const pick = (s: string) => s[(Math.random() * s.length) | 0];
 const pickWord = (max: number) => {
@@ -133,14 +136,14 @@ interface Reel {
   t1: number;
 }
 
-export function createCipherField(canvas: HTMLCanvasElement, opts: { accent: string; reducedMotion: boolean }): CipherField {
+export function createCipherField(canvas: HTMLCanvasElement, opts: { ink: string; reducedMotion: boolean }): CipherField {
   const ctx = canvas.getContext("2d", { alpha: false });
-  if (!ctx) return { setActive: () => {}, setAccent: () => {}, dispose: () => {} };
+  if (!ctx) return { setActive: () => {}, dispose: () => {} };
   const reduced = opts.reducedMotion;
-  let accent = opts.accent;
+  const { ink } = opts;
 
   let cssW = 1, cssH = 1, dpr = 1;
-  let cols = 0, rows = 0, cw = 8, ch = 18, fontSize = 14, ox = 0, oy = 0, fontStr = "14px monospace";
+  let cols = 0, rows = 0, cw = 8, ch = 18, fontSize = 14, ox = 0, oy = 0, fontStr = "14px monospace", fonts: string[] = [];
   let glyph: string[] = [];
   let base = new Float32Array(0);
   let heat = new Float32Array(0);
@@ -178,12 +181,11 @@ export function createCipherField(canvas: HTMLCanvasElement, opts: { accent: str
   /** Redraw one cell of the quiet field (its resting glyph at its resting strength). */
   const paintQuiet = (i: number) => {
     const cx = ox + (i % cols) * cw, cy = oy + ((i / cols) | 0) * ch;
-    qctx.globalAlpha = 1;
-    qctx.fillStyle = "#000";
+    qctx.fillStyle = BLACK;
     qctx.fillRect(cx - cw / 2, cy - ch / 2, cw, ch);
     if (glyph[i] === " ") return;
-    qctx.globalAlpha = base[i];
-    qctx.fillStyle = INK;
+    qctx.font = fonts[sizeOf(base[i])];
+    qctx.fillStyle = ink;
     qctx.fillText(glyph[i], cx, cy);
   };
 
@@ -193,11 +195,13 @@ export function createCipherField(canvas: HTMLCanvasElement, opts: { accent: str
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = quiet.width = Math.round(cssW * dpr);
     canvas.height = quiet.height = Math.round(cssH * dpr);
-    fontSize = cssW < 640 ? 12 : 14;
+    fontSize = cssW < 640 ? 13 : 19;
     fontStr = `${fontSize}px ${getComputedStyle(canvas).fontFamily || "monospace"}`;
+    const face = getComputedStyle(canvas).fontFamily || "monospace";
+    fonts = SIZES.map((k) => `${Math.round(fontSize * k * 10) / 10}px ${face}`);
     ctx.font = fontStr;
-    cw = Math.ceil(ctx.measureText("M").width) + 1;
-    ch = Math.round(fontSize * 1.5);
+    cw = Math.round(fontSize * 1.02);
+    ch = Math.round(fontSize * 1.2);
     cols = Math.ceil(cssW / cw) + 1;
     rows = Math.ceil(cssH / ch) + 1;
     ox = (cssW - (cols - 1) * cw) / 2;
@@ -206,10 +210,18 @@ export function createCipherField(canvas: HTMLCanvasElement, opts: { accent: str
     glyph = [];
     for (let r = 0; r < rows; r++) glyph.push(...noiseRow(cols));
     base = new Float32Array(n);
-    // Rows sit at slightly different strengths so the sheet reads as strata.
+    // The picture: a ringed disc hanging over a horizon, with its light on the water below.
+    const sx = cssW * 0.56, sy = cssH * 0.4, sr = Math.min(cssW, cssH) * 0.3, sea = cssH * 0.68;
     for (let r = 0; r < rows; r++) {
-      const rowA = 0.16 + Math.random() * 0.16;
-      for (let c = 0; c < cols; c++) base[r * cols + c] = rowA * (0.6 + Math.random() * 0.6);
+      const y = oy + r * ch;
+      for (let c = 0; c < cols; c++) {
+        const x = ox + c * cw, d = Math.hypot(x - sx, y - sy) / sr;
+        let a = y < sea ? 0.1 + 0.28 * Math.max(0, y / sea - 0.45) : 0.12;
+        if (d < 1) a = 0.95 - 0.55 * Math.max(0, (y - sy) / sr);
+        else if (d > 1.22 && d < 1.36 && y < sea) a = 0.42;
+        else if (y >= sea && r % 2 && Math.abs(x - sx) < sr * (0.45 + (0.9 * (y - sea)) / (cssH - sea))) a = 0.7;
+        base[r * cols + c] = a * (0.86 + Math.random() * 0.28);
+      }
     }
     heat = new Float32Array(n);
     glow = new Float32Array(n);
@@ -221,14 +233,15 @@ export function createCipherField(canvas: HTMLCanvasElement, opts: { accent: str
     live = [];
     words.clear();
     textSetup(qctx);
-    qctx.fillStyle = "#000";
+    qctx.fillStyle = BLACK;
     qctx.fillRect(0, 0, cssW, cssH);
-    qctx.fillStyle = INK;
-    for (let i = 0; i < n; i++) {
-      if (glyph[i] === " ") continue;
-      qctx.globalAlpha = base[i];
-      qctx.fillText(glyph[i], ox + (i % cols) * cw, oy + ((i / cols) | 0) * ch);
-    }
+    qctx.fillStyle = ink;
+    SIZES.forEach((_, size) => {
+      qctx.font = fonts[size];
+      for (let i = 0; i < n; i++) {
+        if (glyph[i] !== " " && sizeOf(base[i]) === size) qctx.fillText(glyph[i], ox + (i % cols) * cw, oy + ((i / cols) | 0) * ch);
+      }
+    });
     draw(performance.now(), 0);
   };
 
@@ -392,19 +405,31 @@ export function createCipherField(canvas: HTMLCanvasElement, opts: { accent: str
   const draw = (now: number, dt: number) => {
     if (dt > 0) step(now, dt);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalAlpha = 1;
     ctx.drawImage(quiet, 0, 0);
     textSetup(ctx);
 
     // Blank the live cells' resting glyphs, then draw them in their current state.
-    ctx.fillStyle = "#000";
+    ctx.fillStyle = BLACK;
     for (const i of live) ctx.fillRect(ox + (i % cols) * cw - cw / 2, oy + ((i / cols) | 0) * ch - ch / 2, cw, ch);
 
-    let fill = "";
-    const rolls: { reel: Reel; x: number; y: number; col: string; a: number }[] = [];
+    // Cells turned round get their bare ground first, so neighbours join into one block.
+    const turned = (i: number) => {
+      const w = owner[i] ? words.get(owner[i]) : undefined;
+      return Boolean(w && !w.fading) || glow[i] > 0.6;
+    };
+    ctx.fillStyle = ink;
+    for (const i of live) if (turned(i)) ctx.fillRect(ox + (i % cols) * cw - cw / 2, oy + ((i / cols) | 0) * ch - ch / 2, cw + 0.5, ch);
+
+    const type = (size: number, col: string) => {
+      if (ctx.font !== fonts[size]) ctx.font = fonts[size];
+      ctx.fillStyle = col;
+    };
+    const rolls: { reel: Reel; x: number; y: number; col: string }[] = [];
     for (const i of live) {
-      const x = ox + (i % cols) * cw + dx[i], y = oy + ((i / cols) | 0) * ch + dy[i];
-      let col = INK, a = base[i] + heat[i] * 0.75;
+      const flip = turned(i);
+      // A turned cell's glyph stays centred on its block; the rest are pushed about by the cursor.
+      const x = ox + (i % cols) * cw + (flip ? 0 : dx[i]), y = oy + ((i / cols) | 0) * ch + (flip ? 0 : dy[i]);
+      const col = flip ? BLACK : ink;
 
       const reel = reels[i];
       const rolling = reel !== null && now < reel.t1;
@@ -413,48 +438,31 @@ export function createCipherField(canvas: HTMLCanvasElement, opts: { accent: str
         reels[i] = null;
         paintQuiet(i);
       }
-      const w = owner[i] ? words.get(owner[i]) : undefined;
       if (rolling) {
-        col = HOT;
-        a = 0.9;
-      } else if (w && !w.fading) {
-        col = accent;
-        a = 1;
-      } else if (heat[i] > 0.35) col = HOT;
-
-      if (glow[i] > 0.04) {
-        col = accent;
-        a = Math.max(a, 0.45 + glow[i] * 0.55);
-      }
-
-      if (rolling) {
-        rolls.push({ reel, x, y, col, a });
+        rolls.push({ reel, x, y, col });
         continue;
       }
 
       const g = glyph[i];
+      const w = owner[i] ? words.get(owner[i]) : undefined;
       if (w && w.hit !== undefined && !w.fading) {
         const t = (now - w.hit) / 1000 - (i - (w.row * cols + w.start)) * HIT_STAGGER;
         if (t >= 0 && t < HIT_POP) {
-          const e = Math.sin((Math.PI * t) / HIT_POP);
+          // The letter jumps out of its block: a bare tile, twice the size, in four hard steps.
+          const e = reduced ? 0 : Math.ceil(Math.sin((Math.PI * t) / HIT_POP) * 4) / 4;
           ctx.save();
-          ctx.globalAlpha = 1;
-          ctx.fillStyle = HOT;
-          if (!reduced) {
-            ctx.shadowColor = accent;
-            ctx.shadowBlur = 16 * e;
-            ctx.translate(x, y - e * ch * 0.25);
-            ctx.scale(1 + 0.6 * e, 1 + 0.6 * e);
-            ctx.fillText(g, 0, 0);
-          } else ctx.fillText(g, x, y);
+          ctx.translate(x, y - e * ch * 0.25);
+          ctx.scale(1 + 0.8 * e, 1 + 0.8 * e);
+          ctx.fillStyle = ink;
+          ctx.fillRect(-cw / 2, -ch / 2, cw, ch);
+          type(3, BLACK);
+          ctx.fillText(g, 0, 0);
           ctx.restore();
-          fill = "";
           continue;
         }
       }
-      if (g === " " || a < 0.03) continue;
-      ctx.globalAlpha = Math.min(1, a);
-      if (fill !== col) ctx.fillStyle = fill = col;
+      if (g === " ") continue;
+      type(flip ? 3 : sizeOf(Math.min(1, Math.max(base[i] + heat[i] * 0.75, glow[i]))), col);
       ctx.fillText(g, x, y);
     }
 
@@ -464,19 +472,17 @@ export function createCipherField(canvas: HTMLCanvasElement, opts: { accent: str
       ctx.beginPath();
       for (const r of rolls) ctx.rect(r.x - cw / 2, r.y - ch / 2, cw, ch);
       ctx.clip();
-      for (const { reel, x, y, col, a } of rolls) {
-        // The strip slides up through a one-cell window and eases onto its last stop.
+      for (const { reel, x, y, col } of rolls) {
+        // The strip slides up through a one-cell window and stops on its last glyph.
         const n = reel.strip.length - 1;
         const pos = n * easeOut(Math.max(0, Math.min(1, (now - reel.t0) / (reel.t1 - reel.t0))));
         const k = Math.floor(pos), frac = pos - k;
-        ctx.globalAlpha = a;
-        if (fill !== col) ctx.fillStyle = fill = col;
+        type(3, col);
         ctx.fillText(reel.strip[k], x, y - frac * ch);
         if (k < n) ctx.fillText(reel.strip[k + 1], x, y + (1 - frac) * ch);
       }
       ctx.restore();
     }
-    ctx.globalAlpha = 1;
   };
 
   const busy = () => live.length > 0 || pulses.length > 0 || words.size > 0 || ptr.in;
@@ -568,10 +574,10 @@ export function createCipherField(canvas: HTMLCanvasElement, opts: { accent: str
     kick();
   });
   ro.observe(canvas);
-  // The mono face may land after first layout; re-measure once it does.
-  document.fonts?.ready.then(() => {
+  // The display face may land after first layout; redraw once it does.
+  document.fonts?.load(`20px ${getComputedStyle(canvas).fontFamily}`).then(() => {
     if (cols) layout();
-  });
+  }, () => {});
 
   return {
     setActive(on) {
@@ -585,10 +591,6 @@ export function createCipherField(canvas: HTMLCanvasElement, opts: { accent: str
         draw(performance.now(), 0);
         kick();
       }
-    },
-    setAccent(hex) {
-      accent = hex;
-      if (active) draw(performance.now(), 0);
     },
     dispose() {
       if (raf) cancelAnimationFrame(raf);

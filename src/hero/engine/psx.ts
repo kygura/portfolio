@@ -6,7 +6,7 @@
  */
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import type { Accent } from "@/theme/accent";
+import type { SceneLight } from "../sheets";
 
 // The scene was tuned against three r128, which had no colour management:
 // hex colours went to the GPU untouched and nothing was converted on output.
@@ -48,15 +48,6 @@ export interface EggDef {
 export interface SceneDef {
   scene: THREE.Scene;
   cam: THREE.PerspectiveCamera;
-  /** Drawn straight to the canvas at full resolution: no low-res target, dither or dissolve.
-   *  Its drawing buffer is capped at 1.5x and steps down while frames run long. */
-  clean?: boolean;
-  /** For a clean scene: with the PS1 filter on, draw it at this fraction of CSS resolution and blit
-   *  it through a lighter quantize and dither than the low-res scenes get. Omit to stay clean. */
-  soft?: number;
-  /** Frame rate while nothing but the scene's own ambient motion is happening. Input, ripples and
-   *  camera moves always draw at the display's rate. */
-  idleFps?: number;
   fog: [number, number];
   fov: [number, number];
   /** Manual camera range: pitch in radians (+ = camera up / look up), zoom factor (+ = closer), yaw ± radians (omit = free). */
@@ -164,7 +155,7 @@ void main(){
   gl_FragColor = vec4(c, 1.0);
 }`;
 
-export function createKit(accent: Accent) {
+export function createKit(accent: SceneLight) {
   let seed = 1337;
   /** Restart the random stream, so a scene comes out the same whatever was built before it. */
   const reseed = (key: string) => {

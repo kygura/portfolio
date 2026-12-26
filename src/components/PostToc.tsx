@@ -72,8 +72,6 @@ const readOpen = () => {
   }
 };
 
-const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 const PostToc = ({ articleRef, contentKey }: PostTocProps) => {
   const [items, setItems] = useState<TocItem[]>([]);
   const [progress, setProgress] = useState(0);
@@ -96,6 +94,7 @@ const PostToc = ({ articleRef, contentKey }: PostTocProps) => {
     pointerId: number;
   } | null>(null);
   const [pointed, setPointed] = useState<number | null>(null);
+  const [away, setAway] = useState(true);
 
   // Give every section heading a unique id and collect the outline.
   useEffect(() => {
@@ -214,6 +213,36 @@ const PostToc = ({ articleRef, contentKey }: PostTocProps) => {
     };
   }, [items, articleRef, fractionForScroll]);
 
+  /*
+   * The rail never sits on the essay's opening field, the linked essays or the
+   * footer: it shows only while the clear stretch of window between them fits
+   * it, and the sheet is held to that stretch.
+   */
+  useEffect(() => {
+    const place = () => {
+      const nav = navRef.current;
+      if (!nav) return;
+      const box = nav.getBoundingClientRect();
+      const centre = box.top + box.height / 2;
+      const above = document.querySelector(".essay-head")?.getBoundingClientRect().bottom ?? 0;
+      const below = Array.from(document.querySelectorAll(".linked, .foot"), (el) => el.getBoundingClientRect().top);
+      const room = 2 * Math.min(centre - Math.max(0, above), Math.min(window.innerHeight, ...below) - centre);
+      nav.style.setProperty("--toc-room", `${Math.max(0, Math.floor(room))}px`);
+      setAway(room < box.height);
+    };
+    place();
+    window.addEventListener("scroll", place, { passive: true });
+    window.addEventListener("resize", place);
+    // The page grows as the article and its pictures arrive.
+    const observer = new ResizeObserver(place);
+    observer.observe(document.body);
+    return () => {
+      window.removeEventListener("scroll", place);
+      window.removeEventListener("resize", place);
+      observer.disconnect();
+    };
+  }, [items]);
+
   useEffect(() => {
     try {
       localStorage.setItem(OPEN_KEY, open ? "1" : "0");
@@ -233,14 +262,14 @@ const PostToc = ({ articleRef, contentKey }: PostTocProps) => {
     return () => document.removeEventListener("pointerdown", onDown);
   }, [open]);
 
-  const goTo = useCallback((top: number, smooth: boolean) => {
-    window.scrollTo({ top, behavior: smooth && !prefersReducedMotion() ? "smooth" : "instant" });
+  const goTo = useCallback((top: number) => {
+    window.scrollTo({ top, behavior: "instant" });
   }, []);
 
   const jumpToId = (id: string) => {
     const el = document.getElementById(id);
     if (!el) return;
-    el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+    el.scrollIntoView({ behavior: "instant", block: "start" });
     history.replaceState(null, "", `#${id}`);
   };
 
@@ -297,7 +326,7 @@ const PostToc = ({ articleRef, contentKey }: PostTocProps) => {
       setScrubbing(true);
     }
     if (p.mode === "pull") pointAt(event.clientX, event.clientY);
-    else goTo(scrollForFraction(fractionAtPointer(event.clientY)), false);
+    else goTo(scrollForFraction(fractionAtPointer(event.clientY)));
   };
 
   const endPress = (event: PointerEvent<HTMLDivElement>) => {
@@ -324,7 +353,7 @@ const PostToc = ({ articleRef, contentKey }: PostTocProps) => {
         return;
       }
     }
-    goTo(scrollForFraction(f), true);
+    goTo(scrollForFraction(f));
   };
 
   // While the sheet is open it tracks the rail: the point in the list that
@@ -370,16 +399,16 @@ const PostToc = ({ articleRef, contentKey }: PostTocProps) => {
     switch (event.key) {
       case "ArrowDown":
       case "ArrowRight":
-        goTo(window.scrollY + step, true);
+        goTo(window.scrollY + step);
         break;
       case "ArrowUp":
       case "ArrowLeft":
-        goTo(window.scrollY - step, true);
+        goTo(window.scrollY - step);
         break;
       case "PageDown":
       case "]":
         if (activeIndex < items.length - 1) jumpToId(items[activeIndex + 1].id);
-        else goTo(scrollForFraction(1), true);
+        else goTo(scrollForFraction(1));
         break;
       case "PageUp":
       case "[": {
@@ -388,17 +417,17 @@ const PostToc = ({ articleRef, contentKey }: PostTocProps) => {
         const into = here ? here.getBoundingClientRect().top < -8 : false;
         if (into) jumpToId(active.id);
         else if (activeIndex > 0) jumpToId(items[activeIndex - 1].id);
-        else goTo(scrollForFraction(0), true);
+        else goTo(scrollForFraction(0));
         break;
       }
       case "Home":
-        goTo(scrollForFraction(0), true);
+        goTo(scrollForFraction(0));
         break;
       case "t":
         setOpen((o) => !o);
         break;
       case "End":
-        goTo(scrollForFraction(1), true);
+        goTo(scrollForFraction(1));
         break;
       default:
         return;
@@ -427,6 +456,7 @@ const PostToc = ({ articleRef, contentKey }: PostTocProps) => {
       aria-label="On this page"
       data-scrubbing={scrubbing || undefined}
       data-open={open || undefined}
+      data-away={away || undefined}
       onKeyDown={onNavKeyDown}
     >
       <button
@@ -485,7 +515,6 @@ const PostToc = ({ articleRef, contentKey }: PostTocProps) => {
               </span>
             );
           })}
-          <span className="post-toc__head-mark" style={{ top: `${progress * 100}%` }} />
         </span>
         <span className="post-toc__pct" aria-hidden="true">
           {pct}%
@@ -508,7 +537,7 @@ const PostToc = ({ articleRef, contentKey }: PostTocProps) => {
         </p>
         <ol className="post-toc__list">
           {items.map((item, i) => (
-            <li key={item.id} style={{ "--i": i } as CSSProperties}>
+            <li key={item.id}>
               <a
                 href={`#${item.id}`}
                 className="post-toc__link"
@@ -519,7 +548,6 @@ const PostToc = ({ articleRef, contentKey }: PostTocProps) => {
                 aria-current={i === activeIndex ? "location" : undefined}
                 onClick={(event) => linkClick(event, item.id)}
               >
-                <span className="post-toc__cur" aria-hidden="true">&gt;</span>
                 <span className="post-toc__num" aria-hidden="true">
                   {item.depth === 2 ? item.mark : "\u2514"}
                 </span>

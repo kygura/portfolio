@@ -1,21 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { isTyping } from "@/theme/keymap";
 import { pickHomeScene, posterUrl, sheetIndex, SHEETS } from "@/hero/sheets";
-import { readStored, writeStored } from "@/theme/accent";
+import { readStored, usePageInk, writeStored } from "@/theme/ink";
+import { IconNext, IconPrev } from "@/components/icons";
 import { useHeroStage } from "@/hero/useHeroStage";
 import { preloadScene } from "@/hero/preload";
 
 /**
- * Cartographic hero — stage, name, tagline, accent initials and hairline
- * strip sit in normal flow and scroll away with the page; the field behind
- * them is the PS1 renderer (see useHeroStage). Without WebGL the stage falls
- * back to a CSS contour sheet. Each page load shows a random scene (never
- * the previous visit's). The stage is a frame you can step through: the
- * arrows in the strip (or ← / → while it is on screen) move between scenes,
- * and /?scene=<id> lands on a given one. The scene's still covers the stage
- * until its first live frame is drawn.
+ * Home hero: a colour field and a scene, parted by one slanted cut, with the
+ * name set across both. The scene is rendered live and printed in black over
+ * the page's ink (see useHeroStage). Each page load shows a random scene
+ * (never the previous visit's); the arrows (or ← / → while it is on screen)
+ * step through them and the page takes each scene's ink. /?scene=<id> lands on
+ * a given one. The scene's still covers the stage until its first live frame
+ * is drawn, and stays for good without WebGL.
  */
 
 const NAME = "NICOLAS";
@@ -42,15 +41,14 @@ const CartographicHero = () => {
     return homeSceneForVisit();
   });
   const { canvasRef, cipherCanvasRef, stageRef, engineRef, noGl, egg, cipherOn, shown } = useHeroStage(sheet);
-  const footerRef = useRef<HTMLElement>(null);
   const cur = SHEETS[sheet];
+  usePageInk(cur.ink);
   // The still stays up until the live scene is on the canvas (or for good, without WebGL).
   const live = cipherOn || shown === sheet;
-  /** Which way the last step went, for the label's slide and the still's wipe (0: arrived by link). */
+  /** Which way the last step went, for the still's wipe (0: arrived by link). */
   const [dir, setDir] = useState<1 | -1 | 0>(0);
   // The still only covers the stage when the scene is slow to arrive: a scene
-  // the engine already has goes live within a frame or two and shows its own
-  // dither dissolve instead.
+  // the engine already has goes live within a frame or two and wipes itself in.
   const [cover, setCover] = useState(true);
   const firstSheet = useRef(true);
   useEffect(() => {
@@ -59,7 +57,6 @@ const CartographicHero = () => {
     const t = window.setTimeout(() => setCover(true), 140);
     return () => window.clearTimeout(t);
   }, [sheet]);
-  const loading = !live && !noGl && cover;
 
   const go = useCallback((to: number) => {
     const next = (to + SHEETS.length) % SHEETS.length;
@@ -96,17 +93,6 @@ const CartographicHero = () => {
     return () => window.clearTimeout(t);
   }, [sheet]);
 
-  // The strip wraps to two rows on phones; keep the monogram clear of its hairline.
-  useEffect(() => {
-    const stage = stageRef.current, strip = footerRef.current;
-    if (!stage || !strip) return;
-    const sync = () => stage.style.setProperty("--strip-h", `${strip.offsetHeight}px`);
-    sync();
-    const ro = new ResizeObserver(sync);
-    ro.observe(strip);
-    return () => ro.disconnect();
-  }, [stageRef]);
-
   // ← / → step between scenes; Shift+arrows orbit, + / - dolly, 0 resets the
   // camera (while the stage is on screen).
   useEffect(() => {
@@ -140,103 +126,69 @@ const CartographicHero = () => {
     return () => document.removeEventListener("keydown", onKey);
   }, [engineRef, stageRef, step]);
 
+  const hint = noGl ? "Still frame · WebGL unavailable" : (cur.hint ?? DEFAULT_HINT);
   return (
-    <div className={`hero${noGl ? " hero--no-gl" : ""}`}>
-      <div ref={stageRef} className="hero__stage">
-        <canvas ref={canvasRef} className="hero__canvas" role="img" aria-label={cur.aria} />
-        <canvas
-          ref={cipherCanvasRef}
-          className={`hero__cipher${cipherOn ? " is-on" : ""}`}
-          data-no-orbit
-          aria-hidden="true"
-        />
-        {!cipherOn && (
-          <img
-            key={cur.id}
-            className={`hero__still${live || !cover ? " is-gone" : ""}`}
-            data-dir={dir}
-            src={posterUrl(cur.id)}
-            alt=""
-            aria-hidden="true"
-            decoding="async"
-          />
-        )}
-        <div className={`hero__loading${loading ? " is-on" : ""}`} aria-hidden="true" />
-        <div className="hero__vignette" />
-
+    <header className={`hero${noGl ? " hero--no-gl" : ""}`}>
+      <div className="side field">
+        <p className="name" aria-hidden="true">
+          {NAME}
+        </p>
+      </div>
+      <div className="slit" />
+      <div className="pic print">
+        <div ref={stageRef} className="stage" title={hint}>
+          <canvas ref={canvasRef} className="stage__gl" role="img" aria-label={cur.aria} />
+          <canvas ref={cipherCanvasRef} className="stage__cipher" hidden={!cipherOn} data-no-orbit aria-hidden="true" />
+          {!cipherOn && !live && cover && (
+            <img key={cur.id} className="wipe" data-dir={dir} src={posterUrl(cur.id)} alt="" decoding="async" />
+          )}
+        </div>
+        <p className="ca" aria-hidden="true">
+          C.A
+        </p>
+        <p className="name" aria-hidden="true">
+          <span className="slam">{NAME}</span>
+        </p>
         <div className="hero__egg" role="status" aria-live="polite">
           {egg && (
             <p key={egg.key} className={egg.fresh ? "is-new" : undefined}>
-              <small>
-                {egg.fresh ? "FOUND" : "AGAIN"} {String(egg.n).padStart(2, "0")}/{String(egg.total).padStart(2, "0")}
-              </small>
+              {egg.fresh ? "Found" : "Again"} {pad(egg.n)}/{pad(egg.total)}
             </p>
           )}
         </div>
-
-        {/* Display name + tagline share one column so their left edge and
-            vertical gap hold at every width. */}
-        <div className="hero__intro">
-          <div className="hero__name">
-            <h1 className="hero__name-text">
-              {NAME.split("").map((ch, i) => (
-                <span key={i} data-letter className="hero__letter">
-                  {ch}
-                </span>
-              ))}
-            </h1>
-          </div>
-
-          <p className="hero__tagline">
-            Software ventures &amp; craft: agentic systems, markets and the open web.
-          </p>
-        </div>
-
-        {/* Italic accent initials */}
-        <div className="hero__mark">
-          <div className="hero__mark-text">C.A</div>
-        </div>
-
-        {/* Hairline footer strip: the scene switcher on the left, the scroll
-            cue on the right. */}
-        <footer ref={footerRef} className="hero__strip">
-          <span className={`hero__progress${loading ? " is-on" : ""}`} aria-hidden="true" />
-          <nav className="hero__scene" aria-label="Scenes" data-no-orbit>
-            <button
-              type="button"
-              className="hero__scene-btn"
-              onClick={() => step(-1)}
-              onPointerEnter={() => preloadScene(SHEETS[(sheet + SHEETS.length - 1) % SHEETS.length].id)}
-              aria-label="Previous scene"
-              title="Previous scene (←)"
-            >
-              <ChevronLeft size={14} aria-hidden="true" />
-            </button>
-            <span key={cur.id} className="hero__scene-now" data-dir={dir} aria-live="polite">
-              <span className="hero__scene-no">
-                {pad(sheet + 1)}/{pad(SHEETS.length)}
-              </span>
-              <span className="hero__scene-name">{cur.name}</span>
-            </span>
-            <button
-              type="button"
-              className="hero__scene-btn"
-              onClick={() => step(1)}
-              onPointerEnter={() => preloadScene(SHEETS[(sheet + 1) % SHEETS.length].id)}
-              aria-label="Next scene"
-              title="Next scene (→)"
-            >
-              <ChevronRight size={14} aria-hidden="true" />
-            </button>
-            <span className="hero__scene-hint">{noGl ? "Still frame · WebGL unavailable" : (cur.hint ?? DEFAULT_HINT)}</span>
-          </nav>
-          <span className="hero__cue" aria-hidden="true">
-            Scroll <i>&darr;</i>
-          </span>
-        </footer>
       </div>
 
-    </div>
+      <h1 className="sr-only">{NAME}</h1>
+      <p className="say t-lede">Software ventures &amp; craft: agentic systems, markets and the open web.</p>
+      <nav className="scene" aria-label="Scenes">
+        <button
+          type="button"
+          className="sq"
+          onClick={() => step(-1)}
+          onPointerEnter={() => preloadScene(SHEETS[(sheet + SHEETS.length - 1) % SHEETS.length].id)}
+          aria-label="Previous scene"
+          title="Previous scene (←)"
+        >
+          <IconPrev />
+        </button>
+        <button
+          type="button"
+          className="sq"
+          onClick={() => step(1)}
+          onPointerEnter={() => preloadScene(SHEETS[(sheet + 1) % SHEETS.length].id)}
+          aria-label="Next scene"
+          title="Next scene (→)"
+        >
+          <IconNext />
+        </button>
+        <p aria-live="polite" title={hint}>
+          <small>
+            {pad(sheet + 1)}/{pad(SHEETS.length)}
+          </small>
+          {cur.name}
+        </p>
+      </nav>
+    </header>
   );
 };
 

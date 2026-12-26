@@ -1,5 +1,5 @@
 /**
- * Bit's speech bubble: a small carved tablet with a rune header, the line
+ * Bit's speech bubble: a manga balloon with Bit's name, the line
  * typed out in step with the voice, and a toggle for the sound. Screen
  * readers get the whole line at once; the typing is visual only.
  */

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { usePageInk } from "@/theme/ink";
 import { CHORDS } from "@/theme/keymap";
 
 /**
@@ -29,6 +30,7 @@ const nearest = (path: string) => {
 };
 
 const NotFound = () => {
+  usePageInk("red");
   const { pathname } = useLocation();
   const near = nearest(pathname);
 
@@ -37,31 +39,29 @@ const NotFound = () => {
   }, [pathname]);
 
   return (
-    <section className="lost" aria-labelledby="lost-title">
-      <h1 id="lost-title" className="lost__code">
+    <section className="lost field wrap" aria-labelledby="lost-title">
+      <h1 id="lost-title" className="t-tall">
         404
       </h1>
-
-      <p className="lost__line">
-        Nothing at <span className="lost__path">{pathname}</span>. Try one of these.
-      </p>
-
-      <nav aria-label="Pages">
-        <ul className="lost__routes">
-          {ROUTES.map((r) => (
-            <li key={r.to}>
-              <Link to={r.to} className={`lost__link${r.to === near ? " lost__link--near" : ""}`}>
-                <span className="lost__route">{r.to}</span>
-                <span>
-                  {r.label}
-                  {r.to === near && <span className="lost__hint">nearest</span>}
-                </span>
-                <kbd className="lost__key">g {r.key}</kbd>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <div>
+        <p className="t-lede">
+          Nothing at <code>{pathname}</code>. Try one of these.
+        </p>
+        <nav aria-label="Pages">
+          <ul>
+            {ROUTES.map((r) => (
+              <li key={r.to}>
+                <Link to={r.to} data-near={r.to === near || undefined}>
+                  <span className="t-item">{r.label}</span>
+                  {r.to === near && <span className="t-fact">nearest</span>}
+                  <span className="t-fact">{r.to}</span>
+                  <kbd>g {r.key}</kbd>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
     </section>
   );
 };
