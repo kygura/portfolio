@@ -44,6 +44,8 @@ Every theme is a duotone (`duotone` in `ACCENTS`, `data-duotone` on `<html>`): e
 - **Fragment Mono**: code, data, nav links, buttons, terminal, labels (`font-mono`).
 - **Silkscreen** (`font-pixel`): page eyebrows `( 0x — … )`, the hero strip and runway marker, help-sheet headings, and the "NCA" of the wordmark. Nowhere else.
 
+The three stacks live once, as `--f-body`, `--f-mono` and `--f-pixel` in `src/index.css`; Tailwind's families point at them. Small text has four sizes, set there too: `--t-label` 11px, `--t-small` 12px, `--t-ui` 13px, `--t-note` 14px. Nothing is smaller except lettering drawn into a picture (the cassette, the familiar's bubble, the hero egg) and the nav on narrow phones. Secondary copy (excerpts, descriptions) is 1rem. Italic is only for emphasis and captions inside an essay and the wordmark; the footer quotes are upright.
+
 Wordmark (nav, where master printed "N.CA"): "NCA" in Silkscreen + "Ventures" in Literata italic in the accent. Under 800px the bar keeps only "NCA" (and from 640px to 1023px drops "©2026" and tightens link tracking) so the links fit unscrolled at every width. The space between links grows with the bar (from about 12px on a phone to 48px on a wide screen), sized per range from the room left once all four fit. The theme picker is one swatch (named from 1024px) that opens the grouped palette panel; under 1024px a `:` button beside it opens the command palette for touch screens.
 
 ## Layout
