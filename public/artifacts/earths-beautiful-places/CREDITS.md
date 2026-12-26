@@ -1,7 +1,5 @@
 # Credits
 
-The photos were resized and saved again in a smaller format. Nothing else in them was changed.
-
 All 172 photos carry a credit on the page, under the photo, with a link to the source and to the licence. None is non-commercial or no-derivatives.
 
 Three photos are listed under the GFDL alone: g/tokyo_3.avif, g/venice_1.avif, g/galapagos_2.avif. The GFDL allows public use and asks for its full text to go with the work, so GFDL-1.2.txt and GFDL-1.3.txt are in this folder. Keep them online with the page.
@@ -63,8 +61,6 @@ Stylised prints adapted from one photo of the same entry, matched by eye. Those 
 - s/p_iceland.webp (Icelandic Highlands): from g/iceland_5.avif, Pexels, Pexels License
 - s/m_lofoten_s.webp (Lofoten): from g/lofoten_2.avif, Svein-Magne Tunli - tunliweb.no, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
 - s/e_okavango_s.webp (Okavango Delta): from g/okavango_1.avif, Diego Delso, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
-
-- cover.webp: strips of the Rio de Janeiro, Kyoto, Salar de Uyuni, Socotra, New York, Deadvlei and Everest posters above. CC BY-SA 4.0, because the Kyoto poster is.
 
 ## Photos (g/)
 
