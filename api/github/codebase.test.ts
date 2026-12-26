@@ -82,9 +82,10 @@ test("locateCodebase pins the tree to the branch's commit", async () => {
   assert.equal(codebase.truncated, false);
 });
 
-test("locateCodebase refuses private, foreign and unlisted repos", async () => {
+test("locateCodebase refuses private, archived, foreign and unlisted repos", async () => {
   for (const meta of [
     { ...META, private: true },
+    { ...META, archived: true },
     { ...META, owner: { login: "someone" } },
   ]) {
     await assert.rejects(locateCodebase("kygura", "engine", null, fakeGithub(meta), SHOWCASE), /No repository/);

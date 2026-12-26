@@ -25,7 +25,6 @@ export const SHOWCASE: readonly string[] = [
   "iceberg",
   "vessel",
   "atlas",
-  "hyperion",
   "claude-mods",
   "voxflow",
   "tiny-cove",
@@ -93,7 +92,7 @@ export function isVisible(path: string): boolean {
     .some((dir) => (dir.startsWith(".") && dir !== ".github") || IGNORED_DIRS.has(dir));
 }
 
-/** Thrown for a repo the endpoint will not open: unknown, private or not in the showcase. */
+/** Thrown for a repo the endpoint will not open: unknown, private, archived or not in the showcase. */
 export class NotBrowsable extends Error {}
 
 const REPO_NAME = /^[A-Za-z0-9._-]{1,100}$/;
@@ -129,6 +128,7 @@ export async function locateCodebase(
     full_name?: string;
     owner?: { login?: string };
     private?: boolean;
+    archived?: boolean;
     default_branch?: string;
     description?: string | null;
     html_url?: string;
@@ -137,6 +137,7 @@ export async function locateCodebase(
   if (
     repo.owner?.login?.toLowerCase() !== user.toLowerCase() ||
     repo.private ||
+    repo.archived ||
     !repo.default_branch
   ) {
     throw new NotBrowsable(`No repository named ${name}`);

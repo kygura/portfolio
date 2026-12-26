@@ -15,6 +15,9 @@ const GITHUB_API = "https://api.github.com";
  * listed private repo shows too: with its live site if it has one, else as a
  * code map with no source link. Names match GitHub's case-insensitively.
  *
+ * An archived repo never shows, listed or not: archiving a project on GitHub is
+ * enough to take it off the page (once the CDN copy refreshes, about an hour).
+ *
  * To add a project, add its repo name here. codebase.ts keeps a copy (Vercel
  * functions cannot import siblings); a test keeps the two in step.
  */
@@ -24,7 +27,6 @@ export const SHOWCASE: readonly string[] = [
   "iceberg",
   "vessel",
   "atlas",
-  "hyperion",
   "claude-mods",
   "voxflow",
   "tiny-cove",
@@ -99,7 +101,6 @@ export interface ShowcaseRepo {
   language: string | null;
   topics: string[];
   pushedAt: string;
-  archived: boolean;
   /** Private repos get no source link: visitors would hit a 404. */
   private: boolean;
   /** GitHub's social card, the placeholder while a frame loads; private repos have none. */
@@ -129,7 +130,7 @@ interface ShowcaseOptions {
 
 /**
  * The owner's repos that appear in the showcase list, in the list's order.
- * Everything else is left out.
+ * Everything else is left out, and so are archived ones.
  */
 export function rankRepos(
   repos: GithubRepo[],
@@ -138,7 +139,7 @@ export function rankRepos(
 ): GithubRepo[] {
   const position = new Map(showcase.map((name, index) => [name.toLowerCase(), index]));
   return repos
-    .filter((repo) => position.has(repo.name.toLowerCase()))
+    .filter((repo) => !repo.archived && position.has(repo.name.toLowerCase()))
     .sort((a, b) => position.get(a.name.toLowerCase())! - position.get(b.name.toLowerCase())!)
     .slice(0, limit);
 }
@@ -605,7 +606,6 @@ export async function buildShowcase({
         language: repo.language,
         topics: (repo.topics ?? []).filter((topic) => !INTERNAL_TOPICS.has(topic)),
         pushedAt: repo.pushed_at,
-        archived: repo.archived,
         private: repo.private,
         card,
         preview,
