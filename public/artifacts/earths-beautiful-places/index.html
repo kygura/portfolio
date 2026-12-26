@@ -66,7 +66,7 @@ dialog[open]{animation:in .2s ease-out}@keyframes in{from{transform:translateX(2
 .fb{padding-inline:16px}.tk{gap:1px}
 .nv{padding-left:18px}.en{padding:0 18px 40px}.hd{margin-inline:-18px;padding:12px 18px 16px}.en dl>div{grid-template-columns:minmax(0,1fr)}.fg{gap:12px}}
 /* map: a real map over the whole screen, a small year dial half under its lower edge */
-#alm{display:none;position:fixed;inset:0;height:100vh;height:100dvh;z-index:40;overflow:hidden;overflow:clip;background:light-dark(#a9c5ce,#384f63);color:var(--ink);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--D:clamp(300px,25vw,360px);--vis:calc(var(--D)*.33);--up:calc(var(--D)*.31)}
+#alm{display:none;position:fixed;inset:0;height:100vh;height:100dvh;z-index:40;overflow:hidden;overflow:clip;background:light-dark(#a9c5ce,#384f63);color:var(--ink);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--D:clamp(300px,25vw,360px);--vis:calc(var(--D)*.5);--up:calc(var(--D)*.16)}
 [data-view=map] #alm{display:block}[data-view=map]{overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}#cv.on{cursor:grabbing}
 #mk{position:absolute;inset:0;overflow:hidden;pointer-events:none;isolation:isolate}
@@ -85,16 +85,18 @@ dialog[open]{animation:in .2s ease-out}@keyframes in{from{transform:translateX(2
 .zb{position:absolute;right:14px;top:calc(14px + var(--st));display:flex;flex-direction:column;align-items:flex-end;gap:6px}.zb button{background:var(--bg);border:1.5px solid var(--ink)}.zb button:not(.wd2){width:46px;padding:0;font-size:23px;font-weight:500;line-height:1}#xm{background:var(--ink)!important;color:var(--bg);margin-bottom:8px}
 /* the dial */
 #dl{position:absolute;left:50%;bottom:0;width:0;height:calc(var(--vis) + var(--sb));transition:transform .28s cubic-bezier(.2,.8,.2,1)}#dl.big{transform:translateY(calc(var(--up)*-1))}
-#wl{position:absolute;left:calc(var(--D)/-2);top:0;width:var(--D);height:var(--D);border-radius:50%;background:var(--pane);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;--mk:#17232b;--m1:#c89b48;--m2:#efd597;box-shadow:0 0 26px 9px rgb(8 20 28/.42);transition:transform .28s cubic-bezier(.2,.8,.2,1);transform-origin:50% 0}#wl.on{cursor:grabbing}#dl.big #wl{transform:scale(1.18)}
-#wl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}#wl .gr{inset:auto;will-change:transform}#wl .st{--m1:#4f6f7b;--m2:#a9c3cb}#an{transform-origin:50% -9.6%;will-change:transform}#dk{will-change:transform}#dk .cg{fill:var(--m1);stroke:var(--mk);stroke-width:3.4;stroke-linejoin:round}#dk .bz{fill:none;stroke:var(--m2);stroke-width:28}
-#dk .rm{fill:none;stroke:var(--mk);stroke-width:3}#dk .rn{fill:none;stroke:var(--mk);stroke-width:3}#dk .tkk{stroke:var(--mk);stroke-width:1.9}#dk .ml{stroke:var(--line);stroke-width:2}
-#dk text{font:750 36px Archivo,sans-serif;font-stretch:88%;fill:#fff;stroke:#0b1114;stroke-width:9px;paint-order:stroke;stroke-linejoin:round;text-anchor:middle}
+#wl{position:absolute;left:calc(var(--D)/-2);top:0;width:var(--D);height:var(--D);border-radius:50%;color-scheme:light;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;--mk:#2a2118;--m2:#efd597;--m3:#a07c40;--nk:#2b2620;--bl:#1d3a5f;box-shadow:0 0 0 calc(var(--D)*.02) #2a2118,0 0 26px 12px rgb(8 20 28/.42);transition:transform .28s cubic-bezier(.2,.8,.2,1);transform-origin:50% 0}#wl.on{cursor:grabbing}#dl.big #wl{transform:scale(1.18)}
+#wl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}#wl .gr{inset:auto;will-change:transform}#dk,#sd{will-change:transform}
+#dk .fc{fill:#f4e9cf}#dk .sea{fill:#cfdcd6}#dk .rn{fill:none;stroke:var(--nk);stroke-width:2.4}#dk .thin{stroke-width:1.5}#dk .trk,#dk .nu{fill:var(--nk)}#dk .tkk{stroke:var(--nk);stroke-width:1.7}#dk .ml{stroke:var(--nk);stroke-width:1.3;opacity:.38}#dk .ro{fill:#f4e9cf;stroke:var(--nk);stroke-width:1.6;stroke-linejoin:round}#dk .ri{fill:var(--nk)}
+#dk text{font:italic 400 40px 'IM Fell English',Georgia,serif;fill:var(--nk);text-anchor:middle}
+#g3 circle{fill:none}#g3 .bz{stroke:url(#bz);stroke-width:36}#wl .be{fill:none;stroke:var(--mk);stroke-width:3.4;stroke-linejoin:round}#g3 .bh{stroke:#fff3cc;stroke-width:3;opacity:.8}#g3 .bl{stroke:#5c3f16;stroke-width:2.4;opacity:.7}#g3 .sw{stroke:#2a2118;stroke-width:14;opacity:.16}#an .cr0{fill:#c2933f}#sd .p2{fill:#9b6d23;stroke:#f4e9cf;stroke-width:3;paint-order:stroke;stroke-linejoin:round}
 #dk .ar2{fill:none;stroke:var(--c);opacity:.34}#dk .ar2.on{opacity:1}#dk.has .ar2{opacity:.13}#dk .ar2.dim{opacity:.07}#dk.has .ar2.sel{opacity:1}
-#nd .wd{fill:var(--ink);opacity:.1}#nd .wn{fill:none;stroke:var(--ink);stroke-width:4}#nd .pt{fill:var(--ink);stroke:var(--pane);stroke-width:4;paint-order:stroke}#nd .jw{fill:#b3283a;stroke:var(--m2);stroke-width:5}
+#nd .wd{fill:var(--bl);opacity:.12}#nd .wn{fill:none;stroke:var(--bl);stroke-width:3}#nd .pt{fill:var(--bl);stroke:#f4e9cf;stroke-width:4;paint-order:stroke;stroke-linejoin:round}#nd .jw{fill:#c2933f;stroke:#f3dda0;stroke-width:4}
 .dr{position:absolute;bottom:calc(100% + var(--D)*.106);left:0;transform:translateX(-50%);display:flex;gap:6px;white-space:nowrap}
 #hb{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);padding:0 15px;font-size:17px;font-weight:750;font-stretch:92%;font-variant-numeric:tabular-nums}#hb span{font-weight:550;font-size:15px;padding-left:10px;border-left:1.5px solid color-mix(in srgb,var(--bg) 40%,transparent);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}#td{background:var(--bg);border:1.5px solid var(--ink)}
 /* the chosen place */
-#cd{position:absolute;left:14px;bottom:calc(18px + var(--sb));z-index:2;width:min(430px,calc(50vw - var(--D)*.8));min-width:300px;max-height:calc(100% - 100px);overflow:hidden auto;display:grid;grid-template-columns:112px minmax(0,1fr);grid-template-rows:auto 1fr;background:var(--p);color:var(--q);box-shadow:0 0 0 3px var(--bg),0 8px 30px rgb(8 20 28/.35)}#cd[hidden]{display:none}
+#cd{position:absolute;left:0;top:0;z-index:2;width:min(400px,calc(100% - 20px));max-height:calc(100% - 100px);overflow:hidden auto;display:grid;grid-template-columns:112px minmax(0,1fr);grid-template-rows:auto 1fr;background:var(--p);color:var(--q);box-shadow:0 0 0 3px var(--bg),0 8px 30px rgb(8 20 28/.35)}#cd[hidden],#cp[hidden]{display:none}#cd.away,#cp.away{visibility:hidden}.pn.sel b{opacity:0!important}
+#cp{position:absolute;left:0;top:0;z-index:2;background:var(--bg);pointer-events:none}#cp.right{clip-path:polygon(0 50%,100% 0,100% 100%)}#cp.left{clip-path:polygon(100% 50%,0 0,0 100%)}#cp.below{clip-path:polygon(50% 0,100% 100%,0 100%)}#cp.above{clip-path:polygon(50% 100%,100% 0,0 0)}
 #cd img{grid-row:1/3;width:100%;height:100%;min-height:176px;object-fit:cover}#cd .kh{padding:14px 46px 0 16px}#cd .kb{padding:9px 16px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:9px}
 #cd h2{font-family:var(--d);font-weight:400;font-size:calc(var(--s)*30px);line-height:1.04;color:var(--h);overflow-wrap:anywhere}#cd.f-po h2{text-transform:uppercase}#cd.f-wo h2{font-weight:800}
 #cd p{line-height:1.42;text-wrap:pretty}#cd .c0{margin-top:3px;font-weight:650}#cd .s0{font-size:14.5px;font-weight:600;line-height:1.35}#cd .op{margin-top:3px;min-height:44px;padding:0 18px;background:var(--q);color:var(--p);font-weight:700}#cd .cx{position:absolute;right:2px;top:2px;width:44px;height:44px;text-align:center;font-size:22px}
@@ -106,9 +108,9 @@ dialog[open]{animation:in .2s ease-out}@keyframes in{from{transform:translateX(2
 .sp2 b{flex:none;writing-mode:vertical-rl;font:400 calc(var(--s)*20px)/1.1 var(--d);padding:12px 6px;white-space:nowrap}.sp2 img{flex:1;min-width:0;width:0;height:100%;object-fit:cover}.sp2 .f-po b{text-transform:uppercase}.sp2 .f-wo b{font-weight:800}
 .st2{margin-top:18px}.st2 p{padding:10px 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center}.st2 p>span{font-weight:700;flex:0 0 172px}.st2 a{min-height:36px;display:inline-flex;align-items:center;text-decoration-thickness:2px;text-decoration-color:var(--c);text-underline-offset:4px}
 @media(max-width:760px){
-#alm{--D:min(72vw,290px);--vis:calc(var(--D)*.335);--up:calc(var(--D)*.3)}.ab{left:10px;top:calc(10px + var(--st))}.zb{right:10px;top:calc(10px + var(--st))}.zb button:not(#xm){display:none}.ab button{padding:0 12px}
-#dk text{font-size:41px}#hb{font-size:16px;padding:0 13px}#hb span{font-size:14px}
-#cd{left:10px;right:10px;width:auto;min-width:0;bottom:auto;top:calc(64px + var(--st));max-height:max(200px,calc(100% - var(--vis) - var(--sb) - var(--st) - 300px));grid-template-columns:64px minmax(0,1fr)}#cd img{grid-row:1;min-height:0;height:64px}#cd .kh{padding:6px 44px 6px 12px;align-self:center}#cd .kb{grid-column:1/-1;padding:9px 12px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 12px;align-items:center}#cd h2{font-size:calc(var(--s)*23px)}#cd p{font-size:15px;line-height:1.36}#cd .c0{margin-top:1px;font-size:14px}#cd .w0{grid-column:1/-1}#cd .s0{font-size:13.5px;line-height:1.3}#cd .op{margin:0;padding:0 15px}
+#alm{--D:min(69vw,280px)}.ab{left:10px;top:calc(10px + var(--st))}.zb{right:10px;top:calc(10px + var(--st))}.zb button:not(#xm){display:none}.ab button{padding:0 12px}
+#dk text{font-size:43px}#hb{font-size:16px;padding:0 13px}#hb span{font-size:14px}
+#cd{width:min(344px,calc(100% - 20px));max-height:calc(100% - 20px);grid-template-columns:64px minmax(0,1fr)}#cd img{grid-row:1;min-height:0;height:64px}#cd .kh{padding:6px 44px 6px 12px;align-self:center}#cd .kb{grid-column:1/-1;padding:9px 12px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 12px;align-items:center}#cd h2{font-size:calc(var(--s)*23px)}#cd p{font-size:15px;line-height:1.36}#cd .c0{margin-top:1px;font-size:14px}#cd .w0{grid-column:1/-1}#cd .s0{font-size:13.5px;line-height:1.3}#cd .op{margin:0;padding:0 15px}
 #sh{top:auto;width:100%;height:min(74dvh,640px);border-left:0;border-top:2px solid var(--ink);padding:14px 16px calc(20px + var(--sb));transform:translateY(104%)}
 .sp2{scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.sp2 a{flex:0 0 128px;height:230px}
 }
@@ -182,7 +184,7 @@ dialog[open]{animation:in .2s ease-out}@keyframes in{from{transform:translateX(2
 .bar{display:grid;grid-template:48px 44.5px/minmax(0,1fr) auto;gap:0;padding:env(safe-area-inset-top,0px) 0 0}.bar h1{padding-left:14px;font-size:clamp(20px,6.1vw,26px)}
 .bar nav{grid-area:2/1/3/3;display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid var(--ink)}.bar nav button+button{border-left:1.5px solid var(--ink)}#find{align-self:stretch;border:0;padding:0 14px;text-decoration:underline;text-underline-offset:4px}
 .gal .pc{--H:clamp(220px,calc(100svh - var(--bar) - 286px),620px)}.cn{padding-top:14px;margin-right:-56px}.cn .nmx{--z:34px}.cn>span+span{margin-top:6px;font-size:15px}.gs{margin-top:8px}.gal .sld{height:66px}
-.year .a{top:8px;font-size:15px}.sp1{padding-top:16px}#alm .cr{display:none}#cd{top:10px;max-height:max(200px,calc(100% - var(--vis) - var(--sb) - 205px))}#cr .ft{padding:14px 18px 24px}
+.year .a{top:8px;font-size:15px}.sp1{padding-top:16px}#alm .cr{display:none}#cr .ft{padding:14px 18px 24px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -201,9 +203,9 @@ dialog[open]{animation:in .2s ease-out}@keyframes in{from{transform:translateX(2
 <canvas id="cv" tabindex="0" role="application" aria-label="World map. Arrow keys move it, plus and minus zoom."></canvas><div id="mk" aria-hidden="true"></div>
 <div class="ab" role="group" aria-label="Turn the dial by"><button data-st="day">Day</button><button data-st="week">Week</button><button data-st="month">Month</button></div>
 <div class="zb"><button data-zm="1" aria-label="Zoom in">+</button><button data-zm="-1" aria-label="Zoom out">−</button><button class="wd2" data-zm="0">World</button><button class="wd2" id="fs">Full screen</button></div>
-<button class="cr" data-cr>Credits</button><div id="cd" aria-live="polite" hidden></div>
+<i id="cp" aria-hidden="true" hidden></i><button class="cr" data-cr>Credits</button><div id="cd" aria-live="polite" hidden></div>
 <div id="dl"><div class="dr"><button id="hb" aria-expanded="false" aria-controls="sh"></button><button id="td" hidden>Today</button></div>
-<div id="wl" role="slider" tabindex="0" aria-label="Date" aria-valuemin="1" aria-valuemax="365"><svg class="gr" id="g1" aria-hidden="true"></svg><svg class="gr" id="g2" aria-hidden="true"></svg><svg id="dk" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg><svg class="gr" id="g3" aria-hidden="true"></svg><svg id="nd" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg><svg id="an" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg></div></div>
+<div id="wl" role="slider" tabindex="0" aria-label="Date" aria-valuemin="1" aria-valuemax="365"><svg class="gr" id="g1" aria-hidden="true"></svg><svg class="gr" id="g2" aria-hidden="true"></svg><svg id="dk" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg><svg id="g3" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg><svg id="sd" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg><svg id="nd" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg><svg id="an" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg></div></div>
 <div id="sh" role="region" aria-label="In season"><button class="cx" aria-label="Close the list">×</button><div class="leg" id="leg" role="group" aria-label="Kind of place"></div><div id="yr2"></div></div>
 </section>
 </main>
@@ -431,15 +433,37 @@ function almanac(host){
   for(const q of S){const w=q.w/2,b=[q.sx-w,q.sy+10,q.sx+w,q.sy+29];q.nm=q.up&&(named||q.p.id===chosen)&&!hit(b,2)&&!pins.some(o=>o!==q&&!o.off&&o.sx>b[0]-4&&o.sx<b[2]+4&&o.sy>b[1]-3&&o.sy<b[3]+3);if(q.nm)took.push(b)}
   for(const q of pins){const e=q.e;e.style.transform=`translate(${q.sx.toFixed(1)}px,${q.sy.toFixed(1)}px)`;e.style.zIndex=Math.round(q.sy)+(q.up?1000:0);e.style.setProperty('--r',Math.max(q.st.r,q.p.id===chosen?1:0).toFixed(3));
    const c=`pn f-${q.p.st} ${q.st.k}${q.up?' up':''}${q.nm?' nm':''}${q.p.id===chosen?' sel':''}${q===over?' hv':''}${fits(q.p)?'':' dim'}`;if(e.className!==c)e.className=c}
+  if(chosen)pinCard();
  }
+
+ // ---- the card stands beside the dot it belongs to, on the side with the most room, and keeps clear of the clock and the buttons
+ const cp=$('#cp');let cw=0,ch=0,side='',held=false,walls=[];
+ const measure=()=>{if(cd.hidden)return;cw=cd.offsetWidth;ch=cd.offsetHeight;const R=e=>e&&e.offsetWidth?[e.offsetLeft-6,e.offsetTop-6,e.offsetLeft+e.offsetWidth+6,e.offsetTop+e.offsetHeight+6]:null,dr=dl.querySelector('.dr'),r=wl.offsetWidth*.56,top=dl.offsetTop+dr.offsetTop-6;
+  // the pill over the clock is as tall as its buttons, the clock a little wider than its face
+  walls=[[free.cx-Math.max(r,dr.offsetWidth/2+6),top,free.cx+Math.max(r,dr.offsetWidth/2+6),H+99],phone?null:R(box.querySelector('.ab')),phone?null:R(box.querySelector('.zb'))].filter(Boolean)};
+ const clear=(l,t)=>l>=9.5&&t>=9.5&&l+cw<=W-9.5&&t+ch<=H-9.5&&!walls.some(b=>l<b[2]&&l+cw>b[0]&&t<b[3]&&t+ch>b[1]);
+ // the best clear place for the card when its dot is at x,y; none if there is no room
+ const spot=(x,y,only)=>{const up=tw*1.333+13,gx=tw/2+16;let B=null,bc=1e9;(phone?['above','below']:['right','left','above','below']).forEach((k,i)=>{if(only&&k!==only)return;const flat=k==='above'||k==='below',L=flat?cw:ch,z=flat?x:y;
+   for(let j=0;j<=12;j++){const c=26+(L-52)*j/12,l=flat?x-c:k==='right'?x+gx:x-gx-cw,t=flat?(k==='above'?y-up-12-ch:y+25):y-c,cost=Math.abs(c-L/2)+i*24-(k===side?60:0);if(cost<bc&&clear(l,t)){bc=cost;B={k,l,t}}}});return B};
+ function pinCard(){const q=pin[chosen],x=q.sx,y=q.sy;if(cd.hidden)return;const away=x<-8||y<-8||x>W+8||y>H+8;cd.classList.toggle('away',away);cp.classList.toggle('away',away);if(away)return;
+  let b=!held&&spot(x,y)||null;
+  if(!b){const up=tw*1.333+13,gx=tw/2+16,k=side||(phone?'below':'right'),l=k==='right'?x+gx:k==='left'?x-gx-cw:x-cw/2,t=k==='above'?y-up-12-ch:k==='below'?y+25:y-ch/2;b={k,l:Math.max(10,Math.min(W-10-cw,l)),t:Math.max(10,Math.min(H-10-ch,t))}}
+  side=b.k;cd.style.transform=`translate(${b.l.toFixed(1)}px,${b.t.toFixed(1)}px)`;
+  // the pointer runs from the card's edge to the dot, or to the top of its poster
+  const v=side==='above'||side==='below',e=side==='right'?b.l-x-9:side==='left'?x-9-b.l-cw:side==='below'?b.t-y-9:y-tw*1.333-13-b.t-ch,ok=e>2&&e<60&&(v?x>b.l+12&&x<b.l+cw-12:y>b.t+12&&y<b.t+ch-12);cp.className=side+(ok?'':' away');
+  if(ok){cp.style.width=(v?20:e+4)+'px';cp.style.height=(v?e+4:20)+'px';cp.style.transform=`translate(${(side==='right'?x+9:side==='left'?b.l+cw-4:x-10).toFixed(1)}px,${(side==='below'?y+9:side==='above'?b.t+ch-4:y-10).toFixed(1)}px)`}}
+ // where to move the map so the card has room: not at all if it already has, else the shortest way, zooming in a little only if that is not enough
+ const roomFor=(q,x0,y0,S)=>{for(const s0 of S){const s=Math.max(fit,Math.min(MAX,s0));tw=Math.round((phone?36:44)*Math.min(1.7,1+.2*Math.log2(s/fit)));const low=walls[0];
+   for(let r=0;r<=Math.max(W,H)*.8;r+=16)for(let a=0;a<(r?20:1);a++){const v=clamp({s,x:q.x-(x0+r*Math.cos(a*PI/10)-free.cx)/s,y:q.y-(y0+r*Math.sin(a*PI/10)-free.cy)/s}),x=(q.x-v.x)*s+free.cx,y=(q.y-v.y)*s+free.cy;
+    if(x<30||x>W-30||y<tw*1.333+20||y>H-30||x>low[0]-tw/2&&x<low[2]+tw/2&&y>low[1]-14)continue;const b=spot(x,y);if(b)return{v,k:b.k}}}return null};
 
  // ---- moving the map
  // the map wraps round the world; it can always be pushed far enough for a place to clear the dial
- const TOP=70,LOW=868,MAX=44,clamp=v=>{v.s=Math.max(fit,Math.min(MAX,v.s));const a=TOP+free.cy/v.s,b=LOW-(H-free.cy)/v.s;v.y=a>b?(a+b)/2:Math.max(a,Math.min(b,v.y));return v};
- let fly=0;const stop=()=>{cancelAnimationFrame(fly);fly=0};
- const goto=(x,y,s,ms=650)=>{stop();const a={...V},b=clamp({x:a.x+mod(x-a.x+500,1000)-500,y,s}),t0=performance.now();if(calm){V=b;return req()}
+ const PI=Math.PI,TOP=70,LOW=868,MAX=44,clamp=v=>{v.s=Math.max(fit,Math.min(MAX,v.s));const a=TOP+free.cy/v.s,b=LOW-(H-free.cy)/v.s;v.y=a>b?(a+b)/2:Math.max(a,Math.min(b,v.y));return v};
+ let fly=0;const stop=()=>{cancelAnimationFrame(fly);fly=0;held=false};
+ const goto=(x,y,s,ms=650,then)=>{stop();const a={...V},b=clamp({x:a.x+mod(x-a.x+500,1000)-500,y,s}),t0=performance.now();if(calm){V=b;held=false;return req()}
   // keep the target's screen path straight while the scale changes
-  const tick=t=>{const k=Math.min(1,(t-t0)/ms),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,sc=a.s*Math.pow(b.s/a.s,e),g=Math.abs(b.s-a.s)<1e-6?e:(1/a.s-1/sc)/(1/a.s-1/b.s);V={s:sc,x:a.x+(b.x-a.x)*g,y:a.y+(b.y-a.y)*g};draw();if(k<1)fly=requestAnimationFrame(tick);else{fly=0;draw()}};fly=requestAnimationFrame(tick)};
+  const tick=t=>{const k=Math.min(1,(t-t0)/ms),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,sc=a.s*Math.pow(b.s/a.s,e),g=Math.abs(b.s-a.s)<1e-6?e:(1/a.s-1/sc)/(1/a.s-1/b.s);V={s:sc,x:a.x+(b.x-a.x)*g,y:a.y+(b.y-a.y)*g};draw();if(k<1)fly=requestAnimationFrame(tick);else{fly=0;if(then)then();draw()}};fly=requestAnimationFrame(tick)};
  const zoomAt=(f,px,py)=>{const s=Math.max(fit,Math.min(MAX,V.s*f)),ux=V.x+(px-free.cx)/V.s,uy=V.y+(py-free.cy)/V.s;V=clamp({s,x:ux-(px-free.cx)/s,y:uy-(py-free.cy)/s});req()};
  const pts=new Map();let g=null,lastTap=null;
  const at=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
@@ -459,8 +483,8 @@ function almanac(host){
   const t=performance.now(),dbl=lastTap&&t-lastTap.t<320&&Math.hypot(x-lastTap.x,y-lastTap.y)<28;lastTap={t,x,y};
   const live=pins.filter(q=>!q.off),on=live.filter(q=>q.up&&x>q.box[0]-3&&x<q.box[2]+3&&y>q.box[1]-3&&y<q.box[3]+14).sort((a,b)=>b.sy-a.sy)[0];
   const near=live.map(q=>[Math.hypot(q.sx-x,q.sy-y),q]).sort((a,b)=>a[0]-b[0]);
-  if(on)return on.p.id===chosen?open(on.p.id,cv):choose(on.p.id);
-  const n=near[0];if(n&&n[0]<26){const pack=near.filter(o=>Math.hypot(o[1].sx-n[1].sx,o[1].sy-n[1].sy)<15);if(pack.length>1&&V.s<MAX*.8){const X=pack.map(o=>n[1].x+mod(o[1].x-n[1].x+500,1000)-500),Y=pack.map(o=>o[1].y);return goto((Math.min(...X)+Math.max(...X))/2,(Math.min(...Y)+Math.max(...Y))/2,Math.min(V.s*4,W*.45/Math.max(2,Math.max(...X)-Math.min(...X),Math.max(...Y)-Math.min(...Y))))}return choose(n[1].p.id)}
+  if(on)return on.p.id===chosen?open(on.p.id,cv):choose(on.p.id,false,true);
+  const n=near[0];if(n&&n[0]<26){const pack=near.filter(o=>Math.hypot(o[1].sx-n[1].sx,o[1].sy-n[1].sy)<15);if(pack.length>1&&V.s<MAX*.8){const X=pack.map(o=>n[1].x+mod(o[1].x-n[1].x+500,1000)-500),Y=pack.map(o=>o[1].y);return goto((Math.min(...X)+Math.max(...X))/2,(Math.min(...Y)+Math.max(...Y))/2,Math.min(V.s*4,W*.45/Math.max(2,Math.max(...X)-Math.min(...X),Math.max(...Y)-Math.min(...Y))))}return choose(n[1].p.id,false,true)}
   if(dbl){const ux=V.x+(x-free.cx)/V.s,uy=V.y+(y-free.cy)/V.s;return goto(ux,uy,V.s*2.4,420)}
   if(!sh.inert)return list(false);if(chosen)choose(null);
  }
@@ -468,33 +492,41 @@ function almanac(host){
  cv.addEventListener('wheel',e=>{const dy=e.deltaY*(e.deltaMode===1?30:1);e.preventDefault();stop();zoomAt(Math.exp(-dy*(e.ctrlKey?.011:.0022)),...at(e))},{passive:false});
  cv.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],z={'+':1.7,'=':1.7,'-':1/1.7}[e.key];if(d){e.preventDefault();goto(V.x+d[0]*W*.25/V.s,V.y+d[1]*H*.25/V.s,V.s,220)}else if(z){e.preventDefault();goto(V.x,V.y,V.s*z,260)}else if(e.key==='0')goto(V.x,V.y,fit)});
 
- // ---- the wheel: twelve poster slices for a rim, a day scale, and every season as an arc in its chapter's colour
- const PI=Math.PI,ang=d=>d/365*2*PI,xy=(r,a)=>[(r*Math.sin(a)).toFixed(2),(-r*Math.cos(a)).toFixed(2)],arc=(r,a,b)=>`M${xy(r,a)}A${r} ${r} 0 ${b-a>PI?1:0} 1 ${xy(r,b)}`,sect=(r0,r1,a,b)=>`M${xy(r1,a)}A${r1} ${r1} 0 ${b-a>PI?1:0} 1 ${xy(r1,b)}L${xy(r0,b)}A${r0} ${r0} 0 ${b-a>PI?1:0} 0 ${xy(r0,a)}Z`;
+ // ---- the clock: a printed face with a numeral for each month, a day track drawn like the border of a map, and every season as an arc in its chapter's colour
+ const ang=d=>d/365*2*PI,xy=(r,a)=>[(r*Math.sin(a)).toFixed(2),(-r*Math.cos(a)).toFixed(2)],arc=(r,a,b)=>`M${xy(r,a)}A${r} ${r} 0 ${b-a>PI?1:0} 1 ${xy(r,b)}`,sect=(r0,r1,a,b)=>`M${xy(r1,a)}A${r1} ${r1} 0 ${b-a>PI?1:0} 1 ${xy(r1,b)}L${xy(r0,b)}A${r0} ${r0} 0 ${b-a>PI?1:0} 0 ${xy(r0,a)}Z`;
  // places whose seasons never overlap share a ring, chapter by chapter
  const lanes=[];CH.forEach(c=>{const own=[];[c[2],...c[3].split(' ')].map(by).forEach(p=>{const days=new Set();p.runs.forEach(u=>{for(let k=-6;k<u.n+6;k++)days.add(mod(u.s+k,365))});let l=own.find(l=>![...days].some(d=>l.days.has(d)));if(!l){l={days:new Set(),c:c[0]};own.push(l)}days.forEach(d=>l.days.add(d));p.lane=l});lanes.push(...own)});
- const R0=176,R1=368,lw=(R1-R0)/lanes.length;lanes.forEach((l,i)=>l.r=R1-lw*(i+.5));
- // the works: the dial is a cogwheel of 73 teeth, five days to a tooth, and turns two smaller cogs that mesh with it
- const TN=73,RP=520,cog=(n,r,up=18,dn=21)=>{const p=2*PI/n;let s='';for(let k=0;k<n;k++){const a=k*p;s+=(k?'L':'M')+xy(r-dn,a-.31*p)+'L'+xy(r,a-.235*p)+'L'+xy(r+up*.7,a-.16*p)+`Q${xy(r+up,a-.13*p)} ${xy(r+up,a-.08*p)}L${xy(r+up,a+.08*p)}Q${xy(r+up,a+.13*p)} ${xy(r+up*.7,a+.16*p)}L${xy(r,a+.235*p)}L${xy(r-dn,a+.31*p)}A${r-dn} ${r-dn} 0 0 1 ${xy(r-dn,a+.69*p)}`}return s+'Z'},
-  ratchet=(n,r,h)=>{let s='';for(let k=0;k<n;k++)s+=(k?'L':'M')+xy(r-h,k*2*PI/n)+`Q${xy(r-h*.35,(k+.55)*2*PI/n)} ${xy(r,(k+.92)*2*PI/n)}`;return s+'Z'},
+ const R0=170,R1=340,lw=(R1-R0)/lanes.length;lanes.forEach((l,i)=>l.r=R1-lw*(i+.5));
+ // behind the case sit two small cogs, five days to a tooth of the dial that drives them
+ const TN=73,RP=520,cog=(n,r,up=16,dn=18)=>{const p=2*PI/n;let s='';for(let k=0;k<n;k++){const a=k*p;s+=(k?'L':'M')+xy(r-dn,a-.31*p)+'L'+xy(r,a-.235*p)+'L'+xy(r+up*.7,a-.16*p)+`Q${xy(r+up,a-.13*p)} ${xy(r+up,a-.08*p)}L${xy(r+up,a+.08*p)}Q${xy(r+up,a+.13*p)} ${xy(r+up*.7,a+.16*p)}L${xy(r,a+.235*p)}L${xy(r-dn,a+.31*p)}A${r-dn} ${r-dn} 0 0 1 ${xy(r-dn,a+.69*p)}`}return s+'Z'},
   // the openings between the spokes, straight sided
-  open5=(m,r0,r1,w)=>{let s='';for(let k=0;k<m;k++){const a=k*2*PI/m,b=a+2*PI/m,i=Math.asin(w/2/r0),o=Math.asin(w/2/r1);s+=`M${xy(r1,a+o)}A${r1} ${r1} 0 0 1 ${xy(r1,b-o)}L${xy(r0,b-i)}A${r0} ${r0} 0 0 0 ${xy(r0,a+i)}Z`}return s},
-  screw=(x,y,r,a=30)=>`<g transform="translate(${x} ${y}) rotate(${a})"><circle r="${r}" fill="var(--m2)" stroke="var(--mk)" stroke-width="${(r*.22).toFixed(1)}"/><path d="M${-r*.62} 0H${r*.62}" stroke="var(--mk)" stroke-width="${(r*.3).toFixed(1)}"/></g>`;
- // where each small cog sits round the dial, in degrees from the top, and its number of teeth
- const TR=[{e:$('#g1'),n:15,at:-61.5,c:'br'},{e:$('#g2'),n:18,at:58.5,c:'st'}];
+  open5=(m,r0,r1,w)=>{let s='';for(let k=0;k<m;k++){const a=k*2*PI/m,b=a+2*PI/m,i=Math.asin(w/2/r0),o=Math.asin(w/2/r1);s+=`M${xy(r1,a+o)}A${r1} ${r1} 0 0 1 ${xy(r1,b-o)}L${xy(r0,b-i)}A${r0} ${r0} 0 0 0 ${xy(r0,a+i)}Z`}return s};
+ // where each cog sits round the case, in degrees from the top, and its number of teeth
+ const TR=[{e:$('#g1'),n:13,at:-63},{e:$('#g2'),n:16,at:60}];
  const seat=(e,r,x,y)=>{e.setAttribute('viewBox',`${-r} ${-r} ${2*r} ${2*r}`);e.style.cssText=`left:${50+(x-r)/10}%;top:${50+(y-r)/10}%;width:${r/5}%;height:${r/5}%`};
- TR.forEach(g=>{const r=RP*g.n/TN,R=r+24,[x,y]=xy(RP+r,g.at*PI/180).map(Number);seat(g.e,R,x,y);g.e.classList.add(g.c);
-  g.e.innerHTML=`<path fill-rule="evenodd" d="${cog(g.n,r)+open5(5,r*.34,r*.66,r*.13)}" fill="var(--m1)" stroke="var(--mk)" stroke-width="3.4" stroke-linejoin="round"/><circle r="${(r*.73).toFixed(1)}" fill="none" stroke="var(--m2)" stroke-width="3"/><circle r="${(r*.27).toFixed(1)}" fill="none" stroke="var(--m2)" stroke-width="3"/>${screw(0,0,r*.15)}`});
- const g3=$('#g3'),an=$('#an');seat(g3,160,0,0);g3.classList.add('st');
- g3.innerHTML=`<path fill-rule="evenodd" d="${ratchet(24,154,17)+open5(6,52,112,13)}" fill="var(--m1)" stroke="var(--mk)" stroke-width="3" stroke-linejoin="round"/><circle r="124" fill="none" stroke="var(--m2)" stroke-width="3"/><circle r="42" fill="none" stroke="var(--m2)" stroke-width="3"/>`;
- // the anchor rocks once for every day that passes
- an.innerHTML=`<path d="M0 -611C46 -611 80 -584 85 -535L64 -526C62 -561 38 -581 0 -581C-38 -581 -62 -561 -64 -526L-85 -535C-80 -584 -46 -611 0 -611Z" fill="var(--mk)" stroke="var(--bg)" stroke-width="3" stroke-linejoin="round"/>${screw(0,-596,13)}`;
- let ticks='';for(let d=0;d<365;d++){const m=D0.includes(d),dd=d-D0[monthOf(d)];ticks+=`M${xy(376,ang(d))}L${xy(m?402:dd%5===0&&dd<30?390:383,ang(d))}`}
- dk.innerHTML=`<defs>${DM.map((n,i)=>`<clipPath id="k${i}"><path d="${sect(404,480,-ang(n/2),ang(n/2))}"/></clipPath>`).join('')}</defs><path class="cg" fill-rule="evenodd" d="${cog(TN,RP)}M0 -404A404 404 0 1 0 .01 -404Z"/><circle class="bz" r="390"/>`+
-  DM.map((n,i)=>`<g transform="rotate(${(ang(D0[i]+n/2)*180/PI).toFixed(3)})"><g clip-path="url(#k${i})"><image href="t/m${i+1}.jpg" x="-130" y="-484" width="260" height="88" preserveAspectRatio="xMidYMid slice"/></g><path class="rm" d="${sect(404,480,-ang(n/2),ang(n/2))}"/><text y="-428">${MN[i].slice(0,3)}</text></g>`).join('')+
-  `<path class="ml" d="${D0.map(d=>`M${xy(170,ang(d))}L${xy(372,ang(d))}`).join('')}"/><path class="tkk" d="${ticks}"/><circle class="rn" r="376"/><circle class="rn" r="404"/><circle class="rn" r="480"/>${D0.map(d=>{const[x,y]=xy(490.5,ang(d));return screw(x,y,6.5,d)}).join('')}`+
-  order.map(p=>p.runs.map(u=>`<path class="ar2" data-a="${p.id}" style="--c:var(--${kind[p.id][0]})" stroke-width="${(lw-1.8).toFixed(2)}" d="${arc(p.lane.r,ang(u.s+.6),ang(u.s+u.n-.6))}"/>`).join('')).join('');
+ TR.forEach(g=>{const r=RP*g.n/TN,R=r+22,[x,y]=xy(RP+r*.3,g.at*PI/180).map(Number);seat(g.e,R,x,y);
+  g.e.innerHTML=`<path fill-rule="evenodd" d="${cog(g.n,r)+open5(5,r*.32,r*.66,r*.14)}" fill="var(--m3)" stroke="var(--mk)" stroke-width="3" stroke-linejoin="round"/>`});
+ // numerals are drawn, not set, so they need no typeface: heavy strokes down to the right, light ones up
+ const roman=(t,top,bot)=>{const w={I:17,V:37,X:37},sum=[...t].reduce((a,c)=>a+w[c],0);let x=-sum/2,s='';
+  const bar=(x0,x1,k)=>`M${x0-k/2} ${top}H${x0+k/2}L${x1+k/2} ${bot}H${x1-k/2}Z`,ser=(c,y,k)=>`M${c-k} ${y}h${2*k}v4h${-2*k}Z`;
+  for(const c of t){const m=x+w[c]/2;if(c==='I')s+=bar(m,m,8.5)+ser(m,top,8)+ser(m,bot-4,8);else if(c==='V')s+=bar(m-12,m+.5,9.5)+bar(m+13,m+1.5,3.4)+ser(m-12,top,9)+ser(m+13,top,6.5);else s+=bar(m-12,m+12,9.5)+bar(m+12,m-12,3.4)+ser(m-12,top,8.5)+ser(m+12,top,6)+ser(m-12,bot-4,6)+ser(m+12,bot-4,8.5);x+=w[c]}return s};
+ const RN='I II III IIII V VI VII VIII IX X XI XII'.split(' ');
+ // the day track: six blocks to a month, inked and blank by turns, as on the border of a map
+ let trk='',ticks='';D0.forEach((d,i)=>{for(let k=0;k<6;k+=2)trk+=sect(456,472,ang(d+k*5),ang(d+k*5+5));for(let k=0;k<DM[i];k++)ticks+=`M${xy(448,ang(d+k))}L${xy(k%5?452:456,ang(d+k))}`});
+ // a compass rose for a centre: eight points, one half of each inked
+ let ra='',rb='';for(const[off,r,q]of[[45,112,26],[0,152,30]])for(let k=0;k<4;k++){const a=(off+k*90)*PI/180,P=xy(r,a),l=xy(q,a-PI/4),m=xy(q,a+PI/4);ra+=`M0 0L${l}L${P}Z`;rb+=`M0 0L${P}L${m}Z`}
+ dk.innerHTML=`<circle class="fc" r="486"/><path class="tkk" d="${ticks}"/><path class="trk" d="${trk}"/><circle class="rn" r="456"/><circle class="rn" r="472"/><circle class="rn thin" r="346"/>`+
+  DM.map((n,i)=>`<g transform="rotate(${(ang(D0[i]+n/2)*180/PI).toFixed(3)})"><path class="nu" d="${roman(RN[i],-442,-392)}"/><text y="-357">${MN[i]}</text></g>`).join('')+
+  `<path class="ml" d="${D0.map(d=>`M${xy(164,ang(d))}L${xy(448,ang(d))}`).join('')}"/>`+
+  order.map(p=>p.runs.map(u=>`<path class="ar2" data-a="${p.id}" style="--c:var(--${kind[p.id][0]})" stroke-width="${(lw-1.6).toFixed(2)}" d="${arc(p.lane.r,ang(u.s+.6),ang(u.s+u.n-.6))}"/>`).join('')).join('')+
+  `<circle class="sea" r="162"/><circle class="rn thin" r="154"/><path class="ro" d="${ra}"/><path class="ro ri" d="${rb}"/>`;
  A=[...dk.querySelectorAll('.ar2')];
- const needle=()=>{const h=stepBy==='day'?0:stepBy==='week'?ang(3.5):ang(DM[monthOf(win.mid)]/2);nd.innerHTML=(h?`<path class="wd" d="${sect(168,480,-h,h)}"/><path class="wn" d="M${xy(168,-h)}L${xy(480,-h)}M${xy(168,h)}L${xy(480,h)}"/>`:'')+`<path class="pt" fill-rule="evenodd" d="M-9 44L-6 -232C-20 -238 -26 -250 -26 -262C-26 -278 -14 -290 -5 -293L0 -403L5 -293C14 -290 26 -278 26 -262C26 -250 20 -238 6 -232L9 44ZM0 -278A16 16 0 1 0 .01 -278Z"/><circle class="pt" r="30"/><circle class="jw" r="13"/>`};
+ // the case stands still: a turned brass ring, its shadow on the face, and a crown at the top
+ $('#g3').innerHTML=`<defs><linearGradient id="bz" x1=".2" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#f3dda0"/><stop offset=".3" stop-color="#c2933f"/><stop offset=".55" stop-color="#8a6326"/><stop offset="1" stop-color="#d9b566"/></linearGradient></defs><circle class="sw" r="476"/><circle class="bz" r="502"/><circle class="be" r="520"/><circle class="be" r="484"/><circle class="bh" r="509"/><circle class="bl" r="493"/>`;
+ $('#an').innerHTML=`<path class="be cr0" d="M-16 -521V-536H16V-521Z"/><path class="be cr0" d="M-34 -536Q-39 -536 -39 -541V-567Q-39 -575 -31 -575H31Q39 -575 39 -567V-541Q39 -536 34 -536Z"/><path class="be" d="M-26 -573V-538M-13 -573V-538M0 -573V-538M13 -573V-538M26 -573V-538"/>`;
+ // two hands: the long one stays on the date, the short one goes round once a month
+ const sd=$('#sd');sd.innerHTML='<path class="p2" d="M-5 62L-3.4 -196Q-15 -214 -13 -232Q-9 -256 0 -300Q9 -256 13 -232Q15 -214 3.4 -196L5 62Z"/>';
+ const needle=()=>{const h=stepBy==='day'?0:stepBy==='week'?ang(3.5):ang(DM[monthOf(win.mid)]/2);nd.innerHTML=(h?`<path class="wd" d="${sect(166,456,-h,h)}"/><path class="wn" d="M${xy(166,-h)}L${xy(456,-h)}M${xy(166,h)}L${xy(456,h)}"/>`:'')+`<path class="pt" fill-rule="evenodd" d="M-8 92L-5 -262C-20 -268 -27 -280 -27 -293C-27 -309 -15 -321 -5 -324L-1.6 -470H1.6L5 -324C15 -321 27 -309 27 -293C27 -280 20 -268 5 -262L8 92ZM0 -311A18 18 0 1 0 .01 -311Z"/><circle class="pt" r="26"/><circle class="jw" r="12"/>`};
  const label=()=>{const f=d=>d-D0[monthOf(d)]+1,{a,b}=win,ma=monthOf(mod(a,365)),mb=monthOf(mod(b,365));
   if(stepBy==='day')return{t:f(mod(a,365)),m:MN[ma],s:`${f(mod(a,365))} ${MN[ma]}`,c:''};
   if(stepBy==='month')return{t:MN[ma],m:'',s:MN[ma],c:'mo'};
@@ -502,9 +534,9 @@ function almanac(host){
  const hub=()=>{const n=pins.filter(q=>fits(q.p)&&(q.st.k==='in'||q.st.k==='end')).length,l=label();hb.innerHTML=`<b>${l.s}</b><span>${hover?by(hover).n:`${n} in season`}</span>`};
  // the dial rests half under the edge, rises while it is turned and sinks back after
  let low=0;const rise=()=>{clearTimeout(low);dl.classList.add('big')},sink=(ms=900)=>{clearTimeout(low);low=setTimeout(()=>{if(t||wl.matches(':hover')&&matchMedia('(hover:hover)').matches)return;dl.classList.remove('big')},ms)};
- // one turn of the dial drives everything: a cog with n teeth turns 73/n times as fast, the other way, tooth in gap
+ // one turn of the dial drives everything: a cog with n teeth turns 73/n times as fast, the other way
  let wob=0,wf=0;
- const gears=()=>{const f=-pos/365*360+wob,rot=(e,a)=>e.style.transform=`rotate(${a.toFixed(3)}deg)`;rot(dk,f);TR.forEach(g=>rot(g.e,mod(g.at+180-180/g.n-(f-g.at)*TN/g.n,360)));rot(g3,mod(-f*6,360));rot(an,7*Math.sin(PI*pos)+wob*5)};
+ const gears=()=>{const f=-pos/365*360+wob,rot=(e,a)=>e.style.transform=`rotate(${a.toFixed(3)}deg)`,d=mod(pos,365),m=monthOf(d);rot(dk,f);TR.forEach(g=>rot(g.e,mod(-(f-g.at)*TN/g.n,360)));rot(sd,(d-D0[m])/DM[m]*360+wob*2)};
  // every stop ends in a small recoil, the way a clock hand settles
  const tick=()=>{cancelAnimationFrame(wf);if(calm)return;const t0=performance.now(),f=t=>{const k=t-t0;wob=k>340?0:.62*Math.exp(-k/85)*Math.sin(k/19);gears();if(k<=340)wf=requestAnimationFrame(f)};wf=requestAnimationFrame(f)};
  let bt=0;
@@ -527,7 +559,7 @@ function almanac(host){
   // both ends of the move are read against the dial as it stands now, so its rising never turns it
   const o=wp({clientX:t.x,clientY:t.y});let da=q.a-o.a;if(da>PI)da-=2*PI;if(da<-PI)da+=2*PI;d=q.r<60?0:-da/(2*PI)*365;
   t.far+=Math.hypot(e.clientX-t.x,e.clientY-t.y);t.x=e.clientX;t.y=e.clientY;t.q=q;pos+=d;if(hover){hover=null;paint()}t.tr.push([performance.now(),pos]);if(t.tr.length>7)t.tr.shift();sync()});
- const done=e=>{if(!t||e.pointerId!==t.id)return;const u=t;t=null;wl.classList.remove('on');sink(e.pointerType==='mouse'?500:1300);if(u.far<7&&e.type==='pointerup'){const id=arcAt(u.q);if(u.q.r>400&&u.q.r<500){const d=mod(pos+u.q.a/(2*PI)*365,365),m=monthOf(Math.floor(d));let to=Math.floor(pos/365)*365+D0[m]+(stepBy==='month'?DM[m]/2:14.5);if(to-pos>183)to-=365;if(to-pos<-183)to+=365;return spin(to,700)}if(id)choose(id===chosen?null:id,true);return spin(rest(pos),200)}
+ const done=e=>{if(!t||e.pointerId!==t.id)return;const u=t;t=null;wl.classList.remove('on');sink(e.pointerType==='mouse'?500:1300);if(u.far<7&&e.type==='pointerup'){const id=arcAt(u.q);if(u.q.r>346&&u.q.r<500){const d=mod(pos+u.q.a/(2*PI)*365,365),m=monthOf(Math.floor(d));let to=Math.floor(pos/365)*365+D0[m]+(stepBy==='month'?DM[m]/2:14.5);if(to-pos>183)to-=365;if(to-pos<-183)to+=365;return spin(to,700)}if(id)choose(id===chosen?null:id,true);return spin(rest(pos),200)}
   const a=u.tr[0],b=u.tr[u.tr.length-1];let v=a&&b[0]-a[0]>8&&performance.now()-b[0]<80?(b[1]-a[1])/(b[0]-a[0]):0;v=Math.max(-1.1,Math.min(1.1,v));spin(rest(pos+v*230),Math.abs(v)>.02?760:260)};
  ['pointerup','pointercancel'].forEach(k=>wl.addEventListener(k,done));wl.addEventListener('pointerleave',()=>{sink(400);if(hover){hover=null;paint();hub()}});
  const arcAt=q=>{if(q.r<R0-8||q.r>R1+6)return null;const d=mod(pos+q.a/(2*PI)*365,365);let best=null,bd=lw*1.6;for(const p of order){if(!fits(p))continue;const e=Math.abs(p.lane.r-q.r);if(e<bd&&p.runs.some(u=>mod(d-u.s,365)<u.n)){bd=e;best=p.id}}return best};
@@ -540,9 +572,11 @@ function almanac(host){
 
  // ---- a chosen place: its arc, its spot on the map and its card
  const when=p=>{const s=pin[p.id].st;return s.k==='in'?`In season until the end of ${MN[s.u.z-1]}`:s.k==='end'?`Last month of its season`:`Season starts in ${MN[s.u.a-1]}`};
- const card=()=>{cd.hidden=!chosen;if(!chosen)return;const p=by(chosen);cd.className='f-'+p.st;cd.style.cssText=look(p);cd.innerHTML=`<img src="s/${p.f1}" alt=""><div class="kh"><h2>${p.n}</h2><p class="c0">${p.c}</p></div><div class="kb"><p class="w0">${about[p.id]}</p><p class="s0">Best ${best(p)}. ${when(p)}.</p><button class="op" data-id="${p.id}">Full story</button></div><button class="cx" aria-label="Close">×</button>`};
+ const card=()=>{cd.hidden=cp.hidden=!chosen;if(!chosen)return;const p=by(chosen);cd.className='f-'+p.st;const tf=cd.style.transform;cd.style.cssText=cp.style.cssText=look(p);cd.style.transform=tf;cd.innerHTML=`<img src="s/${p.f1}" alt=""><div class="kh"><h2>${p.n}</h2><p class="c0">${p.c}</p></div><div class="kb"><p class="w0">${about[p.id]}</p><p class="s0">Best ${best(p)}. ${when(p)}.</p><button class="op" data-id="${p.id}">Full story</button></div><button class="cx" aria-label="Close">×</button>`;measure()};
  cd.addEventListener('click',e=>{if(e.target.closest('.cx')){choose(null);cv.focus({preventScroll:true,focusVisible:false})}});
- function choose(id){chosen=id;hover=null;card();paint();if(id){list(false);const q=pin[id],s=Math.max(V.s,phone?5:6),br=box.getBoundingClientRect(),lo=hb.getBoundingClientRect().top-br.top,hi=phone?cd.offsetTop+cd.offsetHeight:60,aim=(hi+lo)/2+tw*.5;goto(q.x,q.y+(free.cy-aim)/s,s)}else req()}
+ // a tap leaves the map as it is where it can; from the clock or the list the map travels to the place first
+ function choose(id,_,here){chosen=id;hover=null;side='';card();paint();if(!id)return req();list(false);const q=pin[id],[x,y]=scr(q),t0=tw,m=here?roomFor(q,x,y,[V.s,Math.max(V.s,fit*1.6),Math.max(V.s,fit*2.6),Math.max(V.s,fit*4.5)]):roomFor(q,free.cx-(phone?0:cw/2),(walls[0][1]+60)/2,[Math.max(V.s,phone?5:6)]);
+  tw=t0;if(!m)return here?req():goto(q.x,q.y,Math.max(V.s,phone?5:6));side=m.k;held=true;const done=()=>{held=false;req()};if(Math.abs(m.v.x-V.x)+Math.abs(m.v.y-V.y)<1e-6&&m.v.s===V.s)return done();goto(m.v.x,m.v.y,m.v.s,here?380:650,done)}
  // ---- the sheet: the same answer in words, and the chapters to choose from
  const list=on=>{sh.inert=!on;box.classList.toggle('ls',on);hb.setAttribute('aria-expanded',on);if(on){words();sh.querySelector('.cx').focus({preventScroll:true,focusVisible:false})}};
  hb.addEventListener('click',()=>list(sh.inert));sh.querySelector('.cx').addEventListener('click',()=>{list(false);hb.focus({preventScroll:true,focusVisible:false})});
@@ -557,7 +591,7 @@ function almanac(host){
  function size(){
   const b=box.getBoundingClientRect();if(!b.width)return;const w0=W,h0=H,rel=V.s/fit;W=b.width;H=b.height;phone=W<=760;dpr=Math.min(phone?2.25:2,devicePixelRatio||1);
   if(W!==w0||H!==h0||cv.width!==Math.round(W*dpr)){SV=null;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
-  free={cx:W/2,cy:H/2};fit=Math.max(W/1000,H/(LOW-TOP));V.s=V.s?Math.max(fit,w0&&rel<1.01?fit:V.s):fit;clamp(V);pins.forEach(q=>{q.w=q.e.lastChild.offsetWidth});req();
+  free={cx:W/2,cy:H/2};fit=Math.max(W/1000,H/(LOW-TOP));V.s=V.s?Math.max(fit,w0&&rel<1.01?fit:V.s):fit;clamp(V);pins.forEach(q=>{q.w=q.e.lastChild.offsetWidth});measure();req();
  }
  inks();sync();
  box.querySelector('[data-st=day]').setAttribute('aria-pressed','true');box.querySelectorAll('[data-st]:not([data-st=day])').forEach(b=>b.setAttribute('aria-pressed','false'));
