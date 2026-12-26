@@ -1146,7 +1146,8 @@
 }
 
 /* Route change: the new page fades up; nothing waits on the old one. */
-.page-enter { animation: pageEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* Not `both`: a kept transform would pin the essay's fixed reading rail to the page. */
+.page-enter { animation: pageEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 @keyframes pageEnter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 /* Footer quote: slides in from the side it was stepped towards. */
 .quote-enter { animation: quoteEnter 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
