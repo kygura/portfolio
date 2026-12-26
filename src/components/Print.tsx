@@ -1,8 +1,13 @@
 import type { CSSProperties } from "react";
+import { posterUrl, printUrl, type SheetMeta } from "@/hero/sheets";
 
-/** A hero scene as a halftone print in the current palette (see .print in index.css). Decoration only. */
-const Print = ({ name }: { name: "astral" | "drift" | "orb" }) => (
-  <span className="print" aria-hidden="true" style={{ "--print": `url(/prints/${name}.webp)` } as CSSProperties} />
+/** A still of a hero scene, for decoration: in colour, or as a black halftone over the accent with the duotone filter on (see .print in index.css). */
+const Print = ({ scene, at = "50% 50%" }: { scene: SheetMeta["id"]; at?: string }) => (
+  <span
+    className="print"
+    aria-hidden="true"
+    style={{ "--still": `url(${posterUrl(scene)})`, "--halftone": `url(${printUrl(scene)})`, "--at": at } as CSSProperties}
+  />
 );
 
 export default Print;

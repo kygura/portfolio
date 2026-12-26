@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import PageHead from "../components/PageHead";
 
 interface Artifact {
   title: string;
@@ -22,7 +23,7 @@ const ARTIFACTS: Artifact[] = [
 
 // A plain link, not a router one: each artifact is a page of its own, outside the app.
 const ArtifactCard = ({ artifact, index }: { artifact: Artifact; index: number }) => (
-  <article className="repo-card" style={{ animationDelay: `${index * 80}ms` }}>
+  <article className="repo-card repo-card--featured" style={{ animationDelay: `${index * 80}ms` }}>
     <div className="repo-card__preview">
       <div className="repo-window">
         <div className="repo-window__viewport">
@@ -53,15 +54,10 @@ const ArtifactCard = ({ artifact, index }: { artifact: Artifact; index: number }
 
 const Artifacts = () => {
   return (
-    <div className="page-shell page-shell--mid">
-      <div className="prose-minimal animate-fade-in">
-        <h1>Artifacts</h1>
-        <p className="text-xl text-muted-foreground mb-12">
-          A collection of digital objects and experiments.
-        </p>
-      </div>
+    <div className="page-shell page-shell--wide animate-fade-in">
+      <PageHead no="03" label="Artifacts" title="Artifacts" lede="A collection of digital objects and experiments." scene="cliff" />
 
-      <div className="grid gap-16">
+      <div className="repo-grid">
         {ARTIFACTS.map((artifact, i) => (
           <ArtifactCard key={artifact.href} artifact={artifact} index={i} />
         ))}

@@ -26,6 +26,7 @@ const CV = () => {
     <div className="page-shell page-shell--wide animate-fade-in">
       <PageHead
         no="04"
+        scene="sea"
         label="CV"
         title="Curriculum Vitae"
         lede={

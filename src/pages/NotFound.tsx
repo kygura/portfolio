@@ -39,7 +39,7 @@ const NotFound = () => {
 
   return (
     <section className="lost" aria-labelledby="lost-title">
-      <Print name="orb" />
+      <Print scene="orb" />
       <h1 id="lost-title" className="lost__code">
         404
       </h1>

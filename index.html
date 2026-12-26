@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#111617" />
+    <meta name="theme-color" content="#0b0b0b" />
     <title>Nicolas Cerrato Anton | Software Engineer</title>
 
 
@@ -18,22 +18,21 @@
          which serialises fonts behind the CSS request. -->
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Silkscreen&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Literata:ital,opsz,wght@0,7..72,400..900;1,7..72,400&family=Silkscreen&display=swap"
     >
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23111617' d='M1 0h14v1h1v14h-1v1H1v-1H0V1h1z'/%3E%3Cpath fill='%23e0d9c8' d='M2 4h1v7H2zM6 4h1v7H6zM3 5h1v2H3zM4 7h1v1H4zM5 8h1v2H5zM9 4h3v1H9zM8 5h1v5H8zM9 10h3v1H9z'/%3E%3Cpath fill='%23bcc77c' d='M13 9h2v2h-2z'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%230b0b0b' d='M1 0h14v1h1v14h-1v1H1v-1H0V1h1z'/%3E%3Cpath fill='%23f1ece1' d='M2 4h1v7H2zM6 4h1v7H6zM3 5h1v2H3zM4 7h1v1H4zM5 8h1v2H5zM9 4h3v1H9zM8 5h1v5H8zM9 10h3v1H9z'/%3E%3Cpath fill='%23ff4b2e' d='M13 9h2v2h-2z'/%3E%3C/svg%3E" />
     <script>
       // Apply the saved accent before first paint (storage may be blocked).
       try {
         var a = localStorage.getItem("nca-accent-v2") ||
           ["lichen", "torch", "astral", "madder", "mono", "manuscript"][parseInt(localStorage.getItem("nca-accent"), 10)];
-        if (a === "glacier") a = "sunset";
-        if (a && a !== "lichen") document.documentElement.setAttribute("data-accent", a);
-        // Grounds per palette, so mobile browser chrome matches from first paint (see src/theme/accent.ts).
-        var g = { madder: "#1a0f14", manuscript: "#1b1a17", sunset: "#1a0c18", torch: "#17121a", saffron: "#1b130e",
-          willow: "#151810", moss: "#0e1611", sage: "#131614", jade: "#0b1615",
-          astral: "#0b1424", azure: "#0b121e", iris: "#111024", orchid: "#170d1b", mauve: "#1b0e19",
-          mono: "#121212", vermilion: "#0d0c0c", sodium: "#0f0e0d", phosphor: "#080c09", ultramarine: "#0d0d0f" }[a];
-        if (g) document.querySelector('meta[name="theme-color"]').setAttribute("content", g);
+        // The old twenty palettes fold into five (see FOLDED in src/theme/accent.ts).
+        var f = { madder: "vermilion", manuscript: "vermilion", sunset: "vermilion", glacier: "vermilion", mauve: "vermilion",
+          torch: "sodium", saffron: "sodium",
+          willow: "lichen", moss: "lichen", sage: "lichen", jade: "lichen", phosphor: "lichen",
+          astral: "azure", iris: "azure", orchid: "azure", ultramarine: "azure" };
+        if (a) document.documentElement.setAttribute("data-accent", f[a] || a);
+        if (localStorage.getItem("nca-duotone") === "1") document.documentElement.setAttribute("data-duotone", "");
       } catch (e) {}
 
       // Hold the hero name reveal until Literata is in: with display=swap the
@@ -45,7 +44,7 @@
         root.classList.add("fonts-pending");
         var done = function () { root.classList.remove("fonts-pending"); };
         Promise.race([
-          document.fonts.load('400 1em "Literata"'),
+          document.fonts.load('900 1em "Literata"'),
           new Promise(function (r) { setTimeout(r, 1500); })
         ]).then(done, done);
       })();

@@ -12,14 +12,14 @@
  * Actions owned by other components (help sheet, terminal, hero scenes) are
  * reached by pressing their key, so each keeps a single source of truth.
  */
-import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Command } from "cmdk";
 import { useMarkdownPosts } from "@/hooks/useMarkdownPosts";
 import { useShowcase } from "@/lib/showcase";
 import { SHEETS } from "@/hero/sheets";
-import { FAMILIES, familyAccents, setAccent, useAccent } from "@/theme/accent";
+import { ACCENTS, setAccent, toggleDuotone, useAccent, useDuotone } from "@/theme/accent";
 import { CHORDS, PAGES, readRecent, scrollToId } from "@/theme/keymap";
 import { score } from "@/theme/match";
 
@@ -97,6 +97,7 @@ export default function CommandPalette({
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const accent = useAccent();
+  const duotone = useDuotone();
   const { posts, clusters } = useMarkdownPosts();
   const showcase = useShowcase();
   const [query, setQuery] = useState("");
@@ -193,18 +194,25 @@ export default function CommandPalette({
     })
     .slice(0, 4);
 
-  const themeGroups = FAMILIES.map((f, fi) => ({
-    heading: `Theme · ${f.name}`,
-    entries: familyAccents(f.id).map(({ a, i }): Entry => ({
+  const themeEntries: Entry[] = [
+    ...ACCENTS.map((a, i): Entry => ({
       value: `theme ${a.id}`,
       label: a.name,
-      keywords: [f.name, "theme", "accent", "colour", "color", "palette"],
+      keywords: ["theme", "accent", "colour", "color", "palette"],
       run: () => setAccent(i),
       swatch: a.hex,
-      keys: [String(fi + 1)],
+      keys: [String(i + 1)],
       meta: i === accent ? "on" : undefined,
     })),
-  }));
+    {
+      value: "theme duotone",
+      label: "Duotone filter",
+      keywords: ["ink", "filter", "print", "halftone", "two colour", "black"],
+      run: () => toggleDuotone(),
+      keys: ["i"],
+      meta: duotone ? "on" : "off",
+    },
+  ];
   const pageActions: Entry[] = [
     { value: "page next", label: "Next page", keywords: ["page"], run: () => step(1), keys: ["n"] },
     { value: "page prev", label: "Previous page", keywords: ["page", "back"], run: () => step(-1), keys: ["p"] },
@@ -297,7 +305,7 @@ export default function CommandPalette({
       <>
         {group("Recent", recentEntries)}
         {group("Go to", routes)}
-        {themeGroups.map((g) => <Fragment key={g.heading}>{group(g.heading, g.entries)}</Fragment>)}
+        {group("Theme", themeEntries)}
         {group("Page", pageActions)}
         {group("Open", opens)}
       </>
@@ -309,7 +317,7 @@ export default function CommandPalette({
         {group("Writings", children.writings)}
         {group("Scenes", children.scenes)}
         {group("Software", children.software)}
-        {themeGroups.map((g) => <Fragment key={g.heading}>{group(g.heading, g.entries)}</Fragment>)}
+        {group("Theme", themeEntries)}
         {group("Page", pageActions)}
         {group("Open", opens)}
       </>

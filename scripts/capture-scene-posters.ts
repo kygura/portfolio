@@ -1,12 +1,13 @@
 /**
  * Captures the still the home stage shows while each scene loads: opens
  * every scene (/?scene=<id>) in headless Chromium, waits for the
- * live frame, screenshots the canvas alone and writes a 960x600 WebP to
- * public/posters/scenes/<id>.webp.
+ * live frame, screenshots the canvas alone and writes a WebP to
+ * public/posters/scenes/<id>.webp. With --print it does the same with the
+ * duotone filter on, as black halftone on transparent, into public/prints/.
  *
  * Run against a served build after changing a scene's look:
  *   npm run build && npx vite preview --port 4173 &
- *   node --experimental-strip-types scripts/capture-scene-posters.ts http://127.0.0.1:4173
+ *   node --experimental-strip-types scripts/capture-scene-posters.ts http://127.0.0.1:4173 [--print] [id …]
  *
  * Needs Playwright with Chromium installed; it is not a project dependency.
  */
@@ -21,21 +22,30 @@ const require = createRequire(import.meta.url);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const { chromium } = require("playwright") as { chromium: any };
 
-const base = (process.argv[2] ?? "http://127.0.0.1:4173").replace(/\/$/, "");
-const only = process.argv.slice(3);
-const out = path.resolve("public/posters/scenes");
-const W = 960, H = 600;
+const print = process.argv.includes("--print");
+const args = process.argv.slice(2).filter((a) => a !== "--print");
+const base = (args[0] ?? "http://127.0.0.1:4173").replace(/\/$/, "");
+const only = args.slice(1);
+const out = path.resolve(print ? "public/prints" : "public/posters/scenes");
+const [W, H] = print ? [1100, 800] : [960, 600];
 
 // Every element but the two canvases is hidden; visibility can be turned back on in a child.
 const CANVAS_ONLY = `
   body * { visibility: hidden !important; transition: none !important; }
+  .hero__pic { clip-path: none !important; }
+  .hero__frame { overflow: visible !important; }
+  .hero__stage { inset: 0 auto auto 0 !important; width: ${W}px !important; height: ${H}px !important; }
   .hero__canvas, .hero__cipher.is-on { visibility: visible !important; }
 `;
+
+/** How much ink each pixel holds. The default colour's paper is full red and the ink has none, so the red channel, inverted, is the alpha. */
+const inkOf = (shot: Buffer) => sharp(shot).resize(W, H, { fit: "cover" }).extractChannel("red").negate().png().toBuffer();
 
 async function main() {
   await mkdir(out, { recursive: true });
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-  const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: W, height: H + 200 }, deviceScaleFactor: 1 });
+  await page.addInitScript((on: string) => localStorage.setItem("nca-duotone", on), print ? "1" : "0");
   for (const { id } of SHEETS) {
     if (only.length && !only.includes(id)) continue;
     await page.goto(`${base}/?scene=${id}`);
@@ -56,7 +66,12 @@ async function main() {
     if (!box) throw new Error(`no stage for ${id}`);
     const shot = await page.screenshot({ type: "png", clip: box });
     const file = path.join(out, `${id}.webp`);
-    await sharp(shot).resize(W, H, { fit: "cover", kernel: "nearest" }).webp({ quality: 78, effort: 6 }).toFile(file);
+    await (print
+      ? sharp({ create: { width: W, height: H, channels: 3, background: "#000" } })
+          .joinChannel(await inkOf(shot))
+          .webp({ quality: 60, alphaQuality: 70, effort: 6 })
+      : sharp(shot).resize(W, H, { fit: "cover", kernel: "nearest" }).webp({ quality: 78, effort: 6 })
+    ).toFile(file);
     console.log(`${id} -> ${path.relative(process.cwd(), file)}`);
   }
   await browser.close();

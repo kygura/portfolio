@@ -1,9 +1,26 @@
+/** How a scene prints with the duotone filter on (engine/ink-pass.ts). Brightness runs 0 to 1. */
+export interface PrintTone {
+  /** Below this: solid black. */
+  lo?: number;
+  /** Above this: bare colour. Between the two: dots. */
+  hi?: number;
+  /** How far both follow the frame's own average brightness, 0 to 1. */
+  auto?: number;
+  /** Local contrast. */
+  local?: number;
+  /** Light lines on a dark ground print as dark lines on the bare colour. */
+  invert?: boolean;
+}
+
 /** Hero scene metadata. Kept free of three.js so the tabs can render
  *  before (or without) the lazily loaded engine. */
 export interface SheetMeta {
   id: "ocean" | "sea" | "astral" | "ruins" | "drift" | "dunes" | "rift" | "frost" | "field" | "matrix" | "beach" | "cliff" | "orb" | "cipher" | "room";
   name: string;
   aria: string;
+  print?: PrintTone;
+  /** Print resolution as a multiple of the usual one, for a scene made of fine lines. */
+  res?: number;
   /** Overrides the default drag/zoom hint under the tabs. */
   hint?: string;
   /** Set false to switch a scene off without deleting it. Disabled scenes are neither listed nor built. */
@@ -73,6 +90,8 @@ const ALL_SHEETS: SheetMeta[] = [
   },
   {
     id: "field",
+    print: { invert: true, auto: 0, lo: 0.45, hi: 0.6 },
+    res: 1.6,
     eggs: 1,
     name: "Field",
     aria: "Interactive abstract contour map seen from above, on one flat ground colour: at first only a faint hint of contour lines around a tall summit, a deep basin, smaller peaks and hollows, sharp ridges and mountain ranges with jagged crests ringing the map, each line gently brightening and fading on its own rhythm. The cursor raises a soft swell that bends the lines around it. A click or tap drops a ripple into the terrain that travels outward, bunching and bending the contour lines, and reveals the ground it crosses in full: heavy index lines over hairline contours and stepped height tints in the colours of the current palette, which slowly fade back to the hint. Dragging lays a wake of ripples that the lines flow around behind the pointer, revealing a trail. The camera can be orbited from straight overhead down to a low oblique view, panned and zoomed.",
@@ -99,6 +118,7 @@ const ALL_SHEETS: SheetMeta[] = [
   },
   {
     id: "orb",
+    print: { lo: 0.22, hi: 0.5 },
     eggs: 2,
     name: "Orb",
     aria: "Animated low-poly scene in the style of an early raytraced render: a swirled chrome planet hangs over a lone pyramid standing on a glittering copper mirror sea, a long shadow on the water and both of them doubled in the reflection, small pyramids far out in the gold haze of the horizon, under a sky that runs from magenta overhead to orange and pale gold at the horizon.",
@@ -120,6 +140,8 @@ export const EGG_TOTAL = SHEETS.reduce((n, s) => n + (s.eggs ?? 0), 0);
 /** Still frame of a scene, shown on the home stage while the live scene loads.
  *  Made by scripts/capture-scene-posters.ts. */
 export const posterUrl = (id: SheetMeta["id"]) => `/posters/scenes/${id}.webp`;
+/** The same still as a black halftone on transparent, for the duotone filter. */
+export const printUrl = (id: SheetMeta["id"]) => `/prints/${id}.webp`;
 
 /** Position of a scene by its id (the /?scene=<id> value), or -1. */
 export const sheetIndex = (id: string | undefined) => SHEETS.findIndex((s) => s.id === id);

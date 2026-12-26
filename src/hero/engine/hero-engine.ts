@@ -4,6 +4,8 @@
  * target, then blits through a 15-bit quantize + Bayer dither pass. A scene
  * marked `clean` (Field) skips all of that and is drawn straight to the canvas,
  * or, if it is also `soft`, through a half-res target and a lighter version of the same pass.
+ * With the duotone filter on, every scene is instead drawn into one mid-size target and printed as
+ * black halftone over the accent (ink-pass.ts).
  *
  * Loaded with a dynamic import from useHeroStage (home hero, /scenes), so three.js stays out of every
  * other route's bundle. Each scene's builder is its own chunk (registry.ts). A switch to a scene
@@ -17,6 +19,7 @@ import type { Accent } from "@/theme/accent";
 import { createKit, type SceneDef } from "./psx";
 import { EGG_TOTAL, SHEETS } from "../sheets";
 import type { SceneBuilder } from "./registry";
+import { createInkPass } from "./ink-pass";
 
 const POST_V = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 const POST_F = `
@@ -39,6 +42,11 @@ void main(){
   gl_FragColor = vec4(c, 1.0);
 }`;
 
+/** Scenes are always lit the same way before they are printed, so a print looks alike in every colour. */
+const PRINT_LIGHT = { hex: "#bcc77c", deep: "#5d7a3a", fog: "#3b4c4b", zen: "#0f171b" };
+/** A new print wipes across in hard steps. */
+const WIPE_STEPS = 5;
+
 export interface HeroEngineOptions {
   canvas: HTMLCanvasElement;
   host: HTMLElement;
@@ -57,6 +65,7 @@ export interface HeroEngineOptions {
   onShown?: (sheet: number) => void;
   motion: boolean;
   psx: boolean;
+  duotone: boolean;
   reducedMotion: boolean;
   onContextLost: () => void;
   /** A tap landed on a hidden egg. `total` counts the eggs across every scene. */
@@ -67,6 +76,7 @@ export interface HeroEngine {
   setAccent: (a: Accent) => void;
   setSheet: (i: number) => void;
   setPsx: (on: boolean) => void;
+  setDuotone: (on: boolean) => void;
   setMotion: (on: boolean) => void;
   /** Step the camera: yaw/pitch in radians, zoom as a multiplier (>1 = closer). */
   nudge: (yaw: number, pitch: number, zoom?: number) => void;
@@ -87,7 +97,9 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
      background: the heavy builders (Rift, Beach) hold the main thread for a few
      hundred ms, which read as a freeze when it landed mid-view. */
   const built: (SceneDef | undefined)[] = new Array(SHEETS.length);
-  let accentHex = o.accent.hex;
+  let accent = o.accent;
+  let duo = o.duotone;
+  const light = () => (duo ? PRINT_LIGHT : accent);
   let dead = false;
   const fitCam = (s: SceneDef) => {
     s.cam.aspect = cssW / cssH;
@@ -97,7 +109,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
   const make = (i: number, build: SceneBuilder) => {
     kit.reseed(SHEETS[i].id);
     const s = build(kit);
-    s.moteMat?.color.set(accentHex);
+    s.moteMat?.color.set(light().hex);
     built[i] = s;
     fitCam(s);
     if (import.meta.env.DEV && (s.eggs?.length ?? 0) !== (SHEETS[i].eggs ?? 0))
@@ -165,6 +177,9 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat);
   quad.frustumCulled = false;
   postScene.add(quad);
+
+  /** Built the first time the filter is switched on. */
+  let ink: ReturnType<typeof createInkPass> | null = null;
 
   /* ---- state ---- */
   let motion = o.motion;
@@ -302,7 +317,8 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
 
   /* ---- sizing ---- */
   const setSnap = () => {
-    if (psxOn) U.uSnap.value.set(lw * 0.5, lh * 0.5);
+    // A print holds its line work still, so vertices are not snapped.
+    if (psxOn && !duo) U.uSnap.value.set(lw * 0.5, lh * 0.5);
     else U.uSnap.value.set(1e5, 1e5);
   };
   /* A clean scene shades every pixel of the drawing buffer itself, so its buffer is capped
@@ -312,6 +328,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
   const softOn = (sc: SceneDef) => psxOn && Boolean(sc.clean && sc.soft);
   const wantRatio = () => {
     const dpr = window.devicePixelRatio || 1, sc = scene(cur);
+    if (duo) return Math.min(dpr, 2);
     // The soft frame is already coarse: blit it at 1x and let the pixelated canvas scale it up.
     if (softOn(sc)) return 1;
     return sc.clean ? Math.min(dpr, CLEAN_RATIO[ratioStep]) : Math.min(dpr, 2);
@@ -321,6 +338,16 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
     const w = Math.max(1, Math.round(cssW * f)), h = Math.max(1, Math.round(cssH * f));
     rtS.setSize(w, h);
     softMat.uniforms.uLow.value.set(w, h);
+  };
+  let iw = 320, ih = 180;
+  /* A print is drawn at about 0.6 of the stage: it smooths and thresholds the frame anyway. */
+  const sizeInk = () => {
+    if (!duo) return;
+    ink ??= createInkPass(renderer);
+    iw = Math.round(Math.max(Math.min(cssW, 340), Math.min(820, cssW * 0.6)) * (SHEETS[cur].res ?? 1));
+    ih = Math.max(120, Math.round((iw * cssH) / cssW));
+    ink.resize(iw, ih, cssW, cssH);
+    ink.setPaper(accent.hex);
   };
   const resize = () => {
     cssW = Math.max(1, host.clientWidth);
@@ -334,6 +361,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
     rtB.setSize(lw, lh);
     postMat.uniforms.uLow.value.set(lw, lh);
     sizeSoft();
+    sizeInk();
     setSnap();
     dirty = true;
     kick();
@@ -344,9 +372,24 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
     U.uFogNear.value = sc.fog[0];
     U.uFogFar.value = sc.fog[1];
   };
+  /** Draws sheet `i` into the print's target, between `x0` and `x1` of its width. */
+  const drawForPrint = (i: number, x0: number, x1: number) => {
+    if (!ink) return;
+    apply(scene(i));
+    ink.target.scissorTest = x0 > 0 || x1 < 1;
+    const a = Math.round(x0 * iw), b = Math.round(x1 * iw);
+    ink.target.scissor.set(a, 0, b - a, ih);
+    renderer.setRenderTarget(ink.target);
+    renderer.render(scene(i).scene, scene(i).cam);
+  };
   const render = () => {
     const sc = scene(cur);
-    if (psxOn && !sc.clean) {
+    if (duo && ink) {
+      const split = mixT >= 1 ? 1 : (Math.floor(mixT * WIPE_STEPS) + 1) / (WIPE_STEPS + 1);
+      if (split < 1) drawForPrint(prev, split, 1);
+      drawForPrint(cur, 0, split);
+      ink.print(SHEETS[cur].print, SHEETS[prev].print, split);
+    } else if (psxOn && !sc.clean) {
       if (mixT < 1) {
         const ps = scene(prev);
         apply(ps);
@@ -385,7 +428,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
     }
     lastDraw = now;
     // Frames arriving under ~40 a second for a while: a clean scene gives up some resolution.
-    if (sc0.clean && !softOn(sc0) && ratioStep < CLEAN_RATIO.length - 1 && gap < 250) {
+    if (!duo && sc0.clean && !softOn(sc0) && ratioStep < CLEAN_RATIO.length - 1 && gap < 250) {
       slow = gap > 25 ? slow + 1 : Math.max(0, slow - 1);
       if (slow > 30 && wantRatio() > CLEAN_RATIO[ratioStep + 1]) {
         ratioStep++;
@@ -683,7 +726,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
   make(cur, o.initial);
 
   function setCrisp() {
-    canvas.style.imageRendering = scene(cur).clean && !softOn(scene(cur)) ? "auto" : "";
+    canvas.style.imageRendering = duo || (scene(cur).clean && !softOn(scene(cur))) ? "auto" : "";
     // A free-camera scene draws with the plain drag, so the grab hand would mislead.
     host.style.cursor = scene(cur).freeCam ? "crosshair" : "";
   }
@@ -691,16 +734,33 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
   buildLabels(scene(cur));
   resize();
 
+  /** Points the shared uniforms at the light in use: the theme's, or the print's fixed one. */
+  const relight = () => {
+    const l = light();
+    U.uAccent.value.set(l.hex);
+    U.uAccent2.value.set(l.deep);
+    U.uFogColor.value.set(l.fog);
+    U.uZen.value.set(l.zen);
+    U.uInk.value = duo ? 1 : 0;
+    for (const s of builtScenes()) s.moteMat?.color.set(l.hex);
+    ink?.setPaper(accent.hex);
+    dirty = true;
+    kick();
+  };
+  if (duo) relight();
+
   const api: HeroEngine = {
     setAccent(a) {
-      U.uAccent.value.set(a.hex);
-      U.uAccent2.value.set(a.deep);
-      U.uFogColor.value.set(a.fog);
-      U.uZen.value.set(a.zen);
-      accentHex = a.hex;
-      for (const s of builtScenes()) s.moteMat?.color.set(a.hex);
-      dirty = true;
-      kick();
+      accent = a;
+      relight();
+    },
+    setDuotone(on) {
+      if (on === duo) return;
+      duo = on;
+      mixT = 1;
+      relight();
+      setCrisp();
+      resize();
     },
     setSheet(i) {
       i = ((i % SHEETS.length) + SHEETS.length) % SHEETS.length;
@@ -721,10 +781,11 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
       view.panX = view.panZ = 0;
       zoomT = 1;
       // A clean scene has no low-res frame to dissolve, so it cuts in and out.
-      mixT = psxOn && !o.reducedMotion && !scene(prev).clean && !scene(cur).clean ? 0 : 1;
+      mixT = !o.reducedMotion && (duo || (psxOn && !scene(prev).clean && !scene(cur).clean)) ? 0 : 1;
       setCrisp();
       ratioStep = slow = 0;
       sizeSoft();
+      sizeInk();
       if (renderer.getPixelRatio() !== wantRatio()) resize();
       buildLabels(scene(cur));
       announce = cur;
@@ -798,6 +859,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
       rtA.dispose();
       rtB.dispose();
       rtS.dispose();
+      ink?.dispose();
       softMat.dispose();
       renderer.dispose();
       o.labelLayer?.replaceChildren();
