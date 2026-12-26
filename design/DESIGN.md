@@ -48,13 +48,13 @@ Wordmark (nav, where master printed "N.CA"): "NCA" in Silkscreen + "Ventures" in
 
 ## Layout
 
-Page heads, the home hero, the home intro and the essay head are cut on the slant (see Hero). Everything else is unchanged from master: same routes, component tree, section order, nav/footer/hero placement, grids, gutters, content and interactions (custom cursor, Lenis smooth scroll, page transitions, scroll progress, terminal on `` ` ``/Ctrl+K, footer quote carousel on A/D). Only colour, type, shape and the hero's background changed. Before/after captures at 1360px: `design/qa/before-*.png`, `design/qa/after-*.png` (element x/width identical; heights move only where Literata sets wider than the old faces and lines rewrap).
+The home hero and the home intro are cut on the slant (see Hero). Every page under home is square instead: a slab of colour over ruled cells (see Page heads). Everything else is unchanged from master: same routes, component tree, section order, nav/footer/hero placement, grids, gutters, content and interactions (custom cursor, Lenis smooth scroll, page transitions, scroll progress, terminal on `` ` ``/Ctrl+K, footer quote carousel on A/D). Only colour, type, shape and the hero's background changed. Before/after captures at 1360px: `design/qa/before-*.png`, `design/qa/after-*.png` (element x/width identical; heights move only where Literata sets wider than the old faces and lines rewrap).
 
 Per-project accent hues on `/projects` were dropped for the site accent (they sat outside the palette).
 
 ## Hero
 
-A flat block of the theme colour and the live scene, parted by one slanted cut with a paper slit. The name is drawn twice in the same place, black on the colour and paper on the picture, so the cut changes its colour mid-letter. Index pages repeat the same cut at a smaller size over a still (`src/components/PageHead.tsx`). The scene is the PS1 five-scene renderer in `src/hero/` (`sheets.ts` metadata, `engine/` three.js r160: `psx.ts` shared materials and helpers, `ocean.ts`, `astral.ts`, `ruins.ts`, `drift.ts`, `dunes.ts`, `rift.ts`, `frost.ts`, `wasteland.ts`, `field.ts`, `hero-engine.ts` loop + post). The engine is a dynamic import, fetched the first time a WebGL scene is shown, so the Cipher-only home hero and every other route skip three.js. Scenes are built on first use, the rest one per idle slot.
+A flat block of the theme colour and the live scene, parted by one slanted cut with a paper slit. The name is drawn twice in the same place, black on the colour and paper on the picture, so the cut changes its colour mid-letter. Only home is cut this way. The scene is the PS1 five-scene renderer in `src/hero/` (`sheets.ts` metadata, `engine/` three.js r160: `psx.ts` shared materials and helpers, `ocean.ts`, `astral.ts`, `ruins.ts`, `drift.ts`, `dunes.ts`, `rift.ts`, `frost.ts`, `wasteland.ts`, `field.ts`, `hero-engine.ts` loop + post). The engine is a dynamic import, fetched the first time a WebGL scene is shown, so the Cipher-only home hero and every other route skip three.js. Scenes are built on first use, the rest one per idle slot.
 
 - **01 Ocean** (archived: `enabled: false`, files kept) (replaced the mock's Ruins sheet): endless swell, palm islands, the King of Red Lions, the lion-headed sailboat from The Wind Waker, moored at a pier, twin suns with glitter on the water, gulls.
 - **02 Astral**: halo with glyphs, cored polyhedra, the watcher, moon with satellite.
@@ -84,9 +84,13 @@ Colour: three's colour management is off and output is linear, matching the r128
 
 ## Page heads
 
-Every index page opens with the same head (`src/components/PageHead.tsx`): a Silkscreen eyebrow numbered in nav order (`( 01 — WRITINGS )`, `( 02 — SOFTWARE )`, `( 04 — CV )`), the uppercase Literata title, a lede in `--ink-2`, an optional mono row of facts, and a hairline. All of them sit on the wide shell so their left edges line up from page to page. Loading, empty and error states share one `.notice` box (dashed hairline, mono).
+Home is slanted; the pages under it are square. Every index page opens with the same head (`src/components/PageHead.tsx`): the title in Literata 900 capitals, black, set wall to wall on a slab of the theme colour and standing on its rule. `em` is the width of the word in ems at that setting, so the type size is the line width divided by it. Under the slab, a row of cells parted by 4px rules: the page's number (nav order), its Silkscreen eyebrow with lede and mono facts, and a scene as a print. On phones the number and picture share a row and the text goes under them. Loading, empty and error states share one `.notice` box (dashed hairline, mono).
 
-A post's head is quieter: a back link, a mono line of entry number, date and read time, the title in sentence case as written, and its tags. At the foot of a post an Older / Newer pair links the neighbouring entries.
+An essay opens with a bar of three ruled cells (back link, cluster and read time, Translate) over its title in sentence case on the slab. The reading rail passes under the slab.
+
+Printing drops the nav, footer, pictures and colour blocks and sets everything black on white (`@media print` at the end of `src/index.css`).
+
+At the foot of a post an Older / Newer pair links the neighbouring entries.
 
 The CV is a ledger on the same shell: each section has its label in an 11rem margin column and its content beside it (stacked under 900px). Skills are plain lines of text per category, not chips. The PDF button is a real download link.
 
@@ -128,4 +132,4 @@ Post markdown: fenced code is detected from its `<pre>` (react-markdown no longe
 
 ## 404
 
-`src/pages/NotFound.tsx`, inside the usual Layout: a big "404", the requested path, and the four nav routes with their `g` chords. The route closest to the requested path (edit distance on the first segment) is marked "nearest", so `/writngs/…` points to `/writings`.
+`src/pages/NotFound.tsx`, inside the usual Layout: "404" on the slab, then two ruled cells, one with the requested path and the page routes with their `g` chords, one with a print of the Orb scene. The route closest to the requested path (edit distance on the first segment) is marked "nearest", so `/writngs/…` points to `/writings`.

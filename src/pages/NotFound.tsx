@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, type CSSProperties } from "react";
 import { Link, useLocation } from "react-router-dom";
 import Print from "@/components/Print";
 import { CHORDS } from "@/theme/keymap";
@@ -39,31 +39,33 @@ const NotFound = () => {
 
   return (
     <section className="lost" aria-labelledby="lost-title">
-      <Print scene="orb" />
-      <h1 id="lost-title" className="lost__code">
+      <h1 id="lost-title" className="lost__code slab" style={{ "--em": 1.83 } as CSSProperties}>
         404
       </h1>
 
-      <p className="lost__line">
-        Nothing at <span className="lost__path">{pathname}</span>. Try one of these.
-      </p>
+      <div className="lost__body">
+        <p className="lost__line">
+          Nothing at <span className="lost__path">{pathname}</span>. Try one of these.
+        </p>
 
-      <nav aria-label="Pages">
-        <ul className="lost__routes">
-          {ROUTES.map((r) => (
-            <li key={r.to}>
-              <Link to={r.to} className={`lost__link${r.to === near ? " lost__link--near" : ""}`}>
-                <span className="lost__route">{r.to}</span>
-                <span>
-                  {r.label}
-                  {r.to === near && <span className="lost__hint">nearest</span>}
-                </span>
-                <kbd className="lost__key">g {r.key}</kbd>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+        <nav aria-label="Pages">
+          <ul className="lost__routes">
+            {ROUTES.map((r) => (
+              <li key={r.to}>
+                <Link to={r.to} className={`lost__link${r.to === near ? " lost__link--near" : ""}`}>
+                  <span className="lost__route">{r.to}</span>
+                  <span>
+                    {r.label}
+                    {r.to === near && <span className="lost__hint">nearest</span>}
+                  </span>
+                  <kbd className="lost__key">g {r.key}</kbd>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+      <Print scene="orb" />
     </section>
   );
 };

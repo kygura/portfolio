@@ -1274,8 +1274,8 @@
     display: inline-flex; align-items: center; gap: 0.6rem; flex: none;
     padding: 0.6rem 0.95rem;
     font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
-    background-color: var(--on-accent);
-    color: var(--accent);
+    background-color: var(--accent);
+    color: var(--on-accent);
   }
   .cv-download-btn:hover { background-color: var(--ink); color: var(--on-accent); }
 }
@@ -1421,46 +1421,53 @@
 /* ─────────────────────────────────────────────
    PAGE HEAD — one head for every index page
    ───────────────────────────────────────────── */
-/* The home hero's cut, shorter: see .hero__frame. Full bleed out of the page shell. */
-.page-head {
-  --x: 50%; --lean: clamp(60px, 9vw, 150px); --slit: clamp(8px, 1vw, 14px);
-  --title: clamp(3.4rem, 13.2vw, 14rem);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: clamp(3rem, 8vw, 7rem);
-  overflow: hidden;
-  min-height: clamp(26rem, 68svh, 44rem);
+/* Home is cut on the slant; every page under it is square: the title as a slab
+   of the colour set wall to wall, standing on the rule, over a row of ruled
+   cells. The rules are the paper-coloured ground showing between the cells. */
+.page-head, .post-head, .lost {
+  display: grid;
+  gap: var(--line);
   margin: calc(var(--page-block) * -1) calc(50% - 50vw) clamp(2.5rem, 6vw, 5rem);
-  padding: clamp(1.75rem, 4vw, 3rem) var(--page-gutter) clamp(1.25rem, 2vw, 2rem);
   border-bottom: var(--line) solid var(--ink);
+  background: var(--ink);
+}
+.page-head { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); }
+.page-head > *, .post-head > *, .lost > * { background: var(--bg); }
+/* --em is how many ems wide the word sets, so dividing by it fills the line exactly.
+   The bottom padding puts the baseline on the rule. */
+.slab.slab {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  padding: clamp(1.5rem, 3.5vw, 3.5rem) var(--page-gutter) 0.045em;
   background: var(--accent);
   color: var(--on-accent);
-}
-.page-head__text { order: -1; max-width: min(calc(50vw - 2 * var(--page-gutter)), 34rem); }
-.page-head__title {
-  font: 900 var(--title)/0.82 var(--f-body);
+  font: 900 calc((100vw - 2 * var(--page-gutter)) / var(--em))/0.745 var(--f-body);
   letter-spacing: -0.055em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
-.page-head__pic { position: absolute; inset: 0; pointer-events: none; background: var(--ink); clip-path: polygon(calc(var(--x) + var(--lean) - var(--slit)) 0, 100% 0, 100% 100%, calc(var(--x) - var(--slit)) 100%); }
-/* The slit is the paper behind the picture, so the picture gets its own cut (12vw: the 50% above, less its own 38% offset). */
-.page-head__pic .print { position: absolute; inset: 0 0 0 38%; clip-path: polygon(calc(12vw + var(--lean)) 0, 100% 0, 100% 100%, 12vw 100%); }
-.page-head__pic .page-head__title { position: absolute; left: var(--page-gutter); right: var(--page-gutter); bottom: clamp(1.25rem, 2vw, 2rem); color: var(--ink); }
-.page-head__eyebrow { margin-bottom: 1rem; font: 11px var(--f-pixel); letter-spacing: 0.1em; text-transform: uppercase; }
+.page-head__no {
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  padding: 1.5rem 1.5rem 0.045em var(--page-gutter);
+  font: 900 clamp(7rem, 13vw, 15rem)/0.745 var(--f-body);
+  letter-spacing: -0.055em;
+  color: var(--accent);
+}
+.page-head__text { display: flex; flex-direction: column; min-height: clamp(13rem, 32svh, 21rem); padding: clamp(1.25rem, 2vw, 2rem); }
+.page-head__eyebrow { margin-bottom: auto; padding-bottom: 1.5rem; font: 11px var(--f-pixel); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2); }
 .page-head__lede { font-size: clamp(1.15rem, 1.7vw, 1.5rem); font-weight: 600; line-height: 1.3; text-wrap: pretty; }
-.page-head__facts { display: flex; flex-wrap: wrap; gap: 0.3rem 1.5rem; margin-top: 1.1rem; font: 12px/1.6 var(--f-mono); }
+.page-head__facts { display: flex; flex-wrap: wrap; gap: 0.3rem 1.5rem; margin-top: 1.1rem; font: 12px/1.6 var(--f-mono); color: var(--ink-2); }
 .page-head__facts a { text-decoration: underline; text-underline-offset: 3px; }
-.page-head__facts a:hover { background: var(--on-accent); color: var(--accent); }
-.page-head :focus-visible { outline-color: var(--on-accent); }
+.page-head__facts a:hover { background: var(--accent); color: var(--on-accent); }
 @media (max-width: 760px) {
-  .page-head { --title: clamp(3rem, 16vw, 7rem); --drop: 48px; display: block; min-height: 0; padding-bottom: 15.5rem; }
-  .page-head__text { max-width: none; }
-  /* Only the copy on the picture shows; this one stays for assistive tech. */
-  .page-head > .page-head__title { position: absolute; opacity: 0; }
-  .page-head__pic { inset: auto 0 0; height: 15rem; clip-path: polygon(0 var(--drop), 100% 0, 100% 100%, 0 100%); }
-  .page-head__pic .print { inset: 0; clip-path: polygon(0 calc(var(--drop) + var(--slit)), 100% var(--slit), 100% 100%, 0 100%); }
+  .page-head { grid-template-columns: auto minmax(0, 1fr); }
+  .page-head__no { padding: 1rem 1.25rem 0.045em var(--page-gutter); font-size: 7.5rem; }
+  .page-head__text { grid-row: 3; grid-column: 1 / -1; min-height: 0; padding: 1.25rem var(--page-gutter) 1.5rem; }
+  .page-head__eyebrow { padding-bottom: 1rem; }
+  /* Two words fill two lines. */
+  .slab.slab[data-narrow] { font-size: calc((100vw - 2 * var(--page-gutter)) / var(--em-narrow)); line-height: 0.8; padding-bottom: 0.02em; white-space: normal; }
 }
 
 /* A still of a hero scene. In a duotone theme it is black halftone over the colour. */
@@ -1496,32 +1503,32 @@
 /* ─────────────────────────────────────────────
    POST HEAD + the older / newer pair at the foot
    ───────────────────────────────────────────── */
-/* A slab of the colour that stops short of the contents rail on the right, on the slant. */
-.post-head {
-  --rail: 0px;
-  margin: calc(var(--page-block) * -1) calc(50% - 50vw) clamp(3rem, 6vw, 5rem);
-  padding: clamp(1.25rem, 3vw, 2rem) var(--page-gutter) clamp(1.75rem, 4vw, 3.25rem);
-  background: var(--accent);
-  color: var(--on-accent);
+/* A bar of three ruled cells over the title on its slab. */
+/* Stands over the reading rail (z 30), which slides out from under it. */
+.post-head { position: relative; z-index: 31; grid-template-columns: auto minmax(0, 1fr) auto; margin-bottom: clamp(3rem, 6vw, 5rem); }
+.post-head > .post-head__bar { display: contents; }
+.post-head__bar > *, .post-head__eyebrow { min-height: 3.5rem; background: var(--bg); }
+.post-head__back { grid-area: 1 / 1; }
+.post-head__eyebrow { grid-area: 1 / 2; }
+.post-head .post-translate__trigger { grid-area: 1 / 3; }
+.post-head > .post-head__title, .post-head > .post-translate__status { grid-column: 1 / -1; background: var(--accent); color: var(--on-accent); }
+.post-head > .post-head__title { padding: clamp(3rem, 9vw, 8.5rem) var(--page-gutter) clamp(1.5rem, 3vw, 2.75rem); }
+.post-head > .post-translate__status { margin: calc(var(--line) * -1) 0 0; padding: 0 var(--page-gutter) 1.5rem; }
+@media (min-width: 1280px) { .post-head > .post-head__title { padding-right: 19rem; } }
+@media (max-width: 640px) {
+  .post-head { grid-template-columns: minmax(0, 1fr) auto; }
+  .post-head__eyebrow { grid-area: 2 / 1 / auto / -1; min-height: 3rem; }
+  .post-head .post-translate__trigger { grid-area: 1 / 2; }
 }
-@media (min-width: 1280px) {
-  .post-head { padding-right: 19rem; clip-path: polygon(0 0, calc(100% - 9rem) 0, calc(100% - 9rem - var(--cut)) 100%, 0 100%); }
-}
-.post-head :focus-visible { outline-color: var(--on-accent); }
 .post-head__back {
   display: inline-flex; align-items: center; gap: 0.5rem;
-  margin-bottom: clamp(1.75rem, 4vw, 2.5rem);
+  padding-inline: var(--page-gutter) 1.75rem;
   font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
   color: inherit; text-decoration: none;
 }
 .post-head__back svg { transition: transform 0.2s; }
-.post-head__back:hover { text-decoration: underline; text-underline-offset: 4px; }
+.post-head__back:hover { background: var(--accent); color: var(--on-accent); }
 .post-head__back:hover svg { transform: translateX(-3px); }
-.post-head__bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  margin-bottom: clamp(3.5rem, 11vw, 9rem);
-}
-.post-head__bar .post-head__back { margin-bottom: 0; }
 
 /* Translate: the picker in the post head and the status line under the title */
 .post-translate__trigger {
@@ -1538,10 +1545,9 @@
   background: color-mix(in srgb, var(--accent) 8%, transparent); outline: none;
 }
 .post-translate__trigger:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
-/* On the slab the trigger is black on the colour. */
-.post-head .post-translate__trigger { color: inherit; border: 2px solid; padding: 0.5rem 0.8rem; }
-.post-head .post-translate__trigger svg { color: inherit; }
-.post-head .post-translate__trigger:is(:hover, :focus-visible, [data-state="open"]) { background: var(--on-accent); color: var(--accent); border-color: var(--on-accent); }
+.post-head .post-translate__trigger { border: 0; border-radius: 0; padding: 0 var(--page-gutter) 0 1.75rem; background: var(--bg); color: var(--ink); }
+.post-head .post-translate__trigger:is(:hover, :focus-visible, [data-state="open"]) { background: var(--accent); color: var(--on-accent); }
+.post-head .post-translate__trigger:is(:hover, :focus-visible, [data-state="open"]) svg { color: inherit; }
 .post-translate__menu.post-translate__menu {
   width: 16rem; padding: 0.35rem;
   background: var(--bg); color: var(--ink); border: 1px solid var(--rule-2); border-radius: 2px;
@@ -1594,11 +1600,9 @@
   color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
 .post-translate__status button:hover { background: var(--on-accent); color: var(--accent); }
-.post-head__eyebrow { display: flex; flex-wrap: wrap; gap: 0.3rem 0; font: 13px/1.5 var(--f-mono); }
+.post-head__eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0; padding: 0.5rem 1.75rem; font: 13px/1.5 var(--f-mono); }
 .post-head__eyebrow > * + *::before { content: "/"; margin-inline: 0.8em; }
 .post-head__title {
-  margin-top: 0.9rem;
-  max-width: 11em;
   font: 900 clamp(2.9rem, 9.6vw, 9.5rem)/0.88 var(--f-body);
   letter-spacing: -0.05em;
   text-wrap: balance;
@@ -1613,8 +1617,6 @@
    ───────────────────────────────────────────── */
 .cv-headline { font-weight: 400; }
 .cv-contact .cv-download-btn { margin-top: 1.25rem; }
-/* Two long words: the title steps down and takes two lines. */
-@media (max-width: 760px) { .cv-page .page-head { --title: 13vw; } }
 
 .cv-sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-block: clamp(1.75rem, 4vw, 2.5rem); }
 .cv-sec + .cv-sec { border-top: var(--line) solid var(--ink); }
@@ -2808,22 +2810,19 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
 /* ─────────────────────────────────────────────
    404
    ───────────────────────────────────────────── */
+/* The number fills the slab, held to the height that leaves the routes on screen. */
 .lost {
-  max-width: 34rem;
+  grid-template-columns: minmax(0, 38rem) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
   min-height: calc(100svh - var(--nav-h));
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1.5rem;
-  padding: var(--page-block) var(--page-gutter);
+  margin: 0;
 }
-
-.lost { position: relative; }
-.lost .print { display: none; }
-@media (min-width: 1100px) {
-  .lost .print { display: block; position: absolute; top: 0; bottom: 0; left: calc(100% + 2rem); width: calc(100vw - 36rem); clip-path: polygon(var(--lean, 15vh) 0, 100% 0, 100% 100%, 0 100%); }
+.lost__code.slab { font-size: min(calc((100vw - 2 * var(--page-gutter)) / var(--em)), 64svh); }
+.lost__body { display: flex; flex-direction: column; justify-content: flex-end; gap: 1.25rem; padding: 1.5rem var(--page-gutter) 2rem; }
+@media (max-width: 760px) {
+  .lost { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; }
+  .lost .print { min-height: 9rem; }
 }
-.lost__code { font-size: clamp(7rem, 22vw, 17rem); font-weight: 900; line-height: 0.74; letter-spacing: -0.07em; color: var(--accent); }
 
 .lost__line {
   font-size: clamp(1.05rem, 2.2vw, 1.2rem);
@@ -3470,7 +3469,34 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
 }
 
 .post-head__cluster { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
-.post-head__cluster:hover { background: var(--on-accent); color: var(--accent); }
+.post-head__cluster:hover { background: var(--accent); color: var(--on-accent); }
 
 /* The cluster's reading path, under the title: a row of marks, the current one lit */
 
+/* ─────────────────────────────────────────────
+   PRINT — black on white, no chrome. The CV is the page people print.
+   ───────────────────────────────────────────── */
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: #fff !important;
+    --bg-2: #fff !important;
+    --sheet: #fff !important;
+    --ink: #0b0b0b !important;
+    --ink-2: #2e2c29 !important;
+    --ink-3: #5a564f !important;
+    --rule: #cfcac0 !important;
+    --rule-2: #8b857a !important;
+    --accent: var(--accent-deep) !important;
+    --line: 2px;
+  }
+  html, body { background: #fff !important; }
+  article :is(p, li, h2, h3, h4, blockquote, td, th, strong, em) { color: var(--ink) !important; }
+  .nav-bar, .skip-link, footer, .post-toc, .print, .page-head__no, .page-head__eyebrow, .cv-download-btn, .post-translate__trigger { display: none !important; }
+  .page-head, .post-head { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0 0 1.5rem; }
+  .page-head__text { grid-area: auto; min-height: 0; padding: 1rem 0; }
+  .slab.slab, .post-head > .post-head__title { padding-inline: 0; background: none; color: var(--ink); }
+  .slab.slab { font-size: 3.5rem; line-height: 0.9; }
+  .cv-sec__label, .cv-item__title { break-after: avoid; }
+  .cv-item, .cv-item--dated { break-inside: avoid; }
+}
