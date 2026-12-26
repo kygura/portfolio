@@ -1,10 +1,6 @@
 # Credits
 
-The photos were resized and saved again in a smaller format. Nothing else in them was changed.
-
-All 172 photos carry a credit on the page, under the photo, with a link to the source and to the licence. None is non-commercial or no-derivatives.
-
-Three photos are listed under the GFDL alone: g/tokyo_3.avif, g/venice_1.avif, g/galapagos_2.avif. The GFDL allows public use and asks for its full text to go with the work, so GFDL-1.2.txt and GFDL-1.3.txt are in this folder. Keep them online with the page.
+Every photo carries a credit on the page, under the photo, with a link to its source, and to its licence where the licence asks for one.
 
 ## Map
 - Natural Earth (coasts, borders, lakes, rivers, names, land colours): public domain. https://www.naturalearthdata.com
@@ -27,216 +23,226 @@ Archivo, Dela Gothic One, IM Fell English, Josefin Sans, League Gothic, Libre Ca
 ## Posters (s/, and the small copies in t/; a name without _s is the larger copy of the same poster)
 Stylised prints adapted from one photo of the same entry, matched by eye. Those from ShareAlike photos carry the same licence.
 
-- s/p_rio.webp (Rio de Janeiro): from g/rio_5.avif, Donatas Dabravolskas, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
-- s/m_himal_s.webp (Everest): from g/himal_5.avif, Pexels, Pexels License
-- s/e_socotra_s.webp (Socotra): from g/socotra_4.avif, Pexels, Pexels License
-- s/p_lencois.webp (Lençóis Maranhenses): from g/lencois_3.avif, Pexels, Pexels License
-- s/m_tokyo_s.webp (Shibuya, Tokyo): from g/tokyo_5.avif, Dick Thomas Johnson, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/)
-- s/e_gbr_s.webp (Great Barrier Reef): from g/gbr_4.avif, Pexels, Pexels License
-- s/p_torres.webp (Torres del Paine): from g/torres_5.avif, Pexels, Pexels License
-- s/e_venice_s.webp (Venice): from g/venice_5.avif, Wolfgang Moroder, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
-- s/d_nyc.webp (New York): from g/nyc_5.avif, Bradley Weber, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/)
-- s/p_palawan.webp (El Nido): from g/palawan_5.avif, Pexels, Pexels License
-- s/m_zhang_s.webp (Zhangjiajie): from g/zhang_1.avif, chensiyuan, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
-- s/e_iguazu_s.webp (Iguazú Falls): from g/iguazu_5.avif, Pexels, Pexels License
-- s/w_kyoto.webp (Kyoto): from g/kyoto_5.avif, Basile Morin, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
-- s/p_moraine.webp (Moraine Lake): from g/moraine_5.avif, Pexels, Pexels License
-- s/e_galapagos_s.webp (Galápagos Islands): from g/galapagos_5.avif, Pexels, Pexels License
-- s/m_atacama_s.webp (Atacama Desert): from g/atacama_5.avif, Pexels, Pexels License
-- s/p_uyuni.webp (Salar de Uyuni): from g/uyuni_1.avif, Kuroiniisan, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
-- s/m_antarctica_s.webp (Antarctic Peninsula): from g/antarctica_3.avif, CHK46, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
-- s/e_lauter_s.webp (Lauterbrunnen Valley): from g/lauter_5.avif, Pexels, Pexels License
-- s/p_napali.webp (Nā Pali Coast): from g/napali_5.avif, Pexels, Pexels License
-- s/e_perito_s.webp (Perito Moreno Glacier): from g/perito_4.avif, Luca Galuzzi, CC BY-SA 2.5 (https://creativecommons.org/licenses/by-sa/2.5)
-- s/p_namib.webp (Deadvlei): from g/namib_5.avif, Pexels, Pexels License
-- s/m_yosemite_s.webp (Yosemite Valley): from g/yosemite_1.avif, King of Hearts, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
-- s/e_raja_s.webp (Raja Ampat): from g/raja_4.avif, Pexels, Pexels License
-- s/p_dolo.webp (Dolomites): from g/dolo_5.avif, Pexels, Pexels License
-- s/w_halong.webp (Ha Long Bay): from g/halong_5.avif, Pexels, Pexels License
-- s/m_victoria_s.webp (Victoria Falls): from g/victoria_5.avif, Pexels, Pexels License
-- s/e_milford_s.webp (Milford Sound): from g/milford_5.avif, Pexels, Pexels License
-- s/p_grand.webp (Grand Canyon): from g/grand_5.avif, Pexels, Pexels License
-- s/m_angel_s.webp (Angel Falls): from g/angel_4.avif, Gabrielplopez, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
-- s/e_serengeti_s.webp (Serengeti): from g/serengeti_2.avif, Bjørn Christian Tørrissen, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
-- s/p_cape.webp (Cape Town): from g/cape_5.avif, Harvey Barrison, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/)
-- s/e_plitvice_s.webp (Plitvice Lakes): from g/plitvice_2.avif, Roman Bonnefoy ( Romanceor [parlons-en]). Feel, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
-- s/p_iceland.webp (Icelandic Highlands): from g/iceland_5.avif, Pexels, Pexels License
-- s/m_lofoten_s.webp (Lofoten): from g/lofoten_2.avif, Svein-Magne Tunli - tunliweb.no, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
-- s/e_okavango_s.webp (Okavango Delta): from g/okavango_1.avif, Diego Delso, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+- s/p_rio.webp (Rio de Janeiro): from a photo by Donatas Dabravolskas, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:Sugarloaf_Sunrise_2.jpg
+- s/m_himal_s.webp (Everest): from a photo by Pexels, Pexels License, https://www.pexels.com/photo/6642124/
+- s/e_socotra_s.webp (Socotra): from a photo by Pexels, Pexels License, https://www.pexels.com/photo/16007577/
+- s/p_lencois.webp (Lençóis Maranhenses): from a photo by Pexels, Pexels License, https://www.pexels.com/photo/27696874/
+- s/m_tokyo_s.webp (Shibuya, Tokyo): from a photo by Dick Thomas Johnson, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), https://commons.wikimedia.org/wiki/File:Shibuya_Scramble_Square_Shibuya_Crossing_(49997638992).jpg
+- s/e_gbr_s.webp (Great Barrier Reef): from a photo by Pexels, Pexels License, https://www.pexels.com/photo/15206547/
+- s/p_torres.webp (Torres del Paine): from a photo by Pexels, Pexels License, https://www.pexels.com/photo/17324478/
+- s/e_venice_s.webp (Venice): from a photo by Wolfgang Moroder, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), https://commons.wikimedia.org/wiki/File:Canal_Grande_Chiesa_della_Salute_e_Dogana_dal_ponte_dell_Accademia.jpg
+- s/d_nyc.webp (New York): from a photo by Bradley Weber, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), https://commons.wikimedia.org/wiki/File:Empire_State_Building_(40195599683).jpg
+- s/p_palawan.webp (El Nido): from a photo by Pexels, Pexels License, https://www.pexels.com/photo/1076240/
+- s/m_zhang_s.webp (Zhangjiajie): from a photo by chensiyuan, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:1_tianzishan_wulingyuan_zhangjiajie_2012.jpg
+- s/e_iguazu_s.webp (Iguazú Falls): from a photo by Pexels, Pexels License, https://www.pexels.com/photo/3672776/
+- s/w_kyoto.webp (Kyoto): from a photo by Basile Morin, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:Yasaka-dori_early_morning_with_street_lanterns_and_the_Tower_of_Yasaka_(Hokan-ji_Temple),_Kyoto,_Japan.jpg
+- s/p_moraine.webp (Moraine Lake): from a photo by Pexels, Pexels License, https://www.pexels.com/photo/417074/
+- s/e_galapagos_s.webp (Galápagos Islands): from a photo by Pexels, Pexels License, https://www.pexels.com/photo/26935398/
+- s/m_atacama_s.webp (Atacama Desert): from a photo by Pexels, Pexels License, https://www.pexels.com/photo/8150274/
+- s/p_uyuni.webp (Salar de Uyuni): from a photo by Kuroiniisan, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Salar_de_Uyuni_2013.jpg
+- s/m_antarctica_s.webp (Antarctic Peninsula): from a photo by CHK46, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Unas_tits_2014.jpg
+- s/e_lauter_s.webp (Lauterbrunnen Valley): from a photo by Pexels, Pexels License, https://www.pexels.com/photo/14529749/
+- s/p_napali.webp (Nā Pali Coast): from a photo by Pexels, Pexels License, https://www.pexels.com/photo/2559936/
+- s/e_perito_s.webp (Perito Moreno Glacier): from a photo by Luca Galuzzi, CC BY-SA 2.5 (https://creativecommons.org/licenses/by-sa/2.5), https://commons.wikimedia.org/wiki/File:Perito_Moreno_Glacier_Patagonia_Argentina_Luca_Galuzzi_2005.JPG
+- s/p_namib.webp (Deadvlei): from a photo by Pexels, Pexels License, https://www.pexels.com/photo/26968203/
+- s/m_yosemite_s.webp (Yosemite Valley): from a photo by King of Hearts, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Washburn_Point_Yosemite_August_2013_003.jpg
+- s/e_raja_s.webp (Raja Ampat): from a photo by Pexels, Pexels License, https://www.pexels.com/photo/32157316/
+- s/p_dolo.webp (Dolomites): from a photo by Pexels, Pexels License, https://www.pexels.com/photo/20627771/
+- s/w_halong.webp (Ha Long Bay): from a photo by Pexels, Pexels License, https://www.pexels.com/photo/28356818/
+- s/m_victoria_s.webp (Victoria Falls): from a photo by Pexels, Pexels License, https://www.pexels.com/photo/23232507/
+- s/e_milford_s.webp (Milford Sound): from a photo by Pexels, Pexels License, https://www.pexels.com/photo/870711/
+- s/p_grand.webp (Grand Canyon): from a photo by Pexels, Pexels License, https://www.pexels.com/photo/17087015/
+- s/m_angel_s.webp (Angel Falls): from a photo by Gabrielplopez, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Auyantepuy.JPG
+- s/e_serengeti_s.webp (Serengeti): from a photo by Bjørn Christian Tørrissen, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Serengeti-Landscape-2012.JPG
+- s/p_cape.webp (Cape Town): from a photo by Harvey Barrison, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), https://commons.wikimedia.org/wiki/File:Cape_Town_2012_05_12_0333_(7179905343).jpg
+- s/e_plitvice_s.webp (Plitvice Lakes): from a photo by Roman Bonnefoy ( Romanceor [parlons-en]). Feel, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Waterfall_in_plitvicka_romanceor_3.jpg
+- s/p_iceland.webp (Icelandic Highlands): from a photo by Pexels, Pexels License, https://www.pexels.com/photo/29053374/
+- s/m_lofoten_s.webp (Lofoten): from a photo by Svein-Magne Tunli - tunliweb.no, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Reine_lofoten_tunliweb_032.jpg
+- s/e_okavango_s.webp (Okavango Delta): from a photo by Diego Delso, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Traves%C3%ADa_del_delta_del_Okavango_en_makoro,_Botsuana,_2018-08-01,_DD_22.jpg
 
 - cover.webp: strips of the Rio de Janeiro, Kyoto, Salar de Uyuni, Socotra, New York, Deadvlei and Everest posters above. CC BY-SA 4.0, because the Kyoto poster is.
 
-## Photos (g/)
+## Photos
 
-- g/rio_1.avif: Corcovado, the bay and Sugarloaf. Rafael Rabello de Barros, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Cidade_Maravilhosa.jpg
-- g/rio_2.avif: Sugarloaf from Urca hill. Raphael de Siqueira Ferreira, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Pao-de-acucar-2.jpg
-- g/rio_3.avif: The cable car. Hiroki Ogawa, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), https://commons.wikimedia.org/wiki/File:P%C3%A3o_de_A%C3%A7ucar_Rio_de_Janeiro_Brazil_-_panoramio_-_Hiroki_Ogawa_(cropped).jpg
-- g/rio_4.avif: Barra da Tijuca and the coast to the west. Barrazine da Barra, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), https://commons.wikimedia.org/wiki/File:Barra_Panorama.jpg
-- g/rio_5.avif: Sunrise over Sugarloaf. Donatas Dabravolskas, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:Sugarloaf_Sunrise_2.jpg
-- g/himal_1.avif: Ama Dablam, 6,812 m, above the trail. Vyacheslav Argenberg, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), https://commons.wikimedia.org/wiki/File:Himalayas,_Ama_Dablam,_Nepal.jpg
-- g/himal_2.avif: Gokyo and its lake. Vyacheslav Argenberg, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), https://commons.wikimedia.org/wiki/File:Gokyo_Ri_summit,_Gokyo_Lake,_Nepal,_Himalayas.jpg
-- g/himal_3.avif: Base Camp in bad weather. Daniel Oberhaus, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Everest_Base_Camp_on_a_Stormy_Day.jpg
-- g/himal_4.avif: An avalanche below the peak. Chagai at English Wikipedia, Public domain, https://commons.wikimedia.org/wiki/File:Avalanche_on_Everest.jpg
-- g/himal_5.avif: Everest, Himalaya, Nepal. Pexels, Pexels License, https://www.pexels.com/photo/6642124/
-- g/socotra_1.avif: Dragon's blood trees. Rod Waddington, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), https://commons.wikimedia.org/wiki/File:Dragons_Blood_Tree,_Socotra_Island_(10941931846).jpg
-- g/socotra_2.avif: The beach at Qalansiyah. Hexli98, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), https://commons.wikimedia.org/wiki/File:Sokotra.JPG
-- g/socotra_3.avif: The great dune at Arher. Email4mobile, Public domain, https://commons.wikimedia.org/wiki/File:Socotra_-Ar'ar.JPG
-- g/socotra_4.avif: Socotra, Yemen. Pexels, Pexels License, https://www.pexels.com/photo/16007577/
-- g/lencois_1.avif: Lagoons between the dunes. Julius Dadalti, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Len%C3%A7%C3%B3is_Maranhenses_2018.jpg
-- g/lencois_2.avif: Evening light on the sand. Paulo Cattelan, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Parque_Nacional_dos_Len%C3%A7%C3%B3is_Maranhenses_Paulo_Cattelan_(03).jpg
-- g/lencois_3.avif: Lençóis Maranhenses, Brazil. Pexels, Pexels License, https://www.pexels.com/photo/27696874/
-- g/tokyo_1.avif: The crossing at street level. Benh LIEU SONG, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), https://commons.wikimedia.org/wiki/File:Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg
-- g/tokyo_2.avif: Takeshita Street in Harajuku. Intforce, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Takeshita_Street_in_December_2018.jpg
-- g/tokyo_3.avif: Shinjuku's towers, with Mount Fuji behind. Morio, GFDL (http://www.gnu.org/copyleft/fdl.html), https://commons.wikimedia.org/wiki/File:Skyscrapers_of_Shinjuku_2009_January.jpg
-- g/tokyo_4.avif: The stone bridge of the Imperial Palace. Kakidai, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:024_Seimon_Ishibashi_2.jpg
-- g/tokyo_5.avif: The crossing from above. Dick Thomas Johnson, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), https://commons.wikimedia.org/wiki/File:Shibuya_Scramble_Square_Shibuya_Crossing_(49997638992).jpg
-- g/gbr_1.avif: Corals on Flynn Reef, near Cairns. Toby Hudson, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Coral_Outcrop_Flynn_Reef.jpg
-- g/gbr_2.avif: The edge of the reef from a helicopter. Sarah_Ackerman, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), https://commons.wikimedia.org/wiki/File:Amazing_Great_Barrier_Reef_1.jpg
-- g/gbr_3.avif: Lady Elliot Island, above and below the surface. Holobionics, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Lady_Elliot_Island_Lighthouse_and_Coral_Reef.jpg
-- g/gbr_4.avif: Great Barrier Reef, Australia. Pexels, Pexels License, https://www.pexels.com/photo/15206547/
-- g/torres_1.avif: The Cuernos del Paine at sunrise, from Lake Pehoé. Pedro Szekely, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), https://commons.wikimedia.org/wiki/File:Cuernos_del_Paine_in_Torres_del_Paine_National_Park.jpg
-- g/torres_2.avif: A guanaco, the wild relative of the llama. Mirko Thiessen, CC BY-SA 2.5 (https://creativecommons.org/licenses/by-sa/2.5), https://commons.wikimedia.org/wiki/File:Guanako_TDP.jpg
-- g/torres_3.avif: Crevasses inside Grey Glacier. Stch2022, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), https://commons.wikimedia.org/wiki/File:Deep_blue_cracks_form_crevasses_within_the_Grey_Glacier_in_southern_Patagonia_Argentina_2024.jpg
-- g/torres_4.avif: Pumas hunt guanaco across the park's open slopes. Wolves201, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Torres_del_Paine_puma_JF2.jpg
-- g/torres_5.avif: Torres del Paine, Chile. Pexels, Pexels License, https://www.pexels.com/photo/17324478/
-- g/venice_1.avif: The Grand Canal from the Rialto Bridge. chensiyuan, GFDL (http://www.gnu.org/copyleft/fdl.html), https://commons.wikimedia.org/wiki/File:1_venice_grand_canal_rialto_bridge_2012.jpg
-- g/venice_2.avif: The front of St Mark's Basilica. Zairon, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Venezia_Basilica_di_San_Marco_Fassade_2.jpg
-- g/venice_3.avif: Gondolas on the Grand Canal. Peter K Burian, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Gondola_convoy,_Grand_Canal,_Venice.jpg
-- g/venice_4.avif: Gold mosaics inside St Mark's. Tony Hisgett, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), https://commons.wikimedia.org/wiki/File:St_Marks_Basilica_Ceiling_2_(7236759984).jpg
-- g/venice_5.avif: Santa Maria della Salute. Wolfgang Moroder, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), https://commons.wikimedia.org/wiki/File:Canal_Grande_Chiesa_della_Salute_e_Dogana_dal_ponte_dell_Accademia.jpg
-- g/nyc_1.avif: Central Park from the air. Anthony Quintano, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), https://commons.wikimedia.org/wiki/File:Global_Citizen_Festival_Central_Park_New_York_City_from_NYonAir_(15351915006).jpg
-- g/nyc_2.avif: A steel eagle on the Chrysler Building. Rev Stan, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), https://commons.wikimedia.org/wiki/File:Chrysler_building_detail.jpg
-- g/nyc_3.avif: The cables of the Brooklyn Bridge. Jim.henderson, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), https://commons.wikimedia.org/wiki/File:Spiderweb_BB_jeh.jpg
-- g/nyc_4.avif: The Chrysler lobby. Tony Hisgett, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), https://commons.wikimedia.org/wiki/File:Chrysler_Building_Lobby_2.jpg
-- g/nyc_5.avif: The Empire State Building at sunset. Bradley Weber, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), https://commons.wikimedia.org/wiki/File:Empire_State_Building_(40195599683).jpg
-- g/palawan_1.avif: The Big Lagoon. nennnn, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), https://commons.wikimedia.org/wiki/File:El_Nido_Palawan_Big_Lagoon.jpg
-- g/palawan_2.avif: The mouth of the underground river. Jessartcam, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Palawan_Underground_river.jpg
-- g/palawan_3.avif: Corong Corong beach. Vyacheslav Argenberg, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), https://commons.wikimedia.org/wiki/File:Corong_Corong_Beach,_Coconut_palm_trees,_El_Nido,_Palawan_Island,_Philippines.jpg
-- g/palawan_4.avif: Kayangan Lake on Coron, a ferry ride north. Theglennpalacio, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Kayangan_Lake,_Coron_-_Palawan.jpg
-- g/palawan_5.avif: El Nido, Palawan, Philippines. Pexels, Pexels License, https://www.pexels.com/photo/1076240/
-- g/zhang_1.avif: The pillars from Tianzi Mountain. chensiyuan, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:1_tianzishan_wulingyuan_zhangjiajie_2012.jpg
-- g/zhang_2.avif: Heavenly Soldiers, in mist. 太假真人, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:%E2%80%9C%E5%A4%A9%E5%85%B5%E5%A4%A9%E5%B0%86%E2%80%9D%E7%9F%B3%E6%9F%B1.jpg
-- g/zhang_3.avif: The stream along the valley floor. Majavar, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:ZhangJiaJie_River_1.jpg
-- g/zhang_4.avif: Zhangjiajie, China. Pexels, Pexels License, https://www.pexels.com/photo/26771367/
-- g/iguazu_1.avif: The horseshoe from the air. Mariordo (Mario Roberto Durán Ortiz), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Aerial_Foz_de_Igua%C3%A7u_26_Nov_2005.jpg
-- g/iguazu_2.avif: The lip of the falls. Ron Van Oers, CC BY-SA 3.0 igo (https://creativecommons.org/licenses/by-sa/3.0/igo/deed.en), https://commons.wikimedia.org/wiki/File:Iguazu_National_Park-109974.jpg
-- g/iguazu_3.avif: A coati. They will go for your lunch. Albasmalko, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), https://commons.wikimedia.org/wiki/File:Coat%C3%AD_del_Parque_Nacional_Iguaz%C3%BA.JPG
-- g/iguazu_4.avif: A plush-crested jay in the forest. Ron Van Oers, CC BY-SA 3.0 igo (https://creativecommons.org/licenses/by-sa/3.0/igo/deed.en), https://commons.wikimedia.org/wiki/File:Iguazu_National_Park-109972.jpg
-- g/iguazu_5.avif: Iguazú Falls, Argentina and Brazil. Pexels, Pexels License, https://www.pexels.com/photo/3672776/
-- g/kyoto_1.avif: The gates of Fushimi Inari. Luka Peternel, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Fushimi-Inari-Shrine-Senbon-Torii-2018-Luka-Peternel.jpg
-- g/kyoto_2.avif: Kinkaku-ji, the Golden Pavilion. Ray in Manila, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), https://commons.wikimedia.org/wiki/File:Kinkakuji_(Golden_Pavilion),_Kyoto,_Japan_-_34036736784.jpg
-- g/kyoto_3.avif: Kiyomizu-dera in November. Martin Falbisoner, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Kiyomizu-dera,_Kyoto,_November_2016_-02.jpg
-- g/kyoto_4.avif: Lanterns in the old streets. Sergiy Galyonkin, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), https://commons.wikimedia.org/wiki/File:Streets_of_Kyoto_(52411757065).jpg
-- g/kyoto_5.avif: Yasaka Pagoda, early morning. Basile Morin, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:Yasaka-dori_early_morning_with_street_lanterns_and_the_Tower_of_Yasaka_(Hokan-ji_Temple),_Kyoto,_Japan.jpg
-- g/moraine_1.avif: Canoes at the dock. WikiPedant, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Moraine_Lake_Alberta_Canada_canoe_docks.jpg
-- g/moraine_2.avif: The lake in May, still half frozen. Luka Peternel, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Moraine-Lake-2019-reflection-Luka-Peternel.jpg
-- g/moraine_3.avif: The valley from the summit of Mount Temple. Khoshhat, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:.Moraine_Lake_&_Mount_Fay_seen_from_Mount_Temple_Summit.jpg
-- g/moraine_4.avif: Driftwood at the outlet. NingChien, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Moraine_Lake_in_Banff_National_Park_with_floating_woods.jpg
-- g/moraine_5.avif: Moraine Lake, Canada. Pexels, Pexels License, https://www.pexels.com/photo/417074/
-- g/galapagos_1.avif: Pinnacle Rock on Bartolomé. Pedro Szekely, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), https://commons.wikimedia.org/wiki/File:Galapagos_(47395199751).jpg
-- g/galapagos_2.avif: A marine iguana on Española, in breeding colours. Benjamint444, GFDL 1.2 (http://www.gnu.org/licenses/old-licenses/fdl-1.2.html), https://commons.wikimedia.org/wiki/File:Marine-Iguana-Espanola.jpg
-- g/galapagos_3.avif: A giant tortoise on Santa Cruz. David Adam Kess, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Gigantic_Turtle_on_the_Island_of_Santa_Cruz_in_the_Galapagos.JPG
-- g/galapagos_4.avif: A blue-footed booby. kuhnmi, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), https://commons.wikimedia.org/wiki/File:Blue_Footed_Booby_(49403693068).jpg
-- g/galapagos_5.avif: Galápagos Islands, Ecuador. Pexels, Pexels License, https://www.pexels.com/photo/26935398/
-- g/atacama_1.avif: The Milky Way over an antenna of the ALMA observatory. ESO/B. Tafreshi (twanight.org), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), https://commons.wikimedia.org/wiki/File:ALMA_and_the_centre_of_the_Milky_Way.jpg
-- g/atacama_2.avif: The desert in flower after rain in 2010. Joselyn Anfossi Mardones, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), https://commons.wikimedia.org/wiki/File:Desierto_florido_2010.jpg
-- g/atacama_3.avif: El Tatio before sunrise. Diego Delso, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:G%C3%A9iseres_del_Tatio,_Atacama,_Chile,_2016-02-01,_DD_01-02_HDR.JPG
-- g/atacama_4.avif: The Amphitheatre in Valle de la Luna. Diego Delso, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Anfiteatro,_Valle_de_la_Luna,_San_Pedro_de_Atacama,_Chile,_2016-02-01,_DD_176-178_HDR.JPG
-- g/atacama_5.avif: Atacama Desert, Chile. Pexels, Pexels License, https://www.pexels.com/photo/8150274/
-- g/uyuni_1.avif: Sunset on a few centimetres of water. Kuroiniisan, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Salar_de_Uyuni_2013.jpg
-- g/uyuni_2.avif: Giant cacti on Incahuasi Island. Unknown author, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), https://commons.wikimedia.org/wiki/File:FishIslandSalarUyuni.jpg
-- g/uyuni_3.avif: Salt scraped into cones to dry. Luca Galuzzi (Lucag), CC BY-SA 2.5 (https://creativecommons.org/licenses/by-sa/2.5), https://commons.wikimedia.org/wiki/File:Piles_of_Salt_Salar_de_Uyuni_Bolivia_Luca_Galuzzi_2006_a.jpg
-- g/uyuni_4.avif: James's flamingo, on the lagoons to the south. Iain and Sarah, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), https://commons.wikimedia.org/wiki/File:James_Flamingo.jpg
-- g/uyuni_5.avif: Salar de Uyuni, Bolivia. Pexels, Pexels License, https://www.pexels.com/photo/30929499/
-- g/antarctica_1.avif: Gentoo penguins with chicks on Wiencke Island. Liam Quinn, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), https://commons.wikimedia.org/wiki/File:Pygoscelis_papua_-Jougla_Point,_Wiencke_Island,_Palmer_Archipelago_-adults_and_chicks-8.jpg
-- g/antarctica_2.avif: Icebergs in the Lemaire Channel. Liam Quinn, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), https://commons.wikimedia.org/wiki/File:Icebergs_in_the_Lemaire_Channel,_Antarctica.jpg
-- g/antarctica_3.avif: The Una Peaks at the channel's entrance. CHK46, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Unas_tits_2014.jpg
-- g/antarctica_4.avif: Adélie penguins on drifting ice. PaoMic, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Ad%C3%A9lie_penguins_in_Antarctica,_Antarctic_Peninsula.JPEG
-- g/antarctica_5.avif: The Lemaire Channel. Murray Foubister, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), https://commons.wikimedia.org/wiki/File:0I7A6635-Pano_(25977693506).jpg
-- g/lauter_1.avif: The village under Staubbach, the fall that Goethe wrote about in 1779. chensiyuan, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:1_lauterbrunnen_valley_2012b.jpg
-- g/lauter_2.avif: The valley from Männlichen. Weasel707, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:LauterbrunnenValley.jpg
-- g/lauter_3.avif: The Corkscrew, inside Trümmelbach. Kevin Hadley, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Trummelbach_Falls,_Corkscrew.jpg
-- g/lauter_4.avif: Looking down from the cable car. Jmblanco74, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Lauterbrunnen_valley.jpg
-- g/lauter_5.avif: Lauterbrunnen Valley, Switzerland. Pexels, Pexels License, https://www.pexels.com/photo/14529749/
-- g/napali_1.avif: Kalalau Valley from the lookout. Dcrjsr, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), https://commons.wikimedia.org/wiki/File:NaPali_overlook_Kalalau_Valley.jpg
-- g/napali_2.avif: The cliffs from the water. MEBurkhart, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Na_Pali_Coast.jpg
-- g/napali_3.avif: Hanakāpīʻai Falls. Derangedtaco, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:DerangedTaco-Kauai143.jpg
-- g/napali_4.avif: Honopū, from the air. en:User:Justforasecond, CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/), https://commons.wikimedia.org/wiki/File:Na_pali.jpg
-- g/napali_5.avif: Nā Pali Coast, Hawaii, United States. Pexels, Pexels License, https://www.pexels.com/photo/2559936/
-- g/perito_1.avif: A meltwater cave at the edge of the ice. Martin St-Amant (S23678), CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:153_-_Glacier_Perito_Moreno_-_Grotte_glaciaire_-_Janvier_2010.jpg
-- g/perito_2.avif: A guided group crossing the glacier. Gedankenstuecke@VicunaUploader, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Los_Glaciares_-_Glaciar_Perito_Moreno_008.jpg
-- g/perito_3.avif: The whole front, seen from the walkways. Makelelecba, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Perito_Moreno_Glacier_panorama.jpg
-- g/perito_4.avif: Perito Moreno Glacier, Argentina. Luca Galuzzi, CC BY-SA 2.5 (https://creativecommons.org/licenses/by-sa/2.5), https://commons.wikimedia.org/wiki/File:Perito_Moreno_Glacier_Patagonia_Argentina_Luca_Galuzzi_2005.JPG
-- g/namib_1.avif: Deadvlei from the air, shut in by dunes. Olga Ernst &amp; Hp.Baumeler, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Deadvlei_Vogelperspektive.jpg
-- g/namib_2.avif: A gemsbok. Thomas Schoch, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Oryx_Gazella_Namib_Desert.jpg
-- g/namib_3.avif: Welwitschia, a plant found only in the Namib. Thomas Schoch, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Welwitschia_mirabilis(2).jpg
-- g/namib_4.avif: Dune 45, the easy one to climb. Harald Süpfle, CC BY-SA 2.5 (https://creativecommons.org/licenses/by-sa/2.5), https://commons.wikimedia.org/wiki/File:D%C3%BCne_45_Sossusvlei.JPG
-- g/namib_5.avif: Deadvlei, Namibia. Pexels, Pexels License, https://www.pexels.com/photo/26968203/
-- g/yosemite_1.avif: Half Dome from Washburn Point. King of Hearts, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Washburn_Point_Yosemite_August_2013_003.jpg
-- g/yosemite_2.avif: El Capitan and the Merced River. King of Hearts, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Valley_View_Yosemite_August_2013_002.jpg
-- g/yosemite_3.avif: Yosemite Falls and Half Dome in winter. Bryce Edwards, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), https://commons.wikimedia.org/wiki/File:Yosemite_Falls_and_Half_Dome.jpg
-- g/yosemite_4.avif: The southwest face of El Capitan. Little Mountain 5, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:El_Capitan_2009.jpg
-- g/yosemite_5.avif: Yosemite Valley, United States. Pexels, Pexels License, https://www.pexels.com/photo/29672606/
-- g/raja_1.avif: The reef off Piaynemo. Rizalubun, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Pulau_Piaynemo,_Raja_Ampat.jpg
-- g/raja_2.avif: A pygmy seahorse, smaller than a fingernail. ayub mooduto, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Raja_Ampat_Santa_Claus_Pygmy_Seahorse.jpg
-- g/raja_3.avif: Damselfish over staghorn coral. Hulivili Pro-Mitglied, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), https://commons.wikimedia.org/wiki/File:Raja_Ampat_1.jpg
-- g/raja_4.avif: Raja Ampat, Indonesia. Pexels, Pexels License, https://www.pexels.com/photo/32157316/
-- g/dolo_1.avif: Tre Cime di Lavaredo. Daniele Bonaldo, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Tre_cime_di_Lavaredo.jpg
-- g/dolo_2.avif: Sassolungo in the last light. Wolfgang Moroder, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Saslonch_udu_da_Mont_de_Seuc.jpg
-- g/dolo_3.avif: Alpe di Siusi under heavy cloud. Dreamy Pixel, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), https://commons.wikimedia.org/wiki/File:Dark_and_gloomy_atmosphere_at_Alpe_di_Siusi_in_italian_Dolomites.jpg
-- g/dolo_4.avif: The Vajolet Towers. Vincenzo Gianferrari Pini, CC BY-SA 2.5 it (https://creativecommons.org/licenses/by-sa/2.5/it/deed.en), https://commons.wikimedia.org/wiki/File:Torri_del_Vaiolet.JPG
-- g/dolo_5.avif: Dolomites, Italy. Pexels, Pexels License, https://www.pexels.com/photo/20627771/
-- g/halong_1.avif: The bay from above. Taewangkorea, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Ha_Long_Bay_in_2019.jpg
-- g/halong_2.avif: Inside Sửng Sốt, the Surprise Cave. YangChen(TW), CC BY 2.0 (https://creativecommons.org/licenses/by/2.0), https://commons.wikimedia.org/wiki/File:Hang_s%E1%BB%ADng_s%E1%BB%91t_(41120154705).jpg
-- g/halong_3.avif: The floating village of Cái Bèo. Saaremees, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Lang_Chai_Floating_Village-Halong_Bay_Vietnam-Andres_Larin.jpg
-- g/halong_4.avif: Karst towers in fog. Vyacheslav Argenberg, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), https://commons.wikimedia.org/wiki/File:Halong_Bay,_Rock_formations_in_fog.jpg
-- g/halong_5.avif: Limestone islands on the bay. Pexels, Pexels License, https://www.pexels.com/photo/28356818/
-- g/victoria_1.avif: The river spreads out, then vanishes into one crack. lumoplank, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), https://commons.wikimedia.org/wiki/File:Victoria_Falls_-_VicFalls3456.jpg
-- g/victoria_2.avif: The First Gorge from the Zambian side. Diego Delso, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Cataratas_Victoria,_Zambia-Zimbabue,_2018-07-27,_DD_36-43_PAN.jpg
-- g/victoria_3.avif: Sunrise behind the Main Falls. lumoplank, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), https://commons.wikimedia.org/wiki/File:Victoria_Falls_-_VicFalls3464.jpg
-- g/victoria_4.avif: The 1905 bridge across the gorge. lumoplank, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), https://commons.wikimedia.org/wiki/File:Victoria_Falls_-_VicFalls3484.jpg
-- g/victoria_5.avif: Victoria Falls, Zambia and Zimbabwe. Pexels, Pexels License, https://www.pexels.com/photo/23232507/
-- g/milford_1.avif: A tour boat under one of the permanent falls. Bernard Spragg. NZ, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), https://commons.wikimedia.org/wiki/File:Cruising_on_Milford_Sound;_2014.jpg
-- g/milford_2.avif: Mitre Peak from the shore. Bernard Spragg. NZ, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en), https://commons.wikimedia.org/wiki/File:Milford_Sound_NZ._(16944937040).jpg
-- g/milford_3.avif: Beech forest and moss in Fiordland. Michal Klajban, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Kepler_Track,_New_Zealand_(80).JPG
-- g/milford_4.avif: The Milford Road, east of the Homer Tunnel. MSeses, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:New_Zealand_Milford_Sound_Road.jpg
-- g/milford_5.avif: Milford Sound, New Zealand. Pexels, Pexels License, https://www.pexels.com/photo/870711/
-- g/grand_1.avif: Sunset from Cape Royal on the North Rim. Claytondodge9, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Cape_Royal_Sunset.jpg
-- g/grand_2.avif: Horseshoe Bend, upstream near Page. Thomas Wolf, www.foto-tw.de, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Grand_Canyon_Horseshoe_Bend.jpg
-- g/grand_3.avif: The South Rim under snow. Pescaiolo, Public domain, https://commons.wikimedia.org/wiki/File:GrandCanyonWinter2008.JPG
-- g/grand_4.avif: A California condor. They were brought back here from near extinction. Christian Mehlführer, User:Chmehl, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Californian_Condor_50_MC.jpg
-- g/grand_5.avif: Grand Canyon, United States. Pexels, Pexels License, https://www.pexels.com/photo/17087015/
-- g/angel_1.avif: Dragon Falls, ten kilometres south on the same tepui. Heribert Dezeo, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Salto_Chur%C3%BAn_Mer%C3%BA.JPG
-- g/angel_2.avif: Kukenán, another tepui, at sunset. Paolo Costa Baldi, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Kukenan_Tepuy_at_Sunset.jpg
-- g/angel_3.avif: The wall of Mount Roraima. Carlos Santos, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Pared_de_Roraima.jpg
-- g/angel_4.avif: Auyán-tepui. Gabrielplopez, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Auyantepuy.JPG
-- g/serengeti_1.avif: Wildebeest crossing the Mara River. Charles J. Sharp, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Western_white-bearded_wildebeest_(Connochaetes_taurinus_mearnsi)_Mara_River_crossing_2c.jpg
-- g/serengeti_2.avif: An acacia on the central plains. Bjørn Christian Tørrissen, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Serengeti-Landscape-2012.JPG
-- g/serengeti_3.avif: Morning on the river. Stefan Swanepoel, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Serengeti_-_Stefan_Swanepoel.jpg
-- g/serengeti_4.avif: Elephants in the park. Mario Falcetti, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), https://commons.wikimedia.org/wiki/File:Tanzania-_Serengeti_National_Park-_elefante.jpg
-- g/serengeti_5.avif: Serengeti, Tanzania. Timothy A. Gonsalves, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Herd_Wildebeest_Mara_Bank_Serengeti_Nov26_A7R_07193.jpg
-- g/cape_1.avif: Bo-Kaap, under the mountain. SkyPixels, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Boe-Kaap_(cropped_3).jpg
-- g/cape_2.avif: The tablecloth of cloud coming over the edge. KodachromeFan, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Cape_Town,_Table_Mountain,_Table_Cloth.jpg
-- g/cape_3.avif: African penguins at Boulders Beach. Olga Ernst, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Boulders_Beach_Suedafrika.jpg
-- g/cape_4.avif: Camps Bay and the Twelve Apostles. Der Berzerker, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0), https://commons.wikimedia.org/wiki/File:Camps_bay_(53460319478)_(cropped).jpg
-- g/cape_5.avif: Table Mountain. Harvey Barrison, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), https://commons.wikimedia.org/wiki/File:Cape_Town_2012_05_12_0333_(7179905343).jpg
-- g/plitvice_1.avif: The boardwalk across the lower lakes. Zysko serhii, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:View_of_the_path_in_the_canyon.jpg
-- g/plitvice_2.avif: Water finding its way through moss. Roman Bonnefoy ( Romanceor [parlons-en]). Feel, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Waterfall_in_plitvicka_romanceor_3.jpg
-- g/plitvice_3.avif: A cascade between two lakes. Zysko serhii, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:View_in_Plitvice_Lakes_National_Park.jpg
-- g/plitvice_4.avif: The Milka Trnina cascades. Bunker, Public domain, https://commons.wikimedia.org/wiki/File:Plitvice_Lakes_03.JPG
-- g/plitvice_5.avif: Plitvice Lakes, Croatia. Pexels, Pexels License, https://www.pexels.com/photo/17188477/
-- g/iceland_1.avif: Bands of rhyolite at Landmannalaugar. Pjt56, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Landmannalaugar-pjt.jpg
-- g/iceland_2.avif: Steam below Háalda. David Karnå, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), https://commons.wikimedia.org/wiki/File:Vondugil_and_H%C3%A1alda_20090721.jpg
-- g/iceland_3.avif: Obsidian lava beside the camp. David Karnå, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), https://commons.wikimedia.org/wiki/File:Landmannalaugar_camp_site_20100721.jpg
-- g/iceland_4.avif: Þórsmörk, at the end of the trail. David Karnå, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), https://commons.wikimedia.org/wiki/File:%C3%9E%C3%B3rsm%C3%B6rk_from_Valahn%C3%BAksb%C3%B3l_20090607.jpg
-- g/iceland_5.avif: Icelandic Highlands, Iceland. Pexels, Pexels License, https://www.pexels.com/photo/29053374/
-- g/lofoten_1.avif: Reine and its islands from Reinebringen. Lukas Beck, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), https://commons.wikimedia.org/wiki/File:Moskenes_Reinebringen_lub_2025-07-21_img09_Aussicht.jpg
-- g/lofoten_2.avif: Reine in winter. Svein-Magne Tunli - tunliweb.no, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Reine_lofoten_tunliweb_032.jpg
-- g/lofoten_3.avif: Rorbuer on the shore. Gerd Eichmann, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Reine-38-2019-gje.jpg
-- g/lofoten_4.avif: The bridges between Hamnøy and Reine in June. Ximonic (Simo Räsänen), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Hamn%C3%B8ya,_Topp%C3%B8ya,_Olenils%C3%B8ya_and_other_islands_of_Reinefjorden_in_Moskenes,_Nordland,_Norway,_2022_June.jpg
-- g/lofoten_5.avif: Lofoten, Norway. Pexels, Pexels License, https://www.pexels.com/photo/17684827/
-- g/okavango_1.avif: A poler on the floodwater. Diego Delso, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Traves%C3%ADa_del_delta_del_Okavango_en_makoro,_Botsuana,_2018-08-01,_DD_22.jpg
-- g/okavango_2.avif: A cheetah at sunset. Arturo de Frias Marques, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Cheetah_at_Sunset.jpg
-- g/okavango_3.avif: Channels, islands and lagoons from the air. Diego Delso, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_del_delta_del_Okavango,_Botsuana,_2018-08-01,_DD_32.jpg
-- g/okavango_4.avif: A storm over Moremi. Hp.Baumeler, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Okavangodelta_Xakanaxa.jpg
-- g/okavango_5.avif: The delta in August. Diego Delso, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_del_delta_del_Okavango,_Botsuana,_2018-08-01,_DD_26.jpg
+170 photos are on Pexels under the Pexels License (https://www.pexels.com/license/), which allows free use and asks for no credit. They are credited anyway, and shown from Pexels own image server. Each one was checked on its own page on 26 December 2026.
+
+- Rio de Janeiro: Sunset over the hills of Rio. Joao Ricardo Januzzi, https://www.pexels.com/photo/sunset-over-hills-on-sea-shore-9229104/
+- Rio de Janeiro: The bay and Sugarloaf. Danilo Marcelino, https://www.pexels.com/photo/seaside-city-architecture-11051182/
+- Rio de Janeiro: Houses above the beach. Elaine - A Brasileira, https://www.pexels.com/photo/stunning-aerial-view-of-rio-de-janeiro-s-coastline-28499222/
+- Rio de Janeiro: A sailing boat passing Sugarloaf. Arnaldo Silva, https://www.pexels.com/photo/sailboat-sailing-near-town-on-sea-coast-in-brazil-18337868/
+- Rio de Janeiro: The shore at Vidigal. Daniel Wander, https://www.pexels.com/photo/seashore-of-rio-de-janeiro-11047755/
+- Everest: Everest at sunrise. Tom fly, https://www.pexels.com/photo/majestic-mount-everest-at-sunrise-31410274/
+- Everest: Everest and Nuptse. Prabin Sunar, https://www.pexels.com/photo/snow-covered-peaks-of-the-himalayas-20839113/
+- Everest: Everest from the Nepal side. Prabin Sunar, https://www.pexels.com/photo/mount-everest-in-snow-20839111/
+- Everest: Prayer flags on the trail, with Everest behind. Marina Zvada, https://www.pexels.com/photo/majestic-mount-everest-through-vibrant-prayer-flags-28625167/
+- Everest: First light on a peak above Dingboche. Prabin Sunar, https://www.pexels.com/photo/sunlight-illuminating-mountain-peak-20824634/
+- Socotra: Dragon's blood trees. Matteo Milan, https://www.pexels.com/photo/landscape-of-dracaena-dragon-trees-and-mountains-in-the-background-16007577/
+- Socotra: Rocks on the beach. Quang Nguyen Vinh, https://www.pexels.com/photo/a-person-standing-on-the-rock-formation-in-the-beach-area-11331383/
+- Socotra: White sand and shallow water. Khojiakbar Teshaboev, https://www.pexels.com/photo/scenic-beach-view-at-socotra-island-yemen-33678250/
+- Socotra: The coast from the air. Khojiakbar Teshaboev, https://www.pexels.com/photo/aerial-view-of-socotra-s-pristine-coastline-33562466/
+- Lençóis Maranhenses: Lagoons between the dunes. Renato Nascimento, https://www.pexels.com/photo/lencois-maranhenses-national-park-27688570/
+- Lençóis Maranhenses: White sand and rain water. Marian Sol Miranda, https://www.pexels.com/photo/brown-sand-beach-under-the-blue-sky-9571511/
+- Lençóis Maranhenses: A lagoon in the park. Italo Melo, https://www.pexels.com/photo/scenic-lagoon-in-lencois-maranhenses-national-park-33500583/
+- Lençóis Maranhenses: A lagoon at the foot of a dune. Luciana Evrard, https://www.pexels.com/photo/lencois-maranhenses-27696874/
+- Lençóis Maranhenses: Sunset over the dunes. Oceano Astral, https://www.pexels.com/photo/sunset-over-dunes-at-lencois-maranhenses-national-park-37895055/
+- Shibuya, Tokyo: Shibuya Crossing from above. Travel with Lenses, https://www.pexels.com/photo/aerial-view-of-busy-shibuya-crossing-in-tokyo-30313153/
+- Shibuya, Tokyo: The crossing at night. Margo Evardson, https://www.pexels.com/photo/vibrant-nightlife-at-shibuya-crossing-tokyo-35827257/
+- Shibuya, Tokyo: Umbrellas on a wet evening. Wencheng Jiang, https://www.pexels.com/photo/people-holding-umbrellas-while-crossing-a-pedestrian-lane-7210072/
+- Shibuya, Tokyo: The crossing after dark, from above. Sarmat Batagov, https://www.pexels.com/photo/aerial-view-of-shibuya-crossing-at-night-35072455/
+- Shibuya, Tokyo: Shibuya at twilight. Talha Resitoglu, https://www.pexels.com/photo/bustling-shibuya-crossing-at-twilight-33090036/
+- Great Barrier Reef: Heart Reef, in the Whitsundays. Eclipse Chasers, https://www.pexels.com/photo/heart-reef-26447294/
+- Great Barrier Reef: Corals under the surface. Martins OPO, https://www.pexels.com/photo/vibrant-coral-reef-underwater-in-australia-34492256/
+- Great Barrier Reef: The channel through Hardy Reef. Eclipse Chasers, https://www.pexels.com/photo/reef-river-26726469/
+- Great Barrier Reef: A coral garden. Martins OPO, https://www.pexels.com/photo/vibrant-coral-reef-scene-in-australia-34492253/
+- Great Barrier Reef: A turtle and a fish over the reef. May Law, https://www.pexels.com/photo/underwater-photography-of-turtle-and-fish-near-coral-reef-4702369/
+- Torres del Paine: The three towers above their lake. Alejandro Mallea, https://www.pexels.com/photo/a-snow-capped-rocky-mountain-near-lake-4599300/
+- Torres del Paine: Sunset light on the granite. Marek Piwnicki, https://www.pexels.com/photo/the-sun-is-setting-over-the-mountains-in-patagonia-27853097/
+- Torres del Paine: The Cuernos del Paine. Suegoro Sone Scassi-Buffa, https://www.pexels.com/photo/majestic-peaks-of-torres-del-paine-in-chile-37089562/
+- Torres del Paine: The Cuernos in evening light. Tom D'Arby, https://www.pexels.com/photo/gray-rocky-mountain-under-blue-sky-7499997/
+- Torres del Paine: The lake below the towers. Armelle Bernard, https://www.pexels.com/photo/stunning-view-of-torres-del-paine-national-park-30427256/
+- Venice: San Giorgio Maggiore across the water. Wojciech Wyszkowski, https://www.pexels.com/photo/scenic-view-of-san-giorgio-maggiore-venice-38507258/
+- Venice: A side canal. Helena Jankovičová Kováčová, https://www.pexels.com/photo/charming-venetian-canal-and-historic-architecture-39345479/
+- Venice: The Grand Canal and Santa Maria della Salute. Jasinto Shabani, https://www.pexels.com/photo/sea-city-people-water-28210579/
+- Venice: A narrow canal. AXP Photography, https://www.pexels.com/photo/narrow-canal-in-venice-18781105/
+- Venice: A bridge over a small canal. Kağan Karatay, https://www.pexels.com/photo/scenic-venice-canal-with-historic-bridge-31122673/
+- New York: Manhattan at night. Henrik Pfitzenmaier, https://www.pexels.com/photo/aerial-photography-of-buildings-during-nighttime-941459/
+- New York: The Brooklyn Bridge at sunset. André Eusébio, https://www.pexels.com/photo/brooklyn-bridge-and-manhattan-skyline-at-sunset-32479340/
+- New York: The Empire State Building. Trevor W. Adams, https://www.pexels.com/photo/empire-state-building-nyc-27585749/
+- New York: Midtown and Central Park from the air. Andres Figueroa, https://www.pexels.com/photo/aerial-view-of-midtown-manhattan-skyscrapers-38048122/
+- New York: Sunrise behind downtown. Luke Miller, https://www.pexels.com/photo/rising-sun-behind-nyc-downtown-24589244/
+- El Nido: The coast of El Nido from the air. XT7 Core, https://www.pexels.com/photo/scenic-aerial-view-of-el-nido-s-coastline-31533418/
+- El Nido: Outrigger boats under the cliffs. Nothing Ahead, https://www.pexels.com/photo/traditional-boats-by-limestone-cliffs-in-clear-waters-35647704/
+- El Nido: Limestone islands. Nothing Ahead, https://www.pexels.com/photo/scenic-view-of-el-nido-limestone-cliffs-35649530/
+- El Nido: The town and its bay. XT7 Core, https://www.pexels.com/photo/picturesque-el-nido-island-view-in-palawan-31533423/
+- El Nido: The town from the cliffs. Charlene Torres, https://www.pexels.com/photo/scenic-aerial-view-of-el-nido-town-and-harbor-34029536/
+- Zhangjiajie: The sandstone pillars. David Tran, https://www.pexels.com/photo/majestic-zhangjiajie-stone-pillars-in-daylight-34683501/
+- Zhangjiajie: Morning mist between the pillars. Sunrain L, https://www.pexels.com/photo/misty-zhangjiajie-mountains-in-morning-light-37621083/
+- Zhangjiajie: Cloud between the pillars. fishshoto, https://www.pexels.com/photo/view-of-mountains-21843562/
+- Zhangjiajie: The pillars across the valley. jason hu, https://www.pexels.com/photo/zhangjiajie-national-forest-park-in-china-26771367/
+- Zhangjiajie: Peaks in the forest park. David Tran, https://www.pexels.com/photo/majestic-zhangjiajie-national-forest-peaks-34683510/
+- Iguazú Falls: Evening over the falls. Luis Henrique Tasso, https://www.pexels.com/photo/waterfalls-under-cloudy-sky-6942697/
+- Iguazú Falls: A palm in front of the falls. Marina Zvada, https://www.pexels.com/photo/iguazu-falls-brazil-with-a-rainbow-in-the-background-26926218/
+- Iguazú Falls: Cascades in the rainforest. Marina Zvada, https://www.pexels.com/photo/waterfall-with-cascades-in-deep-forest-26971432/
+- Iguazú Falls: Water over the green rocks. Nico Marín, https://www.pexels.com/photo/stunning-view-of-iguazu-falls-with-rainbow-28404799/
+- Iguazú Falls: The falls in soft light. Rodrigo Menezes, https://www.pexels.com/photo/stunning-view-of-iguazu-falls-during-daytime-31810596/
+- Kyoto: Yasaka Pagoda at sunset. Andrea De Santis, https://www.pexels.com/photo/yasaka-pagoda-in-kyoto-at-sunset-37943558/
+- Kyoto: The gates of Fushimi Inari. G N, https://www.pexels.com/photo/vibrant-torii-gates-pathway-in-fushimi-inari-kyoto-29537651/
+- Kyoto: Maples in autumn at Tōfuku-ji. Dmitry Romanoff, https://www.pexels.com/photo/beautiful-autumn-foliage-at-tofuku-ji-temple-kyoto-35076911/
+- Kyoto: A street in the old town. Alex Bian, https://www.pexels.com/photo/traditional-japanese-street-scene-in-kyoto-38275470/
+- Kyoto: Old streets from above. Supakakul Sanguansuk, https://www.pexels.com/photo/a-view-of-a-city-street-with-many-buildings-28135437/
+- Moraine Lake: Canoes at the dock. Rachel Claire, https://www.pexels.com/photo/wooden-boats-on-dock-7277046/
+- Moraine Lake: The lake and the Valley of the Ten Peaks. Roman Lukyanenko, https://www.pexels.com/photo/scenic-view-of-moraine-lake-in-canadian-rockies-33730307/
+- Moraine Lake: Blue water under the peaks. Mario Vogt, https://www.pexels.com/photo/picturesque-view-of-moraine-lake-in-banff-national-park-29188538/
+- Moraine Lake: Logs at the outlet of the lake. Jen Healy, https://www.pexels.com/photo/moraine-lake-at-canada-2542313/
+- Moraine Lake: Driftwood on the shore. Irina Yankovaya, https://www.pexels.com/photo/lake-in-mountains-27212688/
+- Galápagos Islands: A land iguana. Francesco Ungaro, https://www.pexels.com/photo/yellow-iguana-on-rock-2299531/
+- Galápagos Islands: A blue-footed booby. Diego F. Parra, https://www.pexels.com/photo/blue-footed-booby-observing-in-seaside-18518177/
+- Galápagos Islands: A pelican on the beach. Diego F. Parra, https://www.pexels.com/photo/pelican-on-a-beach-18451273/
+- Galápagos Islands: A giant tortoise. Diego F. Parra, https://www.pexels.com/photo/tortoise-on-stones-18778321/
+- Galápagos Islands: Sea lions on the sand. Diego F. Parra, https://www.pexels.com/photo/seals-on-beach-18778343/
+- Atacama Desert: Evening light on the desert. Marek Piwnicki, https://www.pexels.com/photo/atacama-desert-in-chile-24836791/
+- Atacama Desert: The Andes reflected in a lagoon. Willian Justen de Vasconcellos, https://www.pexels.com/photo/scenic-view-of-andes-mountains-reflection-in-chile-30560299/
+- Atacama Desert: Mountains at sunset. Marek Piwnicki, https://www.pexels.com/photo/mountains-in-the-atacama-desert-at-sunset-23886066/
+- Atacama Desert: Star trails over the desert. Marek Piwnicki, https://www.pexels.com/photo/star-trails-over-atacama-desert-night-sky-29719492/
+- Atacama Desert: Valle de la Luna. Eleanore Stohner, https://www.pexels.com/photo/the-desert-landscape-is-shown-in-this-photo-27878411/
+- Salar de Uyuni: Sunset on the wet salt. Mycroft Roxton, https://www.pexels.com/photo/stunning-sunset-over-salar-de-uyuni-bolivia-37228827/
+- Salar de Uyuni: A car on the salt. Augusto Baldera, https://www.pexels.com/photo/off-road-car-on-salt-desert-15912117/
+- Salar de Uyuni: The salt flat in the dry season. Leonardo Rossatti, https://www.pexels.com/photo/uyuni-salt-flat-2613110/
+- Salar de Uyuni: Cacti on Incahuasi Island. Ana Lobo, https://www.pexels.com/photo/incahuasi-island-at-salar-de-uyuni-salt-flat-area-in-bolivia-15563740/
+- Salar de Uyuni: Sunrise over the salt. Kimberly Alves, https://www.pexels.com/photo/serene-sunrise-over-salar-de-uyuni-s-expansive-salt-flats-36721724/
+- Antarctic Peninsula: A penguin colony on the shore. Jan Tang, https://www.pexels.com/photo/penguin-colony-on-snowy-antarctic-coastline-35686282/
+- Antarctic Peninsula: An iceberg in calm water. ArcticDesire.com Polarreisen, https://www.pexels.com/photo/majestic-antarctic-iceberg-in-calm-waters-31308027/
+- Antarctic Peninsula: Ice at the edge of the sea. Charles Odinot, https://www.pexels.com/photo/landscape-of-a-glacier-5630985/
+- Antarctic Peninsula: Sunrise behind the mountains. Jan Tang, https://www.pexels.com/photo/dramatic-antarctic-sunrise-over-icy-mountains-35705728/
+- Antarctic Peninsula: A gentoo penguin. Hugo, https://www.pexels.com/photo/gentoo-penguin-on-snow-20414000/
+- Lauterbrunnen Valley: The village and its waterfall. Gotta Be Worth It, https://www.pexels.com/photo/village-located-near-mountain-with-waterfall-5210591/
+- Lauterbrunnen Valley: The valley between its cliffs. Adrian Limani, https://www.pexels.com/photo/scenic-view-of-lauterbrunnen-valley-switzerland-34242011/
+- Lauterbrunnen Valley: A path through the village. Dajana Reçi, https://www.pexels.com/photo/path-in-mountain-village-19404794/
+- Lauterbrunnen Valley: The valley floor from above. Gotta Be Worth It, https://www.pexels.com/photo/rocky-mountains-surrounding-small-settlement-and-coniferous-forests-in-picturesque-valley-5210144/
+- Nā Pali Coast: The folded cliffs. Roberto Nickson, https://www.pexels.com/photo/landscape-photography-of-mountain-2559936/
+- Nā Pali Coast: The cliffs and the sea. Brandon James, https://www.pexels.com/photo/rocky-mountains-on-a-seashore-11022065/
+- Nā Pali Coast: Evening light on the ridges. Jess Loiterton, https://www.pexels.com/photo/green-grass-covered-mountain-near-body-of-water-5006572/
+- Nā Pali Coast: The coast from above. Pascal, https://www.pexels.com/photo/stunning-na-pali-coast-with-lush-greenery-30551422/
+- Nā Pali Coast: The cliffs, seen from the waterline. Jess Loiterton, https://www.pexels.com/photo/view-of-high-mountain-range-from-sea-level-5008370/
+- Perito Moreno Glacier: The front of the glacier. Maximiliano Pezzali, https://www.pexels.com/photo/perito-moreno-glacier-in-argentina-26988244/
+- Perito Moreno Glacier: The surface of the ice. William Warby, https://www.pexels.com/photo/ice-on-perito-moreno-glacier-21533368/
+- Perito Moreno Glacier: The front of the ice from the shore. Christian Pfeifer, https://www.pexels.com/photo/an-iceberg-on-the-sea-near-brown-mountains-5317280/
+- Perito Moreno Glacier: The wall of ice. Marina Zvada, https://www.pexels.com/photo/ice-wall-of-iceberg-26872208/
+- Perito Moreno Glacier: The ice field in mist. Juan Felipe Ramírez, https://www.pexels.com/photo/barren-glacier-in-argentina-17412860/
+- Deadvlei: A fallen tree on the white clay. Mineia Martins, https://www.pexels.com/photo/dramatic-landscape-of-deadvlei-in-sossusvlei-namibia-28818785/
+- Deadvlei: Dead camel thorn trees. Bruno Almeida, https://www.pexels.com/photo/dead-trees-in-deadvlei-namibia-26968203/
+- Deadvlei: A single tree. Roger Brown, https://www.pexels.com/photo/bare-tree-in-desert-5125151/
+- Deadvlei: A dune at Sossusvlei. Fabio Riccobono, https://www.pexels.com/photo/striking-sand-dune-at-sossusvlei-namibia-34175035/
+- Deadvlei: One of the old trees. Fabio Minetto, https://www.pexels.com/photo/ancient-tree-in-sossusvlei-desert-landscape-38569595/
+- Yosemite Valley: The valley and its waterfall. Dirk Pothen, https://www.pexels.com/photo/scenic-view-of-yosemite-valley-with-waterfalls-30682105/
+- Yosemite Valley: The valley from Tunnel View. Ludwig, https://www.pexels.com/photo/photo-of-tunnel-view-5164440/
+- Yosemite Valley: Sunrise over the valley. Roberto, https://www.pexels.com/photo/landscape-in-yosemite-national-park-14028272/
+- Yosemite Valley: The valley floor. Line Knipst, https://www.pexels.com/photo/scenic-view-of-a-field-trees-and-mountains-in-the-yosemite-national-park-in-california-usa-19277647/
+- Yosemite Valley: The valley in haze. Zachary DeBottis, https://www.pexels.com/photo/scenic-view-of-yosemite-valley-6325584/
+- Raja Ampat: The islands from the air. kevin yung, https://www.pexels.com/photo/aerial-view-of-scenic-islands-in-raja-ampat-37805584/
+- Raja Ampat: Green water between the rocks. Melson Dreams, https://www.pexels.com/photo/trees-on-rocks-on-sea-coast-19758828/
+- Raja Ampat: The islands from a viewpoint. Andi saiful Sidik, https://www.pexels.com/photo/stunning-viewpoint-over-raja-ampat-islands-38471769/
+- Raja Ampat: Islets in the lagoon. Bart ter Haar, https://www.pexels.com/photo/deep-forest-on-coast-of-indonesia-15416579/
+- Dolomites: Seceda. Roberto Baciga, https://www.pexels.com/photo/scenic-view-of-seceda-peaks-in-dolomites-28710969/
+- Dolomites: Clouds along the range. Nicola Toscan, https://www.pexels.com/photo/dramatic-dolomites-mountain-range-with-clouds-33343533/
+- Dolomites: Autumn grass in the Veneto. Gabriele Battimelli, https://www.pexels.com/photo/autumn-landscape-in-the-dolomites-italy-36527328/
+- Dolomites: A church below the peaks. Cosmin Patrolea, https://www.pexels.com/photo/scenic-church-and-mountain-landscape-in-the-dolomites-30368723/
+- Dolomites: Towers in the cloud. Mattia Morgut, https://www.pexels.com/photo/dramatic-dolomite-peaks-shrouded-in-clouds-36726744/
+- Ha Long Bay: The bay at sunset. Vietnam Hidden Light, https://www.pexels.com/photo/serene-halong-bay-landscape-at-sunset-35154841/
+- Ha Long Bay: An island from the air. Stijn Dijkstra, https://www.pexels.com/photo/aerial-photography-of-rocky-tropical-islets-at-sunrise-13008674/
+- Ha Long Bay: Boats between the islands. Quang Nguyen Vinh, https://www.pexels.com/photo/ships-among-islands-on-sea-6871858/
+- Ha Long Bay: Limestone islands. Tugce Turan, https://www.pexels.com/photo/scenic-view-of-halong-bay-limestone-islets-40479401/
+- Ha Long Bay: Under the cliffs. Zsuzsa Zsuzsa, https://www.pexels.com/photo/scenic-cruise-in-halong-bay-with-limestone-cliffs-31387030/
+- Victoria Falls: The falls from the air. BabijaPhoto JB, https://www.pexels.com/photo/an-aerial-view-of-the-victoria-falls-in-zimbabwe-27878405/
+- Victoria Falls: The curtain of water. Benjamin Olivier Schaeuffele, https://www.pexels.com/photo/waterfall-cascade-with-foam-in-a-park-23232512/
+- Victoria Falls: A rainbow in the spray. K, https://www.pexels.com/photo/a-rainbow-above-a-waterfall-16241872/
+- Victoria Falls: The gorges from the air. Caitlin Darck, https://www.pexels.com/photo/aerial-view-of-majestic-victoria-falls-in-africa-35271379/
+- Victoria Falls: Water going over the lip. Simon Berger, https://www.pexels.com/photo/waterfalls-757142/
+- Milford Sound: The sound on a bright day. Esther Grosscurt, https://www.pexels.com/photo/photo-from-fiordland-national-park-in-new-zealand-14375108/
+- Milford Sound: Mitre Peak, mirrored. Karen Alchin, https://www.pexels.com/photo/scenic-view-of-mountains-under-clear-sky-797727/
+- Milford Sound: Low cloud on the sound. Pixabay, https://www.pexels.com/photo/body-of-water-surrounded-by-mountains-237260/
+- Milford Sound: Mitre Peak from the shore. Julius Silver, https://www.pexels.com/photo/landscape-photograph-of-lake-and-mountains-870711/
+- Milford Sound: A waterfall into the fjord. Colin Fearing, https://www.pexels.com/photo/waterfall-falling-in-milford-sound-13131440/
+- Grand Canyon: The canyon from the rim. Andrew Patrick Photo, https://www.pexels.com/photo/scenic-view-of-grand-canyon-12709294/
+- Grand Canyon: Layers of rock. Ivica Džambo, https://www.pexels.com/photo/scenic-view-of-canyons-3273803/
+- Grand Canyon: The view from the rim. Frankie Creative, https://www.pexels.com/photo/breathtaking-view-of-the-grand-canyon-38431760/
+- Grand Canyon: The river at the bottom of the canyon. Luke Miller, https://www.pexels.com/photo/aerial-view-of-the-grand-canyon-in-arizona-usa-14569235/
+- Grand Canyon: The canyon under heavy cloud. Midtrack, https://www.pexels.com/photo/brown-rock-formation-under-white-clouds-1882015/
+- Angel Falls: A tepui in Canaima National Park. Ederik Palencia Ferreira, https://www.pexels.com/photo/scenic-panorama-with-river-cascade-and-a-distant-tepui-mountain-canaima-national-park-venezuela-7360544/
+- Serengeti: Wildebeest around an acacia. Dirk Pothen, https://www.pexels.com/photo/serengeti-acacia-tree-and-wildebeest-migration-31207738/
+- Serengeti: A giraffe on the plain. Zenji, https://www.pexels.com/photo/majestic-giraffe-in-tanzania-s-serengeti-40435243/
+- Serengeti: Elephants and zebras under the acacias. Ákos Helgert, https://www.pexels.com/photo/zebras-and-elephants-on-grass-field-9185432/
+- Serengeti: Zebras on the savanna. Mike Knibbs, https://www.pexels.com/photo/herd-of-zebras-on-savanna-17849789/
+- Serengeti: A track across the plains. Ana Kenk, https://www.pexels.com/photo/scenic-dirt-road-in-serengeti-tanzania-36469138/
+- Cape Town: Table Mountain and the city. Brendan Rühli, https://www.pexels.com/photo/aerial-view-of-cape-town-with-iconic-table-mountain-37833044/
+- Cape Town: The edge of the mountain. Arthur Brognoli, https://www.pexels.com/photo/table-mountain-photography-2327285/
+- Cape Town: Lion's Head and the seafront. Ivan Kahl, https://www.pexels.com/photo/scenic-view-of-cape-town-s-lion-s-head-and-oceanfront-32349462/
+- Cape Town: Beaches under the mountain. Taryn Elliott, https://www.pexels.com/photo/aerial-view-of-city-near-sea-7108798/
+- Cape Town: Flowers in front of the mountain. Israel Luvhimbi, https://www.pexels.com/photo/table-mountain-view-with-cape-town-flowers-34174398/
+- Plitvice Lakes: The boardwalk across the lower lakes. Branimir Klaric, https://www.pexels.com/photo/people-walking-on-bridge-in-landscape-with-green-lake-10685665/
+- Plitvice Lakes: Clear water from above. Chasing Lyu, https://www.pexels.com/photo/aerial-view-of-trees-on-body-of-water-13445856/
+- Plitvice Lakes: Autumn colours on the water. Alan Wang, https://www.pexels.com/photo/autumn-reflections-at-plitvice-lakes-national-park-34939190/
+- Plitvice Lakes: Cascades between the lakes. Sven Huls, https://www.pexels.com/photo/stunning-waterfalls-of-plitvice-lakes-national-park-36230971/
+- Plitvice Lakes: The boardwalk under the trees. It's MJ!, https://www.pexels.com/photo/view-of-a-boardwalk-between-trees-and-a-body-of-water-20957067/
+- Icelandic Highlands: Landmannalaugar with the last snow. Matt Hardy, https://www.pexels.com/photo/landmannalaugar-mountains-covered-with-snow-4529129/
+- Icelandic Highlands: A valley at Landmannalaugar. Tomáš Malík, https://www.pexels.com/photo/landmannalaugar-on-iceland-27245703/
+- Icelandic Highlands: Rhyolite mountains. Þorsteinn Friðriksson, https://www.pexels.com/photo/scenic-view-of-mountains-6598632/
+- Icelandic Highlands: Black lava in front of pale hills. Febe Vanermen, https://www.pexels.com/photo/barren-mountain-landscape-with-snow-17827646/
+- Icelandic Highlands: A mountain on the Fimmvörðuháls trail. Jędrzej Koralewski, https://www.pexels.com/photo/mountain-on-iceland-s-fimmvorduhals-trail-27776025/
+- Lofoten: Hamnøy in the snow. Tomáš Malík, https://www.pexels.com/photo/an-aerial-view-of-a-small-island-in-the-middle-of-a-snowy-mountain-27245714/
+- Lofoten: A cabin on the shore at Reine. Tomáš Malík, https://www.pexels.com/photo/norwegian-house-on-a-rocky-shore-in-a-fjord-26690621/
+- Lofoten: Reine. Jakub Samberger, https://www.pexels.com/photo/scenic-fishing-village-in-lofoten-norway-33361905/
+- Lofoten: The islands from above. Petra Nesti, https://www.pexels.com/photo/aerial-view-of-lofoten-islands-norway-27257795/
+- Lofoten: Peaks above the sea. Petra Nesti, https://www.pexels.com/photo/lofoten-islands-norway-27243994/
+- Okavango Delta: A hippo at sunset. Mark de Jong, https://www.pexels.com/photo/animal-in-the-water-6995536/
+- Okavango Delta: A white pelican landing in the marsh. Lelani Badenhorst, https://www.pexels.com/photo/a-white-pelican-on-a-grassy-field-6790638/
+
+7 photos come from Wikimedia Commons. Those in g/ were resized and saved again in a smaller format, nothing else in them was changed.
+
+- Angel Falls: The fall and its red wall. Paulo Capiotti, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/deed.en), https://commons.wikimedia.org/wiki/File:SaltoAngel4.jpg
+- Angel Falls: Auyán-tepui, with the fall in the middle. Gabrielplopez, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Auyantepuy.JPG
+- Angel Falls: Dragon Falls, ten kilometres south on the same tepui. Heribert Dezeo, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Salto_Chur%C3%BAn_Mer%C3%BA.JPG
+- Angel Falls: Kukenán, another tepui, at sunset. Paolo Costa Baldi, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), https://commons.wikimedia.org/wiki/File:Kukenan_Tepuy_at_Sunset.jpg
+- Okavango Delta: Channels, islands and lagoons from the air. Diego Delso, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_del_delta_del_Okavango,_Botsuana,_2018-08-01,_DD_32.jpg
+- Okavango Delta: A poler on the floodwater. Diego Delso, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Traves%C3%ADa_del_delta_del_Okavango_en_makoro,_Botsuana,_2018-08-01,_DD_22.jpg
+- Okavango Delta: A cheetah at sunset. Arturo de Frias Marques, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), https://commons.wikimedia.org/wiki/File:Cheetah_at_Sunset.jpg
