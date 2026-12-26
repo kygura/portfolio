@@ -22,9 +22,9 @@ Three photos are listed under the GFDL alone: g/tokyo_3.avif, g/venice_1.avif, g
   - ArcticDEM: DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736
 
 ## Fonts
-Archivo, Dela Gothic One, IM Fell English, League Gothic, Limelight and Shippori Mincho B1, served from fonts/. All under the SIL Open Font License 1.1, texts in fonts/OFL.txt.
+Archivo, Dela Gothic One, IM Fell English, Josefin Sans, League Gothic, Libre Caslon Text, Limelight, Shippori Mincho B1 and Zen Kaku Gothic New, served from fonts/. All under the SIL Open Font License 1.1, texts in fonts/OFL.txt.
 
-## Posters (s/, and the small copies in t/)
+## Posters (s/, and the small copies in t/; a name without _s is the larger copy of the same poster)
 Stylised prints adapted from one photo of the same entry, matched by eye. Those from ShareAlike photos carry the same licence.
 
 - s/p_rio.webp (Rio de Janeiro): from g/rio_5.avif, Donatas Dabravolskas, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
