@@ -13,7 +13,6 @@ const RepoMeta = ({ repo }: { repo: ShowcaseRepo }) => (
     </span>
     {repo.language && <span>{repo.language}</span>}
     <span>pushed {timeAgo(repo.pushedAt)}</span>
-    {repo.archived && <span className="repo-card__flag">archived</span>}
   </p>
 );
 

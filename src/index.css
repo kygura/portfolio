@@ -982,11 +982,6 @@
   color: var(--ink-3);
 }
 .repo-card__stars { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--ink-2); }
-.repo-card__flag {
-  padding: 0 0.4rem;
-  border: 1px solid var(--rule-2);
-  color: var(--ink-2);
-}
 
 .repo-card__description {
   margin-top: 0.9rem;

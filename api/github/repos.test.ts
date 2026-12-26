@@ -42,16 +42,17 @@ function repo(name: string, overrides: Partial<GithubRepo> = {}): GithubRepo {
   };
 }
 
-test("only listed repos appear, in the list's order", () => {
+test("only listed repos that are not archived appear, in the list's order", () => {
   const ranked = rankRepos(
     [
       repo("popular", { stargazers_count: 40 }),
       repo("Lexis"),
       repo("polytech", { private: true }),
-      repo("meridian", { fork: true, archived: true }),
+      repo("meridian", { fork: true }),
+      repo("retired", { archived: true }),
       repo("hidden", { topics: ["portfolio-hide"] }),
     ],
-    ["polytech", "lexis", "meridian", "missing"],
+    ["polytech", "retired", "lexis", "meridian", "missing"],
   );
   assert.deepEqual(ranked.map((r) => r.name), ["polytech", "Lexis", "meridian"]);
   assert.deepEqual(rankRepos([repo("lexis")], []), []);
