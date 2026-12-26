@@ -1,17 +1,16 @@
 import { Link } from "react-router-dom";
-import type { SheetMeta } from "@/hero/sheets";
-import Print from "./Print";
+import { PagePrint, type PageId } from "./Print";
 
 /**
  * Home intro: the first thing under the hero. One plain line on what the
  * site holds (stack and credentials live on /cv), then the three routes, each
- * a slanted panel onto one of the scenes.
+ * a slanted panel onto that page's own place.
  */
 
-const ROUTES: { to: string; label: string; note: string; scene: SheetMeta["id"]; at: string }[] = [
-  { to: "/projects", label: "Software", note: "projects", scene: "sea", at: "50% 50%" },
-  { to: "/writings", label: "Writings", note: "essays", scene: "room", at: "58% 50%" },
-  { to: "/cv", label: "CV", note: "the formal version", scene: "drift", at: "66% 50%" },
+const ROUTES: { to: string; label: string; note: string; page: PageId }[] = [
+  { to: "/projects", label: "Software", note: "projects", page: "software" },
+  { to: "/writings", label: "Writings", note: "essays", page: "writings" },
+  { to: "/cv", label: "CV", note: "the formal version", page: "cv" },
 ];
 
 const HomeIntro = () => (
@@ -28,7 +27,7 @@ const HomeIntro = () => (
     <nav className="routes" aria-label="Start here">
       {ROUTES.map((r) => (
         <Link key={r.to} to={r.to} className="route">
-          <Print scene={r.scene} at={r.at} />
+          <PagePrint page={r.page} tall />
           <span className="route__tag">
             <b>{r.label}</b>
             <small>{r.note}</small>

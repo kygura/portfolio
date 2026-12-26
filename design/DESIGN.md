@@ -36,6 +36,8 @@ Stored in `localStorage["nca-accent-v2"]` as the id, and applied by that inline 
 
 Every theme is a duotone (`duotone` in `ACCENTS`, `data-duotone` on `<html>`): every scene and picture prints as black halftone over the theme colour. The live hero does it in a shader (`src/hero/engine/ink-pass.ts`, tuned per scene by `print` in `src/hero/sheets.ts`); stills use black-on-transparent prints in `public/prints/` as a mask, shared by all themes; an artifact's cover uses a blend mode, and shows its own colours while pointed at. The previews of deployed apps on the Software page are never tinted. There is no separate switch.
 
+Hero scenes belong to the hero, `/scenes` and the 404. Each other page has a place of its own, seen on its home panel and in its head: the Yard, a tower going up among cranes (Software); the Stacks, a library the height of a cathedral with one person writing (Writings); the Rotunda, a globe under a glass dome with a find in every niche (Artifacts); the Ascent, a stair up a mountain to an open door (CV). They are real three.js scenes in `src/hero/places/`, built with the hero's kit and print pass but lit with real lights and shadows. The site never runs them: `scripts/capture-place-prints.ts` photographs each one upright and wide into `public/prints/pages/`. No flat icon-style illustration.
+
 `scripts/capture-scene-posters.ts` makes the prints with `--print`. A theme can still show full colour by setting `duotone: false`; it then needs its own stills in `public/posters/scenes/<id>/`, which the same script shoots.
 
 ## Type
@@ -86,7 +88,7 @@ Colour: three's colour management is off and output is linear, matching the r128
 
 ## Page heads
 
-Home is slanted; the pages under it are square. Every index page opens with the same head (`src/components/PageHead.tsx`): the title in Literata 900 capitals, black, set wall to wall on a slab of the theme colour and standing on its rule. `em` is the width of the word in ems at that setting, so the type size is the line width divided by it. Under the slab, a row of cells parted by 4px rules: the page's number (nav order), its Silkscreen eyebrow with lede and mono facts, and a scene as a print. On phones the number and picture share a row and the text goes under them. Loading, empty and error states share one `.notice` box (dashed hairline, mono).
+Home is slanted; the pages under it are square. Every index page opens with the same head (`src/components/PageHead.tsx`): the title in Literata 900 capitals, black, set wall to wall on a slab of the theme colour and standing on its rule. `em` is the width of the word in ems at that setting, so the type size is the line width divided by it. Under the slab, a row of cells parted by 4px rules: the page's number (nav order), its Silkscreen eyebrow with lede and mono facts, and the page's own place as a print. On phones the number and picture share a row and the text goes under them. Loading, empty and error states share one `.notice` box (dashed hairline, mono).
 
 An essay opens with a bar of three ruled cells (back link, cluster and read time, Translate) over its title in sentence case on the slab. The reading rail passes under the slab.
 
