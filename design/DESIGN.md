@@ -40,7 +40,7 @@ Every theme is a duotone (`duotone` in `ACCENTS`, `data-duotone` on `<html>`): e
 
 ## Type
 
-- **Literata** (opsz 7–72): body and every heading. Headings are upright, never italic: 900 with tight tracking on page titles and the home name, 800 below that. The old faces are gone: everything that used Instrument Serif or Newsreader (Tailwind `font-display`/`font-serif`/`font-body`/`font-sans` all map to it). Post body 19px / 1.68 with a 66ch cap; 17px under 560px.
+- **Literata** (opsz 7–72): body and every heading. Headings are upright, never italic: 900 with tight tracking on page titles and the home name, 800 below that. The old faces are gone: everything that used Instrument Serif or Newsreader (Tailwind `font-display`/`font-serif`/`font-body`/`font-sans` all map to it). Post body and lists 22px / 1.6 in a 40rem column (about 57 characters a line); 19px at 560px and under.
 - **Fragment Mono**: code, data, nav links, buttons, terminal, labels (`font-mono`).
 - **Silkscreen** (`font-pixel`): page eyebrows `( 0x — … )`, the hero strip and runway marker, help-sheet headings, and the "NCA" of the wordmark. Nowhere else.
 
