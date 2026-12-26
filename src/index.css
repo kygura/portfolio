@@ -1483,6 +1483,9 @@
   -webkit-mask: var(--still) var(--at, 50% 50%) / cover no-repeat;
   mask: var(--still) var(--at, 50% 50%) / cover no-repeat;
 }
+/* A page's own place: always a print, whatever the theme. */
+.print--page { --still: var(--upright); }
+@media (max-width: 760px) { .print--page { --still: var(--wide); } }
 /* The same treatment for an artifact's cover; pointing at it shows its own colours.
    The deployed apps on the Software page always keep theirs. */
 [data-duotone] .repo-window--cover .repo-window__viewport { background: var(--accent); }
