@@ -146,9 +146,3 @@ Post markdown: fenced code is detected from its `<pre>` (react-markdown no longe
 ## 404
 
 `src/pages/NotFound.tsx`, inside the usual Layout: a big "404", the requested path, and the four nav routes with their `g` chords. The route closest to the requested path (edit distance on the first segment) is marked "nearest", so `/writngs/…` points to `/writings`.
-
-## Bebop edition (`/bebop`)
-
-A separate variant in `src/bebop/`, built from its own page (`bebop.html`) with its own stylesheet. It reads the same essays and projects as the main site and reuses `PostToc`, `RepoPreview` and the quotes, restyled in `src/bebop/*.css`; restyle there, never in `src/index.css`. The main footer links to it, and its header links back to the matching main page.
-
-Paper pages in Source Serif 4, all headings italic in three sizes. Dela Gothic One is used once, for the name on the cover. One flat colour per page. The cover prints in `public/bebop/` are stills of the main site's scenes in black halftone on a clear sheet. Only the cover moves in hard steps; everything else eases like the main site.

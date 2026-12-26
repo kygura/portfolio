@@ -84,6 +84,7 @@ const Projects = () => {
     <div className="page-shell page-shell--wide animate-fade-in">
       <PageHead
         no="02"
+        print="drift"
         label="Software"
         title="Software"
         lede="Things I've built, live from GitHub."

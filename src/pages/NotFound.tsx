@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
+import Print from "@/components/Print";
 import { CHORDS } from "@/theme/keymap";
 
 /**
@@ -38,6 +39,7 @@ const NotFound = () => {
 
   return (
     <section className="lost" aria-labelledby="lost-title">
+      <Print name="orb" />
       <h1 id="lost-title" className="lost__code">
         404
       </h1>

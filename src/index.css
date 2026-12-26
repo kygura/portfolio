@@ -1784,11 +1784,11 @@
 .repo-card__title {
   font-family: var(--f-body);
   font-size: clamp(1.6rem, 3vw, 2.25rem);
-  line-height: 1;
+  line-height: 1.1;
   letter-spacing: -0.01em;
-  text-transform: uppercase;
   overflow-wrap: break-word;
   color: var(--ink);
+  font-style: italic;
 }
 .repo-card--featured .repo-card__title { font-size: clamp(2rem, 3.4vw, 2.9rem); }
 
@@ -2018,7 +2018,7 @@
     font-family: var(--f-body);
   }
   .prose-minimal h2 {
-    @apply text-2xl md:text-3xl mb-4 mt-12 uppercase tracking-wide;
+    @apply text-2xl md:text-3xl mb-4 mt-12 italic;
     font-family: var(--f-body);
     overflow-wrap: break-word;
     scroll-margin-top: 6rem;
@@ -2029,7 +2029,7 @@
     @apply text-[1.75rem] md:text-[2.125rem] mt-16;
   }
   .prose-minimal h3 {
-    @apply text-xl md:text-2xl mb-4 mt-8 uppercase;
+    @apply text-xl md:text-2xl mb-4 mt-8 italic;
     font-family: var(--f-body);
     overflow-wrap: break-word;
     scroll-margin-top: 6rem;
@@ -2263,6 +2263,27 @@
   padding-bottom: clamp(1.5rem, 3vw, 2rem);
   border-bottom: 1px solid var(--rule-2);
 }
+/* A print: one of the hero scenes as a black halftone, cut on a slant, its ink
+   and paper taken from the palette in use. */
+.print {
+  display: block;
+  background: var(--accent);
+  clip-path: polygon(var(--cut, 2.5rem) 0, 100% 0, calc(100% - var(--cut, 2.5rem)) 100%, 0 100%);
+}
+.print::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--bg);
+  -webkit-mask: var(--print) 50% 50% / cover no-repeat;
+  mask: var(--print) 50% 50% / cover no-repeat;
+}
+.page-head { position: relative; }
+.page-head .print { display: none; position: absolute; right: 0; bottom: clamp(1.5rem, 3vw, 2rem); width: 17rem; height: 9.5rem; }
+@media (min-width: 1024px) {
+  .page-head .print { display: block; }
+  .page-head:has(.print) > :not(.print) { max-width: calc(100% - 19rem); }
+}
 .page-head__eyebrow {
   margin-bottom: 1.1rem;
   font-family: var(--f-pixel);
@@ -2419,6 +2440,7 @@
   font-family: var(--f-body); font-weight: 400;
   font-size: clamp(2.1rem, 6vw, 3.4rem); line-height: 1.04; letter-spacing: -0.015em;
   color: var(--ink); text-wrap: pretty;
+  font-style: italic;
 }
 /* Long titles step down so they fill the column in two or three lines. */
 .post-head__title[data-length="medium"] { font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.08; }
@@ -2449,7 +2471,7 @@
 .cv-sec__body { display: grid; gap: 1.9rem; max-width: 44rem; }
 .cv-summary { font-size: 1.2rem; line-height: 1.6; color: var(--ink); text-wrap: pretty; }
 
-.cv-item__title { font-family: var(--f-body); font-weight: 400; font-size: 1.3rem; line-height: 1.2; color: var(--ink); }
+.cv-item__title { font-family: var(--f-body); font-style: italic; font-weight: 400; font-size: 1.3rem; line-height: 1.2; color: var(--ink); }
 .cv-item__meta, .cv-item__when {
   margin-top: 0.45rem;
   font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent);
@@ -2525,11 +2547,12 @@
 
 .ledger__title {
   font-family: var(--f-body);
-  font-size: clamp(1.45rem, 3vw, 2rem);
+  font-size: clamp(1.35rem, 2.4vw, 1.65rem);
   font-weight: 400;
   line-height: 1.12;
   letter-spacing: -0.01em;
   transition: color 0.25s ease;
+  font-style: italic;
 }
 
 .ledger__arrow {
@@ -3791,6 +3814,11 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
   padding: var(--page-block) var(--page-gutter);
 }
 
+.lost { position: relative; }
+.lost .print { display: none; }
+@media (min-width: 1100px) {
+  .lost .print { --cut: 6rem; display: block; position: absolute; left: calc(100% + 3rem); top: 50%; width: min(34rem, 100vw - 42rem); height: 26rem; transform: translateY(-50%); }
+}
 .lost__code {
   font-family: var(--f-body);
   font-size: clamp(5rem, 18vw, 10rem);
@@ -4172,15 +4200,15 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
   display: flex;
   align-items: baseline;
   gap: 0.9rem;
-  font-family: var(--f-pixel);
-  font-size: var(--cluster-size);
+  font-family: var(--f-body);
+  font-size: calc(var(--cluster-size) * 0.75 + 14px);
   font-weight: 400;
   line-height: 1.1;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: -0.01em;
   color: var(--ink);
+  font-style: italic;
 }
-.ledger__cluster-numeral { color: var(--accent); min-width: 2.2em; }
+.ledger__cluster-numeral { color: var(--accent); min-width: 2.2em; font: 400 var(--cluster-size)/1 var(--f-pixel); letter-spacing: 0.06em; }
 .ledger__cluster-facts {
   font-family: var(--f-mono);
   font-size: 10.5px;
@@ -4457,12 +4485,12 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
 .post-links { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
 .post-links__title {
   margin: 0;
-  font-family: var(--f-pixel);
-  font-size: 16px;
+  font-family: var(--f-body);
+  font-size: 1.65rem;
   font-weight: 400;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: -0.01em;
   color: var(--ink);
+  font-style: italic;
 }
 .post-links__note {
   margin: 0.5rem 0 1rem;

@@ -176,8 +176,6 @@ const Footer = () => {
           </a>
           <a href={`mailto:${cv.contact.email}`}>Email</a>
           <Link to="/cv">CV</Link>
-          {/* A separate HTML page, so a plain link. */}
-          <a href="/bebop">Bebop edition</a>
         </p>
       </div>
     </footer>
