@@ -25,7 +25,7 @@ const ARTIFACTS: Artifact[] = [
 const ArtifactCard = ({ artifact, index }: { artifact: Artifact; index: number }) => (
   <article className="repo-card repo-card--featured" style={{ animationDelay: `${index * 80}ms` }}>
     <div className="repo-card__preview">
-      <div className="repo-window">
+      <div className="repo-window repo-window--cover">
         <div className="repo-window__viewport">
           <img src={artifact.cover} alt="" width={1280} height={800} decoding="async" className="repo-window__image" />
           <a href={artifact.href} tabIndex={-1} aria-hidden="true" className="repo-window__link" />

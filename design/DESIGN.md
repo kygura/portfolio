@@ -34,7 +34,7 @@ Stored in `localStorage["nca-accent-v2"]` as the id, and applied by that inline 
 
 ### Pictures
 
-Every theme is a duotone (`duotone` in `ACCENTS`, `data-duotone` on `<html>`): every scene and picture prints as black halftone over the theme colour. The live hero does it in a shader (`src/hero/engine/ink-pass.ts`, tuned per scene by `print` in `src/hero/sheets.ts`); stills use black-on-transparent prints in `public/prints/` as a mask, shared by all themes; screenshots and live sites use a blend mode, and show their own colours while pointed at. There is no separate switch.
+Every theme is a duotone (`duotone` in `ACCENTS`, `data-duotone` on `<html>`): every scene and picture prints as black halftone over the theme colour. The live hero does it in a shader (`src/hero/engine/ink-pass.ts`, tuned per scene by `print` in `src/hero/sheets.ts`); stills use black-on-transparent prints in `public/prints/` as a mask, shared by all themes; an artifact's cover uses a blend mode, and shows its own colours while pointed at. The previews of deployed apps on the Software page are never tinted. There is no separate switch.
 
 `scripts/capture-scene-posters.ts` makes the prints with `--print`. A theme can still show full colour by setting `duotone: false`; it then needs its own stills in `public/posters/scenes/<id>/`, which the same script shoots.
 
@@ -43,6 +43,8 @@ Every theme is a duotone (`duotone` in `ACCENTS`, `data-duotone` on `<html>`): e
 - **Literata** (opsz 7–72): body and every heading. Headings are upright, never italic: 900 with tight tracking on page titles and the home name, 800 below that. The old faces are gone: everything that used Instrument Serif or Newsreader (Tailwind `font-display`/`font-serif`/`font-body`/`font-sans` all map to it). Post body 19px / 1.68 with a 66ch cap; 17px under 560px.
 - **Fragment Mono**: code, data, nav links, buttons, terminal, labels (`font-mono`).
 - **Silkscreen** (`font-pixel`): page eyebrows `( 0x — … )`, the hero strip and runway marker, help-sheet headings, and the "NCA" of the wordmark. Nowhere else.
+
+The three stacks live once, as `--f-body`, `--f-mono` and `--f-pixel` in `src/index.css`; Tailwind's families point at them. Small text has four sizes, set there too: `--t-label` 11px, `--t-small` 12px, `--t-ui` 13px, `--t-note` 14px. Nothing is smaller except lettering drawn into a picture (the cassette, the familiar's bubble, the hero egg) and the nav on narrow phones. Secondary copy (excerpts, descriptions) is 1rem. Italic is only for emphasis and captions inside an essay and the wordmark; the footer quotes are upright.
 
 Wordmark (nav, where master printed "N.CA"): "NCA" in Silkscreen + "Ventures" in Literata italic in the accent. Under 800px the bar keeps only "NCA" (and from 640px to 1023px drops "©2026" and tightens link tracking) so the links fit unscrolled at every width. The space between links grows with the bar (from about 12px on a phone to 48px on a wide screen), sized per range from the room left once all four fit. The theme picker is one swatch (named from 1024px) that opens the grouped palette panel; under 1024px a `:` button beside it opens the command palette for touch screens.
 
