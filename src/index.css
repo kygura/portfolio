@@ -1482,10 +1482,11 @@
   -webkit-mask: var(--still) var(--at, 50% 50%) / cover no-repeat;
   mask: var(--still) var(--at, 50% 50%) / cover no-repeat;
 }
-/* The same treatment for real pictures and live sites; pointing at one shows its own colours. */
-[data-duotone] .repo-window__viewport { background: var(--accent); }
-[data-duotone] .repo-window__viewport :is(img, iframe) { mix-blend-mode: multiply; filter: grayscale(1) contrast(1.5); }
-[data-duotone] .repo-card__preview:is(:hover, :focus-within) .repo-window__viewport :is(img, iframe) { mix-blend-mode: normal; filter: none; }
+/* The same treatment for an artifact's cover; pointing at it shows its own colours.
+   The deployed apps on the Software page always keep theirs. */
+[data-duotone] .repo-window--cover .repo-window__viewport { background: var(--accent); }
+[data-duotone] .repo-window--cover img { mix-blend-mode: multiply; filter: grayscale(1) contrast(1.5); }
+[data-duotone] .repo-card__preview:is(:hover, :focus-within) .repo-window--cover img { mix-blend-mode: normal; filter: none; }
 
 /* Loading, empty and error states: one quiet dashed box in mono. */
 .notice {

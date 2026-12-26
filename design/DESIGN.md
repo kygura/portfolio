@@ -34,7 +34,7 @@ Stored in `localStorage["nca-accent-v2"]` as the id, and applied by that inline 
 
 ### Pictures
 
-Every theme is a duotone (`duotone` in `ACCENTS`, `data-duotone` on `<html>`): every scene and picture prints as black halftone over the theme colour. The live hero does it in a shader (`src/hero/engine/ink-pass.ts`, tuned per scene by `print` in `src/hero/sheets.ts`); stills use black-on-transparent prints in `public/prints/` as a mask, shared by all themes; screenshots and live sites use a blend mode, and show their own colours while pointed at. There is no separate switch.
+Every theme is a duotone (`duotone` in `ACCENTS`, `data-duotone` on `<html>`): every scene and picture prints as black halftone over the theme colour. The live hero does it in a shader (`src/hero/engine/ink-pass.ts`, tuned per scene by `print` in `src/hero/sheets.ts`); stills use black-on-transparent prints in `public/prints/` as a mask, shared by all themes; an artifact's cover uses a blend mode, and shows its own colours while pointed at. The previews of deployed apps on the Software page are never tinted. There is no separate switch.
 
 `scripts/capture-scene-posters.ts` makes the prints with `--print`. A theme can still show full colour by setting `duotone: false`; it then needs its own stills in `public/posters/scenes/<id>/`, which the same script shoots.
 
