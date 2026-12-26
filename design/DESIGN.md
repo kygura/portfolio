@@ -1,63 +1,46 @@
 # NCA Ventures · design brief
 
-Source of truth for the look: `design/mock/ruins-mock.html` (approved). This file records what was carried into the site and what was left out, so later changes can be checked against it.
+The look has moved on from `design/mock/ruins-mock.html`: one black ground, one strong colour, slanted cuts and heavy rules. Where the mock and this file disagree, this file wins. This file records what was carried into the site and what was left out, so later changes can be checked against it.
 
 ## World and tokens
 
-One dark world, no light theme. A survey sheet: slate ground with a green-blue bias, bone-coloured ink, hairline rules, square corners everywhere, a faint 48px grid behind content.
+One dark world, no light theme. Black ground, paper-coloured ink, one strong colour used in big flat blocks, 4px rules (`--line`), square corners everywhere, and one recurring move: a block of colour and a picture parted by a single slanted cut.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--bg` / `--bg-2` / `--sheet` / `--code` | `#111617` / `#161d1f` / `#1a2224` / `#0c1112` | ground, bars, selected rows, code and status line |
-| `--ink` / `--ink-2` / `--ink-3` | `#e0d9c8` / `#aab1a7` / `#75817b` | text, secondary text, labels |
-| `--rule` / `--rule-2` | `#2b3739` / `#3d4b4d` | hairlines |
+| `--bg` / `--bg-2` / `--sheet` / `--code` | `#0b0b0b` / `#131312` / `#1c1b1a` / `#070707` | ground, bars, selected rows, code and status line |
+| `--ink` / `--ink-2` / `--ink-3` | `#f1ece1` / `#bdb7ab` / `#8b857a` | text, secondary text, labels |
+| `--rule` / `--rule-2` | `#2b2927` / `#47443f` | hairlines |
+| `--line` | `4px`, in `--ink` | every heavy rule and frame |
 | `--accent` / `--accent-deep` / `--on-accent` | per variant | links, keys, selection, fills |
 
 The only fills are the accent and the sheet. Corners are square and shadows flat everywhere: `--radius: 0`, and `tailwind.config.ts` overrides every `rounded-*`/`shadow-*` step to 0/none. Tokens live in `src/index.css`. The names the existing components already read (`--bg-primary`, `--text-primary`, `--accent-amber`, `--border-muted`, …) are aliases onto the palette, and the shadcn HSL tokens are remapped too (the kit's accent is `--ui-accent`, fed by `--accent-h`, so `bg-accent/50` style modifiers follow the accent switch). `next-themes` is forced to dark; there is no light theme. Accent state: `src/theme/accent.ts`.
 
-### Accent variants
+### Themes
 
-Twenty palettes in four families of five. A family is defined by the character of its ground: warm, green, cold, or neutral black. Inside a family the palettes run in order of accent hue, so each row of the picker is one slice of the colour wheel and the four rows together cover it. Every palette swaps the whole sheet (ground, ink, rules, danger, shadcn kit tokens, surface texture), not only the highlight, and all of them sit on the same lightness ladder: ground about 8% (Signal about 5.5%), card 10%, sheet 13.5%, rules 17.5% and 25%, ink 88%. Accent on ground is at least 5.6:1 and the faintest ink at least 4:1.
+Five. A theme is one strong colour; ground, ink and rules are the same in all of them. Black type sits on every one.
 
-From 1024px the picker is a strip at the right of the nav bar with one bar per family, a hairline between them. Each bar is a button drawn as its five accents side by side, so the strip reads as one spectrum, with the active palette's segment outlined. Clicking a bar opens a dropdown of fixed width under it with the family's five palettes as squares and a tag naming the one under the pointer; it stays open while you pick, and a click anywhere outside, focus leaving the strip, or Escape closes it. Nothing in the strip moves or resizes when a family opens or a palette changes, so the bar under the pointer never changes (checked across all twenty picks at 1024px and 1440px). Under 1024px (tablets and phones alike) it folds into one swatch (the palette's ground split with its accent) that opens a panel with all twenty palettes in spectrum order, grouped by family in hue order with the family names under their groups; the head names the current palette. On tablets it is one row (swatches about 26px wide); on phones it wraps into two rows of two families, so each swatch is about 30 by 44px. The panel stays open on a pick so palettes can be compared against the live page, and a tap anywhere outside it closes it. Keys `1`–`4` pick a family; pressing the same key again steps through it. `t` cycles all twenty. The command palette lists them under `Theme · <family>`.
+| Key | Name | Id | Colour |
+| --- | --- | --- | --- |
+| `1` | Vermilion (default) | `vermilion` | `#ff4b2e` |
+| `2` | Sodium | `sodium` | `#ffc21a` |
+| `3` | Lichen | `lichen` | `#b9d64a` |
+| `4` | Azure | `azure` | `#5b9dff` |
+| `5` | Graphite | `mono` | `#d9d5cb` |
 
-Stored in `localStorage["nca-accent-v2"]` as the variant id (the older `nca-accent` index key is still read once and mapped). Guarded with try/catch; an inline script in `index.html` applies it, and the matching `theme-color`, before first paint. One switch rewrites the CSS tokens and the hero's shader uniforms (accent, deep accent, fog, zenith). Where the browser supports view transitions, the new palette opens as a circle from the clicked chip (`vtReveal`); under reduced motion it swaps at once. It also plays a short synthesised motif (`src/theme/sfx.ts`, Web Audio, no files), pitched by family.
+`t` steps through them. From 1024px they are five squares in the nav (each cut into colour and dots); below that, one square opens a panel with the five. There used to be twenty palettes: a saved one opens on the nearest of the five (`FOLDED` in `src/theme/accent.ts`, repeated in the inline script in `index.html`, keep the two in step).
 
-Palette data lives in `src/theme/accent.ts` (`FAMILIES`, `ACCENTS`); tokens in `src/index.css` under `:root[data-accent="…"]`.
+Stored in `localStorage["nca-accent-v2"]` as the id, and applied by that inline script before first paint. One switch rewrites the CSS tokens and the hero's shader uniforms. Where the browser supports view transitions the new colour opens as a circle from the clicked square (`vtReveal`); under reduced motion it swaps at once. It also plays a short synthesised motif (`src/theme/sfx.ts`).
 
-**Hearth** (warm, lamp-lit; rose to gold)
-- Rose `#e5787f` (`madder`): oxblood wine ground, blush ink.
-- Manuscript `#e08a62` (`manuscript`): warm brown ground, paper ink, clay accent.
-- Sunset `#f4945c` (`sunset`): plum ground, cream ink, an apricot accent over a magenta wash.
-- Amber `#eaa24c` (`torch`): plum-black dusk with a lamp-glow falling from the top edge.
-- Saffron `#f0c14b` (`saffron`): tobacco-brown ledger with faint ruled lines, cream ink, gold-leaf accent.
+### Pictures
 
-**Grove** (living green; olive to jade)
-- Lichen `#bcc77c` (default, `:root`): slate ground with a green-blue bias, bone ink.
-- Willow `#a6d65e` (`willow`): olive-black ground, straw ink, leaf-green accent, a glow from above.
-- Moss `#7fcf8a` (`moss`): green-black forest floor, a fern accent, a faint glow rising from the bottom.
-- Sage `#9cc5ad` (`sage`): grey-green stone, linen ink, the most muted accent in the set.
-- Jade `#5ad6ad` (`jade`): teal-black, celadon ink, mint accent.
+Every theme is a duotone (`duotone` in `ACCENTS`, `data-duotone` on `<html>`): every scene and picture prints as black halftone over the theme colour. The live hero does it in a shader (`src/hero/engine/ink-pass.ts`, tuned per scene by `print` in `src/hero/sheets.ts`); stills use black-on-transparent prints in `public/prints/` as a mask, shared by all themes; screenshots and live sites use a blend mode, and show their own colours while pointed at. There is no separate switch.
 
-**Tide** (cold, after dark; cyan to mauve)
-- Sky `#86d3dc` (`astral`): navy blueprint with a drafting grid.
-- Azure `#6fa8ff` (`azure`): cobalt-black deep water, ice ink, clear blue accent.
-- Iris `#a99cf5` (`iris`): indigo night, lavender ink, periwinkle accent.
-- Orchid `#cd92f2` (`orchid`): aubergine ground, lilac ink, orchid accent.
-- Mauve `#ee8fcf` (`mauve`): mulberry ground, pink-grey ink, mauve accent over a magenta wash.
-
-**Signal** (stark, one colour; grey, then red to blue)
-- Graphite `#d4d4d4` (`mono`): pure grays, no hue anywhere; errors read as the brightest ink.
-- Vermilion `#ff5a3c` (`vermilion`): soot-black ground, bone ink, one hot red like a seal stamp.
-- Sodium `#ffc21a` (`sodium`): warm black like asphalt under a streetlamp, one hazard yellow.
-- Phosphor `#5cf08a` (`phosphor`): green-screen terminal, near-black ground with faint scanlines.
-- Ultramarine `#6680ff` (`ultramarine`): blue-black carbon, cool bone ink, one pure blue.
-
-The surface texture is two tokens, `--tex` and `--tex-size`, which `body` reads; a variant that sets both changes the page's texture. Fonts and layout stay as they are in every variant.
+`scripts/capture-scene-posters.ts` makes the prints with `--print`. A theme can still show full colour by setting `duotone: false`; it then needs its own stills in `public/posters/scenes/<id>/`, which the same script shoots.
 
 ## Type
 
-- **Literata** (opsz 7–72, 400/600, italic 400): body and every heading that used Instrument Serif or Newsreader (Tailwind `font-display`/`font-serif`/`font-body`/`font-sans` all map to it). Post body 19px / 1.68 with a 66ch cap; 17px under 560px.
+- **Literata** (opsz 7–72): body and every heading. Headings are upright, never italic: 900 with tight tracking on page titles and the home name, 800 below that. The old faces are gone: everything that used Instrument Serif or Newsreader (Tailwind `font-display`/`font-serif`/`font-body`/`font-sans` all map to it). Post body 19px / 1.68 with a 66ch cap; 17px under 560px.
 - **Fragment Mono**: code, data, nav links, buttons, terminal, labels (`font-mono`).
 - **Silkscreen** (`font-pixel`): page eyebrows `( 0x — … )`, the hero strip and runway marker, help-sheet headings, and the "NCA" of the wordmark. Nowhere else.
 
@@ -65,13 +48,13 @@ Wordmark (nav, where master printed "N.CA"): "NCA" in Silkscreen + "Ventures" in
 
 ## Layout
 
-Layout: unchanged from master. Same routes, component tree, section order, nav/footer/hero placement, grids, gutters, content and interactions (custom cursor, Lenis smooth scroll, page transitions, scroll progress, terminal on `` ` ``/Ctrl+K, footer quote carousel on A/D). Only colour, type, shape and the hero's background changed. Before/after captures at 1360px: `design/qa/before-*.png`, `design/qa/after-*.png` (element x/width identical; heights move only where Literata sets wider than the old faces and lines rewrap).
+The home hero and the home intro are cut on the slant (see Hero). Every page under home is square instead: a slab of colour over ruled cells (see Page heads). Everything else is unchanged from master: same routes, component tree, section order, nav/footer/hero placement, grids, gutters, content and interactions (custom cursor, Lenis smooth scroll, page transitions, scroll progress, terminal on `` ` ``/Ctrl+K, footer quote carousel on A/D). Only colour, type, shape and the hero's background changed. Before/after captures at 1360px: `design/qa/before-*.png`, `design/qa/after-*.png` (element x/width identical; heights move only where Literata sets wider than the old faces and lines rewrap).
 
 Per-project accent hues on `/projects` were dropped for the site accent (they sat outside the palette).
 
 ## Hero
 
-Master's `CartographicHero` keeps its sticky stage, scroll runway, name, tagline, "C.A" accent initials, hairline strip and scroll parallax. Only the field behind them changed: the canvas-2D contour field is replaced by the PS1 five-scene renderer in `src/hero/` (`sheets.ts` metadata, `engine/` three.js r160: `psx.ts` shared materials and helpers, `ocean.ts`, `astral.ts`, `ruins.ts`, `drift.ts`, `dunes.ts`, `rift.ts`, `frost.ts`, `wasteland.ts`, `field.ts`, `hero-engine.ts` loop + post). The engine is a dynamic import, fetched the first time a WebGL scene is shown, so the Cipher-only home hero and every other route skip three.js. Scenes are built on first use, the rest one per idle slot.
+A flat block of the theme colour and the live scene, parted by one slanted cut with a paper slit. The name is drawn twice in the same place, black on the colour and paper on the picture, so the cut changes its colour mid-letter. Only home is cut this way. The scene is the PS1 five-scene renderer in `src/hero/` (`sheets.ts` metadata, `engine/` three.js r160: `psx.ts` shared materials and helpers, `ocean.ts`, `astral.ts`, `ruins.ts`, `drift.ts`, `dunes.ts`, `rift.ts`, `frost.ts`, `wasteland.ts`, `field.ts`, `hero-engine.ts` loop + post). The engine is a dynamic import, fetched the first time a WebGL scene is shown, so the Cipher-only home hero and every other route skip three.js. Scenes are built on first use, the rest one per idle slot.
 
 - **01 Ocean** (archived: `enabled: false`, files kept) (replaced the mock's Ruins sheet): endless swell, palm islands, the King of Red Lions, the lion-headed sailboat from The Wind Waker, moored at a pier, twin suns with glitter on the water, gulls.
 - **02 Astral**: halo with glyphs, cored polyhedra, the watcher, moon with satellite.
@@ -101,9 +84,13 @@ Colour: three's colour management is off and output is linear, matching the r128
 
 ## Page heads
 
-Every index page opens with the same head (`src/components/PageHead.tsx`): a Silkscreen eyebrow numbered in nav order (`( 01 — WRITINGS )`, `( 02 — SOFTWARE )`, `( 04 — CV )`), the uppercase Literata title, a lede in `--ink-2`, an optional mono row of facts, and a hairline. All of them sit on the wide shell so their left edges line up from page to page. Loading, empty and error states share one `.notice` box (dashed hairline, mono).
+Home is slanted; the pages under it are square. Every index page opens with the same head (`src/components/PageHead.tsx`): the title in Literata 900 capitals, black, set wall to wall on a slab of the theme colour and standing on its rule. `em` is the width of the word in ems at that setting, so the type size is the line width divided by it. Under the slab, a row of cells parted by 4px rules: the page's number (nav order), its Silkscreen eyebrow with lede and mono facts, and a scene as a print. On phones the number and picture share a row and the text goes under them. Loading, empty and error states share one `.notice` box (dashed hairline, mono).
 
-A post's head is quieter: a back link, a mono line of entry number, date and read time, the title in sentence case as written, and its tags. At the foot of a post an Older / Newer pair links the neighbouring entries.
+An essay opens with a bar of three ruled cells (back link, cluster and read time, Translate) over its title in sentence case on the slab. The reading rail passes under the slab.
+
+Printing drops the nav, footer, pictures and colour blocks and sets everything black on white (`@media print` at the end of `src/index.css`).
+
+At the foot of a post an Older / Newer pair links the neighbouring entries.
 
 The CV is a ledger on the same shell: each section has its label in an 11rem margin column and its content beside it (stacked under 900px). Skills are plain lines of text per category, not chips. The PDF button is a real download link.
 
@@ -117,7 +104,7 @@ Additive to master's keys (terminal `` ` ``/Ctrl+K, quotes A/D). Ignored while t
 | --- | --- |
 | `g h` / `g w` / `g s` / `g c` | Home / Writings / Software / CV |
 | `g g` | Top of page (a hint strip lists the second keys while `g` is pending) |
-| `1`–`4` / `t` | Theme family (again to step) / cycle every theme |
+| `1`–`5` / `t` | Theme / next theme |
 | `:` / `⌘K` | Command palette (Ctrl+K stays with the terminal) |
 | `n` / `p` | Next / previous page (nav order, wraps) |
 | `j` / `k` / `G` | Scroll down / up / bottom |
@@ -145,4 +132,4 @@ Post markdown: fenced code is detected from its `<pre>` (react-markdown no longe
 
 ## 404
 
-`src/pages/NotFound.tsx`, inside the usual Layout: a big "404", the requested path, and the four nav routes with their `g` chords. The route closest to the requested path (edit distance on the first segment) is marked "nearest", so `/writngs/…` points to `/writings`.
+`src/pages/NotFound.tsx`, inside the usual Layout: "404" on the slab, then two ruled cells, one with the requested path and the page routes with their `g` chords, one with a print of the Orb scene. The route closest to the requested path (edit distance on the first segment) is marked "nearest", so `/writngs/…` points to `/writings`.

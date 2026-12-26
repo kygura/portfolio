@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ACCENTS, EGGS_KEY, readStored, useAccent, writeStored } from "@/theme/accent";
+import { ACCENTS, EGGS_KEY, readStored, useAccent, useDuotone, writeStored } from "@/theme/accent";
 import { SHEETS } from "./sheets";
 import type { HeroEngine } from "./engine/hero-engine";
 import { createCipherField, type CipherField } from "./cipher";
@@ -32,6 +32,7 @@ export const reduceQuery = () =>
 
 export function useHeroStage(sheet: number) {
   const accent = useAccent();
+  const duotone = useDuotone();
   const [noGl, setNoGl] = useState(false);
   const [egg, setEgg] = useState<EggNote | null>(null);
   /** Sheet whose first frame is on the canvas, or -1 before the engine has drawn. */
@@ -45,8 +46,8 @@ export function useHeroStage(sheet: number) {
   const engineRef = useRef<HeroEngine | null>(null);
   const cipherRef = useRef<CipherField | null>(null);
   const cipherOn = SHEETS[sheet].id === "cipher";
-  const live = useRef({ accent, sheet, motion: !cipherOn && !reduceQuery()?.matches });
-  live.current = { accent, sheet, motion: !cipherOn && !reduceQuery()?.matches };
+  const live = useRef({ accent, duotone, sheet, motion: !cipherOn && !reduceQuery()?.matches });
+  live.current = { accent, duotone, sheet, motion: !cipherOn && !reduceQuery()?.matches };
 
   // The WebGL engine (three.js plus every scene builder) is only fetched once a
   // scene other than Cipher is shown. Cipher is a 2D canvas, so a home visit
@@ -78,6 +79,7 @@ export function useHeroStage(sheet: number) {
           onShown: setShown,
           motion: live.current.motion,
           psx: true,
+          duotone: live.current.duotone,
           reducedMotion: Boolean(reduceQuery()?.matches),
           onContextLost: () => setNoGl(true),
           onEgg: ({ id, total }) => {
@@ -95,6 +97,7 @@ export function useHeroStage(sheet: number) {
         engineRef.current = engine;
         // The sheet may have changed while the chunks loaded.
         engine.setSheet(live.current.sheet);
+        engine.setDuotone(live.current.duotone);
       })
       .catch(() => {
         if (!dead) setNoGl(true);
@@ -125,6 +128,9 @@ export function useHeroStage(sheet: number) {
     engineRef.current?.setAccent(ACCENTS[accent]);
     cipherRef.current?.setAccent(ACCENTS[accent].hex);
   }, [accent]);
+  useEffect(() => {
+    engineRef.current?.setDuotone(duotone);
+  }, [duotone]);
   useEffect(() => {
     engineRef.current?.setSheet(sheet);
   }, [sheet]);

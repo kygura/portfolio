@@ -25,6 +25,8 @@ export interface Uniforms {
   uZen: { value: THREE.Color };
   uFogNear: { value: number };
   uFogFar: { value: number };
+  /** 1 while the frame is headed for the duotone print. */
+  uInk: { value: number };
   uLightDir: { value: THREE.Vector3 };
 }
 
@@ -188,6 +190,7 @@ export function createKit(accent: Accent) {
     uZen: { value: new THREE.Color(accent.zen) },
     uFogNear: { value: 12 },
     uFogFar: { value: 50 },
+    uInk: { value: 0 },
     uLightDir: { value: new THREE.Vector3(-0.55, 0.75, 0.35).normalize() },
   };
 

@@ -84,8 +84,10 @@ const Projects = () => {
     <div className="page-shell page-shell--wide animate-fade-in">
       <PageHead
         no="02"
+        scene="drift"
         label="Software"
         title="Software"
+        em={5.52}
         lede="Things I've built, live from GitHub."
       >
         {data && (

@@ -30,7 +30,6 @@ export const SHOWCASE: readonly string[] = [
   "tiny-cove",
   "tradespace",
   "polytech",
-  "hl-cycles",
   "provenance",
   "relay",
 ];

@@ -113,7 +113,7 @@ uniform vec2 uPulseB[${MAXP}];  // lifetime, speed
 uniform int uCount;              // live ripples, packed at the front
 uniform vec3 uHover;
 uniform float uCalm;
-uniform vec3 uAccent; uniform vec3 uAccent2; uniform vec3 uFogColor; uniform vec3 uZen;
+uniform vec3 uAccent; uniform vec3 uAccent2; uniform vec3 uFogColor; uniform vec3 uZen; uniform float uInk;
 uniform float uPx; uniform vec2 uFade;
 varying vec2 vP; varying float vDist;
 
@@ -205,7 +205,7 @@ void main(){
   // Revealed ground: what the coverage map holds, what a ripple has just crossed, and the wave fronts themselves.
   float cov = texture2D(uCov, vP * ${(0.5 / COV_R).toFixed(6)} + 0.5).r;
   float seen = clamp(max(max(cov, tc.z), tc.y), 0.0, 1.0);
-  a *= mix(${HINT.toFixed(2)}, 1.0, seen);
+  a *= mix(mix(${HINT.toFixed(2)}, 1.0, idx * uInk), 1.0, seen); // print has no faint: index lines show in full
 
   // Ground and ink both belong to the palette. Unrevealed ground is one flat colour, the same as the clear colour;
   // revealed ground takes stepped height tints, high ground lighter.
@@ -312,7 +312,7 @@ export function buildField(k: PsxKit): SceneDef {
   const pxU = { value: 1 }, countU = { value: 0 };
   const mat = new THREE.ShaderMaterial({
     uniforms: {
-      uTime: U.uTime, uCov: { value: covTex }, uAccent: U.uAccent, uAccent2: U.uAccent2, uFogColor: U.uFogColor, uZen: U.uZen,
+      uTime: U.uTime, uCov: { value: covTex }, uAccent: U.uAccent, uAccent2: U.uAccent2, uFogColor: U.uFogColor, uZen: U.uZen, uInk: U.uInk,
       uPulse: { value: pulseU }, uPulseB: { value: pulseB }, uHover: { value: hoverU }, uCalm: { value: reduced ? 1 : 0 },
       uPx: pxU, uFade: { value: fadeU }, uCount: countU,
     },

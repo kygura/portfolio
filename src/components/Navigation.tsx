@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { Link } from "react-router-dom";
 import { NavLink } from "@/components/NavLink";
-import { ACCENTS, FAMILIES, familyAccents, setAccent, useAccent, type FamilyId } from "@/theme/accent";
+import { ACCENTS, centreOf, setAccent, useAccent, type Accent } from "@/theme/accent";
 import { CHORD_FOR, FLYOUT_FOR_PATH, openCommands } from "@/theme/keymap";
 import { NavFlyout } from "@/components/NavFlyout";
 
@@ -53,177 +53,48 @@ function NavItem({ path, label, end, wide }: { path: string; label: string; end?
   );
 }
 
-/**
- * From 1024px: the palettes in one strip, folded by family. Each family is a
- * button drawn as its five accents side by side, so the strip reads as one
- * spectrum, with the active palette's segment raised. Clicking a family opens
- * a dropdown under it with its five palettes and their names. Nothing in the
- * strip moves or resizes, so the bar under the pointer never changes. The
- * dropdown stays open while you pick; a click anywhere outside, focus leaving
- * the strip, or Escape closes it. Narrower bars use ThemePicker.
- */
-function SwatchStrip() {
+/** A theme's square: flat colour, or split with its dots for a duotone one (.sw in index.css). */
+const square = (a: Accent) => ({ "data-duo": a.duotone || undefined, style: { "--c": a.hex } as React.CSSProperties });
+
+/** The five themes, one square each. */
+function Swatches({ className }: { className: string }) {
   const accent = useAccent();
-  const [peek, setPeek] = useState<number | null>(null);
-  const [open, setOpen] = useState<FamilyId | null>(null);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(null);
-    };
-    const esc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(null);
-    };
-    document.addEventListener("pointerdown", away);
-    document.addEventListener("keydown", esc);
-    return () => {
-      document.removeEventListener("pointerdown", away);
-      document.removeEventListener("keydown", esc);
-    };
-  }, [open]);
-  const onKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-    const btns = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>("button"));
-    const i = btns.indexOf(document.activeElement as HTMLButtonElement);
-    if (i < 0) return;
-    e.preventDefault();
-    e.stopPropagation();
-    btns[(i + (e.key === "ArrowRight" ? 1 : btns.length - 1)) % btns.length].focus();
-  };
   return (
-    <div
-      ref={ref}
-      className="swatch-strip"
-      role="group"
-      aria-label="Theme"
-      onKeyDown={onKey}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(null);
-      }}
-    >
-      {FAMILIES.map((f, fi) => {
-        const members = familyAccents(f.id);
-        const isOpen = f.id === open;
-        const named = ACCENTS[peek !== null && ACCENTS[peek].family === f.id ? peek : accent];
-        return (
-          <div
-            key={f.id}
-            className="swatch-strip__fam"
-            data-on={f.id === ACCENTS[accent].family || undefined}
-            data-open={isOpen || undefined}
-          >
-            <button
-              type="button"
-              className="swatch-strip__fold"
-              aria-expanded={isOpen}
-              aria-controls={`swatch-fam-${f.id}`}
-              aria-label={`${f.name} palettes`}
-              aria-keyshortcuts={String(fi + 1)}
-              onClick={() => setOpen(isOpen ? null : f.id)}
-            >
-              {members.map(({ a, i }) => (
-                <i key={a.id} data-on={i === accent || undefined} style={{ background: a.hex }} />
-              ))}
-            </button>
-            {isOpen && (
-              <div className="swatch-strip__drop" id={`swatch-fam-${f.id}`} onMouseLeave={() => setPeek(null)}>
-                <div className="swatch-strip__squares">
-                  {members.map(({ a, i }) => (
-                    <button
-                      key={a.id}
-                      type="button"
-                      className="swatch-strip__sq"
-                      onClick={(e) => {
-                        const r = e.currentTarget.getBoundingClientRect();
-                        setAccent(i, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
-                      }}
-                      onMouseEnter={() => setPeek(i)}
-                      onFocus={() => setPeek(i)}
-                      onBlur={() => setPeek(null)}
-                      aria-pressed={i === accent}
-                      aria-label={`${f.name}: ${a.name}`}
-                      style={chipVars(a)}
-                    />
-                  ))}
-                </div>
-                <span className="swatch-strip__tag" aria-hidden="true">
-                  {f.name} / <b>{named.family === f.id ? named.name : "pick one"}</b>
-                </span>
-              </div>
-            )}
-          </div>
-        );
-      })}
+    <div className={className} role="group" aria-label="Theme">
+      {ACCENTS.map((a, i) => (
+        <button
+          key={a.id}
+          className="sw"
+          {...square(a)}
+          type="button"
+          onClick={(e) => setAccent(i, centreOf(e.currentTarget))}
+          aria-pressed={i === accent}
+          aria-label={a.name}
+          aria-keyshortcuts={String(i + 1)}
+          title={`${a.name} (${i + 1})`}
+        />
+      ))}
     </div>
   );
 }
 
-/**
- * Theme picker under 1024px: one swatch in the nav that opens a panel with
- * every palette in spectrum order (one row on tablets, two on phones), grouped by family in hue order, the
- * family names under their groups. The head names the current palette. The
- * panel stays open on a pick so palettes can be compared against the live page;
- * a tap anywhere outside it closes it.
- */
+/** Under 1024px: one swatch in the nav that opens the five themes. It stays open on a pick, so they can be compared against the page. */
 function ThemePicker() {
-  const accent = useAccent();
-  const current = ACCENTS[accent];
+  const current = ACCENTS[useAccent()];
   return (
     <Popover.Root>
-      <Popover.Trigger
-        className="theme-trigger"
-        aria-label={`Theme: ${current.name}`}
-        title={`Theme: ${current.name} (1–4, t)`}
-        style={chipVars(current)}
-      >
-        <i aria-hidden="true" />
-        <span>{current.name}</span>
-      </Popover.Trigger>
+      <Popover.Trigger className="theme-trigger sw" {...square(current)} aria-label={`Theme: ${current.name}`} title={`Theme: ${current.name} (1–5, t)`} />
       <Popover.Portal>
         <Popover.Content className="theme-panel" align="end" sideOffset={10} collisionPadding={12} aria-label="Theme">
-          <div className="theme-panel__head">
-            <span>Palette</span>
-            <span className="theme-panel__now">
-              {FAMILIES.find((f) => f.id === current.family)?.name} / <b>{current.name}</b>
-            </span>
-          </div>
-          <div className="theme-row">
-            {FAMILIES.map((f) => (
-              <section key={f.id} className="theme-row__fam" aria-label={f.name}>
-                <div className="theme-row__swatches">
-                  {familyAccents(f.id).map(({ a, i }) => (
-                    <button
-                      key={a.id}
-                      type="button"
-                      className="theme-row__swatch"
-                      onClick={(e) => {
-                        const r = e.currentTarget.getBoundingClientRect();
-                        setAccent(i, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
-                      }}
-                      aria-pressed={i === accent}
-                      aria-label={`${f.name}: ${a.name}`}
-                      title={a.name}
-                      style={chipVars(a)}
-                    />
-                  ))}
-                </div>
-                <span className="theme-row__name" aria-hidden="true">{f.name}</span>
-              </section>
-            ))}
-          </div>
-          <div className="theme-panel__foot" aria-hidden="true">
-            <span><kbd>1</kbd>–<kbd>4</kbd> family, again to step</span>
-            <span><kbd>t</kbd> cycle all</span>
-          </div>
+          <Swatches className="theme-panel__row" />
+          <p className="theme-panel__now" aria-hidden="true">
+            {current.name}
+          </p>
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
   );
 }
-
-const chipVars = (a: (typeof ACCENTS)[number]) =>
-  ({ "--c-bg": a.bg, "--c-ink": a.ink, "--c-acc": a.hex }) as React.CSSProperties;
 
 /** Left/Right/Home/End move focus along the links, like a toolbar. */
 function arrowNav(e: React.KeyboardEvent<HTMLUListElement>) {
@@ -238,14 +109,7 @@ function arrowNav(e: React.KeyboardEvent<HTMLUListElement>) {
 }
 
 const Navigation = () => {
-  const [scrolled, setScrolled] = useState(false);
   const [clock, setClock] = useState("--:--");
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   useEffect(() => {
     const tick = () => {
       try {
@@ -260,18 +124,7 @@ const Navigation = () => {
   }, []);
 
   return (
-    <nav
-      className={`nav-bar sticky top-0 z-50 border-b transition-[background-color,border-color] duration-300 ${
-        scrolled ? "border-[var(--border-subtle)]" : "border-transparent"
-      }`}
-      style={{
-        // No backdrop-blur: re-blurring the animating hero canvas every
-        // frame was the main scroll-jank source. Near-opaque bg instead.
-        backgroundColor: scrolled
-          ? "color-mix(in srgb, var(--bg-primary) 96%, transparent)"
-          : "transparent",
-      }}
-    >
+    <nav className="nav-bar sticky top-0 z-50">
       <div className="flex h-full justify-between items-center gap-2 sm:gap-6">
         <div className="nav-micro flex items-baseline gap-1.5 sm:gap-2.5 font-mono tracking-[0.16em] font-medium whitespace-nowrap">
           {/* The way home on phones, where the Home link gives its room to the others. */}
@@ -296,7 +149,7 @@ const Navigation = () => {
           <span className="nav-micro hidden xl:inline font-mono tracking-[0.16em] text-[var(--text-secondary)] whitespace-nowrap">
             {clock}
           </span>
-          <SwatchStrip />
+          <Swatches className="swatch-strip" />
           <ThemePicker />
           {/* Touch screens have no `/` or ⌘K; this is their way in (shown under 1024px). */}
           <button

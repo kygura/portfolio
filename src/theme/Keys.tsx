@@ -1,7 +1,7 @@
 /**
  * Additive keyboard layer: g-chords for the nav routes, `g g` to the top,
- * `n`/`p` for next/previous page, `1`–`4` for a theme family (press again to
- * step through it), `t` to cycle every theme, `j`/`k`/`G` to scroll, `?` for
+ * `n`/`p` for next/previous page, `1`–`5` for a theme colour, `t` to step
+ * through them, `j`/`k`/`G` to scroll, `?` for
  * the help sheet. The palette (`/`, CommandHost) is the
  * non-chord way around. Pages add their own keys
  * (the hero listens for `[` `]`). Nothing fires while typing in a field or
@@ -9,7 +9,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ACCENTS, familyStep, setAccent, useAccent } from "./accent";
+import { ACCENTS, setAccent, useAccent } from "./accent";
 import { CHORDS, PAGES, isTyping } from "./keymap";
 
 const K = ({ k }: { k: string }) => <kbd>{k}</kbd>;
@@ -67,8 +67,8 @@ function HelpOverlay({ onClose }: { onClose: () => void }) {
             <h3>View</h3>
             <dl>
               <div><dt><K k="n" /> <K k="p" /></dt><dd>Next / previous page</dd></div>
-              <div><dt><K k="1" />–<K k="4" /></dt><dd>Theme family (again to step)</dd></div>
-              <div><dt><K k="t" /></dt><dd>Cycle theme</dd></div>
+              <div><dt><K k="1" />–<K k="5" /></dt><dd>Theme</dd></div>
+              <div><dt><K k="t" /></dt><dd>Next theme</dd></div>
               <div><dt><K k="j" /> <K k="k" /></dt><dd>Scroll down / up</dd></div>
               <div><dt><K k="G" /></dt><dd>Bottom of page</dd></div>
               <div><dt><K k="←" /> <K k="→" /></dt><dd>Move along the nav (when focused)</dd></div>
@@ -157,7 +157,8 @@ export default function Keys() {
         case "2":
         case "3":
         case "4":
-          setAccent(familyStep(Number(e.key) - 1, live.current.accent));
+        case "5":
+          setAccent(Number(e.key) - 1);
           return;
       }
     };
