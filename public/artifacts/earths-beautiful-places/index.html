@@ -5,7 +5,7 @@
 <script>/* every path here is relative, so the address has to end in a slash */if(!/\/$|\.html$/.test(location.pathname))location.replace(location.pathname+"/"+location.search+location.hash);/* ?theme=dark or ?theme=light shows one theme whatever the device is set to */{const t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Earth's beautiful places</title>
-<meta name="description" content="An atlas of thirty wild places and six cities: a poster carousel, the months in pictures, six chapters printed in the style of each place, a full-screen relief map of the world to move around in, with a small year dial that shows what is in season on any day, week or month, and a finder. Each place opens into a short entry: when to go, how to get there, what to do, how it formed, what threatens it, and then photos.">
+<meta name="description" content="An atlas of thirty wild places and six cities: a full-screen relief map of the world to move around in, with a small year dial that shows what is in season on any day, week or month, the places as a row of posters, the year in twelve pictures, and a finder. Each place opens into a short entry: when to go, how to get there, what to do, how it formed, what threatens it, and then photos.">
 <style>@font-face{font-family:'Archivo';font-style:normal;font-weight:400 800;font-stretch:75% 125%;font-display:swap;src:url(fonts/archivo-1.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'Archivo';font-style:normal;font-weight:400 800;font-stretch:75% 125%;font-display:swap;src:url(fonts/archivo-2.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'Archivo';font-style:normal;font-weight:400 800;font-stretch:75% 125%;font-display:swap;src:url(fonts/archivo-3.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'Dela Gothic One';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/dela-gothic-one-1.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'Dela Gothic One';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/dela-gothic-one-2.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'Dela Gothic One';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/dela-gothic-one-3.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'IM Fell English';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/im-fell-english-1.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'League Gothic';font-style:normal;font-weight:400;font-stretch:100%;font-display:swap;src:url(fonts/league-gothic-1.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'League Gothic';font-style:normal;font-weight:400;font-stretch:100%;font-display:swap;src:url(fonts/league-gothic-2.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'League Gothic';font-style:normal;font-weight:400;font-stretch:100%;font-display:swap;src:url(fonts/league-gothic-3.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'Limelight';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/limelight-1.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'Limelight';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/limelight-2.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'Shippori Mincho B1';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/shippori-mincho-b1-1.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'Shippori Mincho B1';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/shippori-mincho-b1-2.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'Josefin Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/josefin-sans-latin-ext-400.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'Josefin Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/josefin-sans-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'Josefin Sans';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/josefin-sans-latin-ext-700.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'Josefin Sans';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/josefin-sans-latin-700.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'Zen Kaku Gothic New';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/zen-kaku-gothic-new-latin-ext-500.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'Zen Kaku Gothic New';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/zen-kaku-gothic-new-latin-500.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'Zen Kaku Gothic New';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/zen-kaku-gothic-new-latin-ext-700.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'Zen Kaku Gothic New';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/zen-kaku-gothic-new-latin-700.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'Libre Caslon Text';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/libre-caslon-text-latin-ext-400.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'Libre Caslon Text';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/libre-caslon-text-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'Libre Caslon Text';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/libre-caslon-text-latin-ext-700.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'Libre Caslon Text';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/libre-caslon-text-latin-700.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'Shippori Mincho B1';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/shippori-mincho-b1-latin-ext-500.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'Shippori Mincho B1';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/shippori-mincho-b1-latin-500.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'Dela Gothic One';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/dela-gothic-one-japanese-400-12.woff2) format('woff2');unicode-range:U+8C37;}@font-face{font-family:'Dela Gothic One';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/dela-gothic-one-japanese-400-24.woff2) format('woff2');unicode-range:U+6E0B;}@font-face{font-family:'Shippori Mincho B1';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/shippori-mincho-b1-japanese-800-7.woff2) format('woff2');unicode-range:U+4EAC;}@font-face{font-family:'Shippori Mincho B1';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/shippori-mincho-b1-japanese-800-8.woff2) format('woff2');unicode-range:U+90FD;}</style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f9f9,#0e1518);--pane:light-dark(#ffffff,#131c20);--ink:light-dark(#0f1d22,#e8eeee);--mute:light-dark(#50626a,#9babb0);--line:light-dark(#d6dfe1,#27353b);--sea:light-dark(#e0eaed,#152127);--land:light-dark(#b4c3c8,#3a4c54);
@@ -112,31 +112,29 @@ dialog[open]{animation:in .2s ease-out}@keyframes in{from{transform:translateX(2
 #sh{top:auto;width:100%;height:min(74dvh,640px);border-left:0;border-top:2px solid var(--ink);padding:14px 16px calc(20px + var(--sb));transform:translateY(104%)}
 .sp2{scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.sp2 a{flex:0 0 128px;height:230px}
 }
-/* ---- the magazine: each place printed in its own style, with its own lettering, ground and frame */
+/* ---- each place printed in its own style, with its own lettering, ground and frame */
 .f-po{--b:'Josefin Sans','Century Gothic',sans-serif;--k:.9}.f-ik{--b:'Zen Kaku Gothic New',system-ui,sans-serif;--k:1.02}.f-at{--b:'Libre Caslon Text',Georgia,serif;--k:1}.f-de{--b:'Josefin Sans','Century Gothic',sans-serif;--k:1}.f-wo{--b:'Shippori Mincho B1',Georgia,serif;--k:1.08}
 .nmx{display:block;font-family:var(--d);font-weight:400;line-height:var(--k);font-size:calc(var(--s)*var(--z,56px));text-wrap:balance;overflow-wrap:break-word}.nmx.f-po{text-transform:uppercase}.nmx.f-wo{font-weight:800}
 .jp{position:absolute;right:16px;top:16px;writing-mode:vertical-rl;background:#d9001b;color:#fff;font:400 clamp(30px,4vw,60px)/1 'Dela Gothic One',sans-serif;padding:.4em .22em;text-transform:none}.jp.sh{background:#b8452f;font-family:'Shippori Mincho B1',serif;font-weight:800}
 /* print frames */
 .fr2{position:relative;display:block}.fr2.f-ik{border:6px solid #000;outline:2px solid #fff}.fr2.f-at{border:4px solid #1e3048;padding:5px;background:#edf2f1}.fr2.f-at>img{border:1px solid #1e3048}.fr2.f-de{border:2px solid #b98b34;padding:7px}.fr2.f-wo{border:1px solid #22304a;padding:12px;background:#f3ead4}
 
-#pg{font-size:17px;line-height:1.6}[data-view=map] #pg{visibility:hidden}
+/* the bar: the page is one view at a time, and the map is the first */
+:root{--bar:64px}
+.bar{position:sticky;top:0;z-index:5;height:var(--bar);display:flex;align-items:center;gap:clamp(20px,3vw,48px);padding-inline:max(1.4vw,16px);background:var(--bg);border-bottom:1.5px solid var(--ink)}
+.bar h1{font-size:29px;line-height:1;font-weight:750;font-stretch:86%;letter-spacing:-.02em;white-space:nowrap}
+.bar nav{flex:1;display:flex;align-self:stretch}.bar button{min-height:44px;padding:0 20px;font-size:17px;font-weight:650;text-align:center}.bar button:hover{background:var(--sea)}.bar button:focus-visible{outline-offset:-4px}
+.bar [aria-current]{background:var(--ink)!important;color:var(--bg)}#find{border:1.5px solid var(--ink)}
+#pg{font-size:17px;line-height:1.6}[data-view=map] #pg,[data-view=posters] #months,[data-view=months] #posters{display:none}
 #pg a{color:inherit;text-decoration:none}
-.top{padding-block:clamp(26px,4.6vw,72px) clamp(20px,2.6vw,40px);display:block}
-.top h1{font-size:clamp(46px,9.2vw,142px);line-height:.92;font-weight:750;font-stretch:88%;letter-spacing:-.025em;text-wrap:balance}
-.top p{font-size:clamp(17px,1.6vw,22px);line-height:1.4;margin-top:clamp(12px,1.6vw,24px)}
-.strip{display:flex;height:clamp(300px,58svh,680px)}
-.strip a{flex:1 1 0;position:relative;overflow:hidden;background:#000;transition:flex-grow .5s}.strip a:hover,.strip a:focus-visible{flex-grow:2.2}.strip a:focus-visible{outline-offset:-5px}
-.strip img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:var(--o1)}
-.strip span{position:absolute;left:12px;bottom:12px;background:var(--p);color:var(--h);padding:7px 11px 6px;--z:22px}
-.tabs{position:sticky;top:0;z-index:5;margin:0;background:var(--bg);border-bottom:1px solid var(--line)}.tabs .w{display:flex;align-items:center;gap:0}
-.tj{flex:1;display:flex;gap:24px;overflow-x:auto;scrollbar-width:none;padding-right:26px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}.tj::-webkit-scrollbar{display:none}
-.tj a{flex:none;font-weight:600;font-size:15px;min-height:54px;display:flex;align-items:center}.tj a:hover{text-decoration:underline;text-underline-offset:5px}
-.tabs button,.tabs button:hover{flex:none;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);background:var(--bg);font-weight:700;font-size:15px}.tabs button:hover{background:var(--sea)}.tabs .fnd,.tabs .fnd:hover{background:var(--ink);color:var(--bg);margin-left:6px}
-.ph3,#chapters{display:none!important}
+#alm{top:var(--bar);bottom:auto;height:calc(100vh - var(--bar));height:calc(100dvh - var(--bar));z-index:1;--st:0px}.pn.hv{z-index:9998!important}.pn.hv i{transform:scale(1.35);opacity:1}.pn.hv b{opacity:1}#cv.pt{cursor:pointer}
+.cr{position:absolute;right:14px;bottom:calc(10px + var(--sb));min-height:44px;padding:0 6px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 6px var(--bg)}
+#cr{--c:var(--ink);width:min(620px,calc(100% - 20px));height:fit-content;max-height:92dvh;margin:auto}#cr .ft{padding:18px 32px 28px;font-size:16px;line-height:1.55}
+.go{display:inline-flex;align-items:center;min-height:48px;border:1.5px solid;padding:0 20px;font-weight:700;transition:background .2s,color .2s}.go:hover{background:var(--ink);color:var(--bg)}
 
 /* poster row: the ground blends from one place to the next */
-.gal{background:#000;color:#fff;padding-block:clamp(26px,4vw,60px) clamp(16px,2.4vw,34px)}
-.gal .pc{--H:clamp(270px,calc(100svh - 370px),620px);position:relative;display:flex;align-items:flex-start;gap:clamp(18px,3vw,48px);margin:0;padding:10px 50vw 0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab;user-select:none;-webkit-user-select:none}.gal .pc::-webkit-scrollbar{display:none}.gal .pc:active{cursor:grabbing}
+.gal{background:#000;color:#fff;min-height:calc(100vh - var(--bar));min-height:calc(100dvh - var(--bar));display:flex;flex-direction:column;padding-block:clamp(14px,2.6vh,34px) clamp(8px,1.6vh,20px)}.gal>.w{width:100%;margin-top:auto}
+.gal .pc{--H:clamp(230px,calc(100svh - var(--bar) - 318px),820px);position:relative;display:flex;align-items:flex-start;gap:clamp(18px,3vw,48px);margin:0;padding:10px 50vw 0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab;user-select:none;-webkit-user-select:none}.gal .pc::-webkit-scrollbar{display:none}.gal .pc:active{cursor:grabbing}
 .gal li{flex:none;scroll-snap-align:center;font-family:var(--b)}.gal li a{display:block;cursor:inherit}.gal li img{height:var(--H);width:auto;max-width:78vw;aspect-ratio:var(--ar);object-fit:cover;-webkit-user-drag:none;background:color-mix(in srgb,var(--h) 30%,transparent)}
 .cn{display:block;contain:inline-size;padding-top:18px;color:var(--f);opacity:var(--o,0)}.cn .nmx{--z:clamp(38px,5vw,68px);color:var(--h)}.cn>span+span{display:block;margin-top:8px;font-size:16px;line-height:1.4}
 .gs{display:flex;justify-content:space-between;gap:20px;font-weight:600;font-size:16px;margin-top:18px}
@@ -144,9 +142,8 @@ dialog[open]{animation:in .2s ease-out}@keyframes in{from{transform:translateX(2
 .gal .th,.gal .sld.on .th{width:40px;height:54px;margin:-27px 0 0 -20px;border:3px solid;background:50% 50%/cover;box-shadow:none;transition:transform .15s}.gal .th::after{content:none}.gal .sld.on .th{transform:scale(1.18)}
 
 /* month by month */
-.big2{font-size:clamp(38px,6vw,88px);line-height:.98;font-weight:750;font-stretch:88%;letter-spacing:-.02em;text-wrap:balance}
-#months{padding-block:clamp(52px,7vw,110px)}
-.year{display:flex;gap:4px;height:clamp(360px,40vw,560px);margin-top:clamp(22px,3vw,44px)}
+#months{padding-block:clamp(14px,2.4vw,34px) 30px}
+.year{display:flex;gap:4px;height:clamp(250px,42svh,520px)}
 .year button{position:relative;flex:1 1 0;overflow:hidden;background:#111;color:#fff;transition:flex-grow .5s}.year button:focus-visible{outline-offset:-5px}
 .year img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;opacity:.72;transition:opacity .3s}.year button:hover img,.year [aria-pressed=true] img{opacity:1}
 .year .a{position:absolute;left:0;right:0;top:14px;text-align:center;font-weight:700;font-size:16px;text-shadow:0 1px 8px #000,0 0 3px #000}
@@ -154,25 +151,8 @@ dialog[open]{animation:in .2s ease-out}@keyframes in{from{transform:translateX(2
 .year .f{display:none}.year [aria-pressed=true] .f{display:block;position:absolute;left:0;bottom:0;background:var(--bg);color:var(--ink);padding:18px 26px 0 0;font-size:clamp(44px,6vw,92px);line-height:.9;font-weight:750;font-stretch:88%;letter-spacing:-.02em}
 .sp1{padding-top:20px}.sp1 .mn{display:none;font-size:52px;line-height:1;font-weight:750;font-stretch:88%;margin-bottom:10px}.sp1 .ln{font-size:clamp(20px,2.1vw,28px);line-height:1.35;max-width:30em}
 .ev{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 24px;margin-top:30px}.ev a{display:block}.ev img{width:100%;aspect-ratio:4/3;object-fit:cover}.ev .nmx{--z:27px;margin:14px 0 6px}.ev p{line-height:1.5}.ev a:hover .nmx{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
-.also{margin-top:28px;color:var(--mute)}#pg .also a{text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
-@media(max-width:760px){.year{display:grid;grid-template-columns:repeat(4,1fr);height:auto}.year button{aspect-ratio:1}.year [aria-pressed=true]{outline:4px solid var(--ink);outline-offset:-4px;z-index:1}.year [aria-pressed=true] .a{display:block}.year [aria-pressed=true] .f{display:none}.sp1 .mn{display:block}.ev{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.ev p{font-size:15px}.ev .nmx{--z:22px}}
-
-/* chapters */
-.cp{background:var(--g);color:var(--f);font-family:var(--b)}.cp.f-ik{font-weight:500}
-.cp .tp{padding-block:clamp(56px,8vw,130px) clamp(32px,4.4vw,70px);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 7vw;align-items:end}
-.cp .tp .nmx{--z:clamp(52px,9vw,136px);color:var(--h)}.cp .tp p{font-size:clamp(18px,1.6vw,22px);line-height:1.55}
-.cp h3{color:var(--h)}.wh2{opacity:.85;margin-top:10px}.lead{font-size:clamp(20px,1.9vw,27px);line-height:1.38}
-#pg .go{display:inline-flex;align-items:center;min-height:48px;border:1.5px solid;padding:0 20px;font-weight:700;align-self:start;transition:background .2s,color .2s}#pg .go:hover{background:var(--f);color:var(--g)}
-.lx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lx .p{position:relative;display:block;overflow:hidden}.lx .p img{width:100%;height:100%;max-width:none;object-fit:cover}.lx .x{padding:clamp(28px,5vw,90px) max(5vw,16px);display:flex;flex-direction:column;justify-content:center;gap:22px}
-.lx .p{height:min(92vh,860px)}.lx.v{display:block}.lx.v .p{height:min(80vh,820px)}.lx.v .x{max-width:1320px;margin:0 auto;padding-inline:max(3vw,16px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px 7vw}
-.lx .nmx{--z:clamp(44px,6.4vw,100px)}.lx .in,.rw .in{display:flex;flex-direction:column;gap:18px}
-.rw{padding-block:clamp(40px,5.6vw,92px);display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:22px clamp(32px,6.5vw,110px);align-items:center}.rw:nth-child(odd) .pl{order:2}.rw .nmx{--z:clamp(38px,4.8vw,74px)}
-.pl .fr2>img{width:100%;height:auto;max-width:none}.pl .fr2.f-po>img{aspect-ratio:1;object-fit:cover}
-.c-peaks{--g:#0b0b0b;--f:#fff;--h:#fff}.c-water{--g:#0e2536;--f:#f8e2c0;--h:#ff8a64}.c-rock{--g:#f0a25e;--f:#1d1420;--h:#3d1018}.c-coast{--g:#f3ead4;--f:#22304a;--h:#a83c27}.c-life{--g:#dbe7e8;--f:#1e3048;--h:#17596a}.c-city{--g:#0b1413;--f:#f3dfae;--h:#e3bd62}
-/* a place's photos: one frame you swipe */
-.pw{position:relative;aspect-ratio:3/2;overflow:hidden;margin-top:12px}.lx .pw{margin-top:6px}.pw .car{gap:0;height:100%}.pw .car:focus-visible{outline-offset:-5px}.pw .car>span{width:100%;height:100%;display:block}.pw .car img{width:100%;height:100%;max-width:none;object-fit:cover}
-.pw .tx{top:auto;bottom:15px}.lx .pw{width:100%}
-@media(max-width:900px){.cp .tp,.lx,.lx.v .x,.rw{grid-template-columns:minmax(0,1fr)}.rw:nth-child(odd) .pl{order:0}.lx .p,.lx.v .p{height:min(66vh,560px)}.lx .x,.lx.v .x{padding:26px max(3vw,16px) 40px}}
+.also{margin-top:24px;color:var(--mute)}.mb{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;margin-top:22px}.mb [data-cr]{min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:4px}#pg .also a{text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
+@media(max-width:760px){.year{display:grid;grid-template-columns:repeat(6,1fr);height:auto}.year button{aspect-ratio:3/4}.year [aria-pressed=true]{outline:4px solid var(--ink);outline-offset:-4px;z-index:1}.year [aria-pressed=true] .a{display:block}.year [aria-pressed=true] .f{display:none}.sp1 .mn{display:block}.ev{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.ev p{font-size:15px}.ev .nmx{--z:22px}}
 
 /* an entry: the same plain words, printed in the place's own colours and lettering */
 #dg{width:100%;margin:0;--sea:color-mix(in srgb,var(--ink) 10%,var(--pane));--line:color-mix(in srgb,var(--ink) 30%,var(--pane));--mute:color-mix(in srgb,var(--ink) 80%,var(--pane));--bg:var(--pane)}
@@ -195,45 +175,33 @@ dialog[open]{animation:in .2s ease-out}@keyframes in{from{transform:translateX(2
 
 .leg [data-g=""]::before{content:none}
 
-/* on a phone: posters in named bands, a short section bar, a page of chapters to pick from, and each place in one screen */
-@media(max-width:720px){
-.top{padding-block:22px 18px}.top p{margin-top:10px;text-wrap:balance}
-.strip{display:block;height:auto}.strip a{display:block;height:clamp(60px,10.6svh,86px)}.strip img{object-position:var(--o2)}.strip span{left:max(3vw,16px);bottom:9px;padding:5px 10px 4px;--z:21px}
-.tabs button,.tabs button:hover{padding:0 13px}.tj{gap:clamp(12px,4.4vw,20px);padding-right:10px;-webkit-mask:none;mask:none}
-.tj .wd3{display:none}.tj .ph3{display:flex!important}
-.gal{padding-block:18px 16px}
-#months{padding-block:44px 48px}
-#chapters{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}#chapters a{display:flex;align-items:flex-end;min-height:96px;padding:12px max(3vw,16px);background:var(--g);color:var(--h)}#chapters .nmx{--z:25px}
-.cp .tp{padding-block:44px 24px;gap:14px}.cp .tp .nmx{--z:clamp(44px,13vw,60px)}.cp .tp p{font-size:17px;line-height:1.5}
-.lx .p,.lx.v .p{height:min(52vh,420px)}.lx .x,.lx.v .x{padding-block:22px 34px;gap:14px}.lx .in,.rw .in{gap:14px}
-.rw{grid-template-columns:minmax(0,38fr) minmax(0,62fr);gap:14px 16px;padding-block:26px;align-items:center;border-top:1px solid color-mix(in srgb,var(--f) 28%,transparent)}
-.rw .pl,.rw .in{display:contents}.rw .fr2{grid-area:1/1}.rw .in>div{grid-area:1/2}.rw .pw{grid-area:2/1/3/3;margin:0}.rw .in>p,.rw .go{grid-column:1/-1}.rw .in>.lead{font-size:19px}.rw .in>.lead+p{display:none}
-.rw .go{justify-self:start}.rw .nmx{--z:clamp(25px,7.4vw,34px)}.rw .wh2{margin-top:7px;font-size:15px;line-height:1.4}
-.rw .fr2.f-po>img{aspect-ratio:3/4}.rw .fr2.f-ik{border-width:3px;outline-width:1px}.rw .fr2.f-at{border-width:3px;padding:3px}.rw .fr2.f-de{padding:4px}.rw .fr2.f-wo{padding:6px}.rw .jp{font-size:17px;right:9px;top:9px}
+@media(max-width:1000px){.bar h1{font-size:23px}.bar button{padding:0 14px;font-size:16px}}
+/* on a phone the bar is two rows: the name, then the views */
+@media(max-width:760px){
+:root{--bar:calc(94px + env(safe-area-inset-top,0px))}
+.bar{display:grid;grid-template:48px 44.5px/minmax(0,1fr) auto;gap:0;padding:env(safe-area-inset-top,0px) 0 0}.bar h1{padding-left:14px;font-size:clamp(20px,6.1vw,26px)}
+.bar nav{grid-area:2/1/3/3;display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid var(--ink)}.bar nav button+button{border-left:1.5px solid var(--ink)}#find{align-self:stretch;border:0;padding:0 14px;text-decoration:underline;text-underline-offset:4px}
+.gal .pc{--H:clamp(220px,calc(100svh - var(--bar) - 286px),620px)}.cn{padding-top:14px}.gs{margin-top:8px}.gal .sld{height:66px}
+.year .a{top:8px;font-size:15px}.sp1{padding-top:16px}.cr{right:4px;bottom:var(--sb)}#cr .ft{padding:14px 18px 24px}
 }
-@media(max-width:379px){.tabs button,.tabs button:hover{padding:0 10px;font-size:14px}.tj{gap:11px;padding-right:6px}.tj a{font-size:14px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
-<body data-view="posters">
+<body data-view="map">
 
+<header class="bar"><h1>Earth's beautiful places</h1><nav aria-label="Views"><button data-v="map" aria-current="page">Map</button><button data-v="posters">Posters</button><button data-v="months">Months</button></nav><button id="find">Find a place</button></header>
 <main>
 <div id="pg">
-<header class="w top"><h1>Earth's beautiful places</h1><p>Thirty wild places and six cities, by the month to go.</p></header>
-<div class="strip" id="strip"></div>
-<nav class="tabs" aria-label="Sections"><div class="w"><div class="tj" id="tj"></div><button data-v="map" aria-haspopup="true">Map</button><button class="fnd" id="find">Find</button></div></nav>
 <section class="gal" id="posters" aria-label="All 36 places as posters"><ul class="pc" id="pc"></ul>
 <div class="w"><div class="gs"><span id="gk"></span><span id="gn"></span></div><div class="sld" id="sld" role="slider" tabindex="0" aria-label="Posters" aria-valuemin="1" aria-valuemax="36"><div class="tk" id="tk"></div><b class="th" id="th"></b></div></div></section>
-<section id="months"><div class="w"><h2 class="big2">Where to be, month by month</h2><div class="year" id="year"></div><div class="sp1" id="sp" aria-live="polite"></div></div></section>
-<nav id="chapters" aria-label="Chapters"></nav>
-<div id="chs"></div>
-<footer class="w ft"><p>Photos from Pexels and Wikimedia Commons, credited under each picture. Each poster is adapted from one of the photos in its own entry, and posters made from ShareAlike photos carry the same license. Coasts, borders, names and land colours from Natural Earth; mountains and sea depths from <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a>: ETOPO1 (NOAA), GMTED2010 and SRTM (U.S. Geological Survey) and national sources. Recent figures: <a href="https://elib.dlr.de/218638/">Perito Moreno</a>, <a href="https://www.ox.ac.uk/news/2025-09-10-ai-satellite-survey-challenges-long-standing-estimates-serengeti-wildebeest-numbers">Serengeti wildebeest</a>, <a href="https://news.mongabay.com/2026/08/mining-threat-persists-in-raja-ampat-indonesias-amazon-of-the-seas/">Raja Ampat</a>. <a href="CREDITS.md">Full credits and licences</a>.</p></footer>
+<section id="months" aria-label="Where to be, month by month"><div class="w"><div class="year" id="year"></div><div class="sp1" id="sp" aria-live="polite"></div></div></section>
 </div>
+
 <section id="alm" aria-label="Map">
 <canvas id="cv" tabindex="0" role="application" aria-label="World map. Arrow keys move it, plus and minus zoom."></canvas><div id="mk" aria-hidden="true"></div>
 <div class="ab" role="group" aria-label="Turn the dial by"><button data-st="day">Day</button><button data-st="week">Week</button><button data-st="month">Month</button></div>
-<div class="zb"><button id="xm" aria-label="Close the map">×</button><button data-zm="1" aria-label="Zoom in">+</button><button data-zm="-1" aria-label="Zoom out">−</button><button class="wd2" data-zm="0">World</button><button class="wd2" id="fs">Full screen</button></div>
-<div id="cd" aria-live="polite" hidden></div>
+<div class="zb"><button data-zm="1" aria-label="Zoom in">+</button><button data-zm="-1" aria-label="Zoom out">−</button><button class="wd2" data-zm="0">World</button><button class="wd2" id="fs">Full screen</button></div>
+<button class="cr" data-cr>Credits</button><div id="cd" aria-live="polite" hidden></div>
 <div id="dl"><div class="dr"><button id="hb" aria-expanded="false" aria-controls="sh"></button><button id="td" hidden>Today</button></div>
 <div id="wl" role="slider" tabindex="0" aria-label="Date" aria-valuemin="1" aria-valuemax="365"><svg class="gr" id="g1" aria-hidden="true"></svg><svg class="gr" id="g2" aria-hidden="true"></svg><svg id="dk" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg><svg class="gr" id="g3" aria-hidden="true"></svg><svg id="nd" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg><svg id="an" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg></div></div>
 <div id="sh" role="region" aria-label="In season"><button class="cx" aria-label="Close the list">×</button><div class="leg" id="leg" role="group" aria-label="Kind of place"></div><div id="yr2"></div></div>
@@ -241,6 +209,7 @@ dialog[open]{animation:in .2s ease-out}@keyframes in{from{transform:translateX(2
 </main>
 
 <dialog id="dg" aria-labelledby="dt"></dialog>
+<dialog id="cr" aria-label="Credits"><div class="nv"><p>Credits</p><button data-x aria-label="Close">×</button></div><footer class="w ft"><p>Photos from Pexels and Wikimedia Commons, credited under each picture. Each poster is adapted from one of the photos in its own entry, and posters made from ShareAlike photos carry the same license. Coasts, borders, names and land colours from Natural Earth; mountains and sea depths from <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a>: ETOPO1 (NOAA), GMTED2010 and SRTM (U.S. Geological Survey) and national sources. Recent figures: <a href="https://elib.dlr.de/218638/">Perito Moreno</a>, <a href="https://www.ox.ac.uk/news/2025-09-10-ai-satellite-survey-challenges-long-standing-estimates-serengeti-wildebeest-numbers">Serengeti wildebeest</a>, <a href="https://news.mongabay.com/2026/08/mining-threat-persists-in-raja-ampat-indonesias-amazon-of-the-seas/">Raja Ampat</a>. <a href="CREDITS.md">Full credits and licences</a>.</p></footer></dialog>
 <dialog id="fd" aria-label="Find a place"></dialog>
 <dialog id="vw" aria-label="Pictures"></dialog>
 
@@ -315,22 +284,23 @@ const LK={ik:['#000','#fff','#fff'],at:['#edf2f1','#1e3048','#17596a'],de:['#0b1
 // an entry is printed on the place's own paper: paper, ink, lettering, and ink on the lettering colour
 const PG={ik:['#fff','#000','#000','#fff'],at:['#edf2f1','#1e3048','#17596a','#fff'],de:['#0b1413','#f3dfae','#e3bd62','#0b1413'],wo:['#f3ead4','#22304a','#a83c27','#fff']};
 const look=p=>{const L=p.st==='po'?p.en:LK[p.st];return`--p:${L[0]};--q:${L[1]};--h:${L[2]}`};
-let cur=new Date().getMonth(),view='posters',grp='',py=0;
+let cur=new Date().getMonth(),view='',grp='',py=0;
 
 document.addEventListener('click',e=>{
- const b=e.target.closest('[data-v],[data-g],[data-m],#find');
- if(b){const d=b.dataset;if(d.v)show(d.v);else if(d.m)month(+d.m);else if(d.g!==undefined)group(d.g);else finder();return}
+ const b=e.target.closest('[data-v],[data-g],[data-m],[data-on],[data-cr],#find');
+ if(b){const d=b.dataset;if(d.v)show(d.v);else if(d.m)month(+d.m);else if(d.on){show('map');alm.month(+d.on)}else if('cr'in d)$('#cr').showModal();else if(d.g!==undefined)group(d.g);else finder();return}
  const a=e.target.closest('main [data-id]');if(!a||e.metaKey||e.ctrlKey)return;e.preventDefault();
  open(a.dataset.id,a);
 });
 
-// views
-function show(v){
- const was=view;if(v==='map'&&was!=='map')py=scrollY;view=document.body.dataset.view=v;
- if(v==='map'){if(!alm)alm=almanac({places:order,about:ABOUT,chapters:CH,kind,fits,look,months:MN,best:p=>fm(p.b),picks:m=>MT[m][4].map(e=>e[0]),note:m=>MT[m][3],xy:XY,tiles:TL,coarse:COAST,open,calm,leave:()=>show('posters'),full:()=>full()});alm.size();if(!by(location.hash.slice(1))&&location.hash!=='#map')location.hash='map';if(matchMedia('(pointer:coarse)').matches)full(true)}
- else{if(alm&&location.hash==='#map')history.replaceState(null,'',location.pathname+location.search);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
- $('#pg').inert=v==='map';
- if(v==='posters'&&was==='map'){scrollTo(0,py);$('[data-v=map]').focus({preventScroll:true,focusVisible:false})}
+// one view at a time: the map first, then the posters and the months
+const at=v=>v==='map'?'':'#'+v;
+function show(v,quiet){
+ if(v===view)return;const first=!view;view=document.body.dataset.view=v;$$('.bar [data-v]').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ if(!first&&!quiet)history.pushState(null,'',location.pathname+location.search+at(v));
+ scrollTo(0,0);
+ if(v==='map'){if(!alm)alm=almanac({places:order,about:ABOUT,chapters:CH,kind,fits,look,months:MN,best:p=>fm(p.b),picks:m=>MT[m][4].map(e=>e[0]),note:m=>MT[m][3],xy:XY,tiles:TL,coarse:COAST,open,calm,leave(){},full:()=>full()});alm.size()}
+ else if(v==='posters')shelf();
 }
 $('#leg').innerHTML=`<button data-g="" style="--c:var(--ink)">All</button>`+CH.map(c=>`<button data-g="${c[0]}" style="--c:var(--${c[0]})">${c[1]}</button>`).join('');
 const fits=p=>!grp||kind[p.id][0]===grp;
@@ -447,7 +417,7 @@ function almanac(host){
  // ---- places: a poster stands up in its season, sinks in its last month and shows as a ghost in the month before
  const pin={};order.forEach(p=>{const e=document.createElement('div');e.className='pn out f-'+p.st;e.style.setProperty('--c',`var(--${kind[p.id][0]})`);e.innerHTML=`<i></i><span class="tl"><img src="t/${p.id}.jpg" alt="" decoding="async"></span><b>${p.n}</b>`;mk.append(e);pin[p.id]={e,p,x:XY[p.id][0],y:XY[p.id][1],up:false,nm:false,w:0}});
  const pins=Object.values(pin),scr=q=>[(mod(q.x-V.x+500,1000)-500)*V.s+free.cx,(q.y-V.y)*V.s+free.cy];
- let tw=40;
+ let tw=40,over=null;
  function place(){
   tw=Math.round((phone?36:44)*Math.min(1.7,1+.2*Math.log2(V.s/fit)));mk.style.setProperty('--tw',tw+'px');
   const th=tw*1.333,took=[],hit=(b,g)=>took.some(t=>b[0]<t[2]+g&&b[2]>t[0]-g&&b[1]<t[3]+g&&b[3]>t[1]-g),pick=picks(monthOf(win?win.mid:today));
@@ -460,7 +430,7 @@ function almanac(host){
   const named=phone?V.s/fit>1.5:true;
   for(const q of S){const w=q.w/2,b=[q.sx-w,q.sy+10,q.sx+w,q.sy+29];q.nm=q.up&&(named||q.p.id===chosen)&&!hit(b,2)&&!pins.some(o=>o!==q&&!o.off&&o.sx>b[0]-4&&o.sx<b[2]+4&&o.sy>b[1]-3&&o.sy<b[3]+3);if(q.nm)took.push(b)}
   for(const q of pins){const e=q.e;e.style.transform=`translate(${q.sx.toFixed(1)}px,${q.sy.toFixed(1)}px)`;e.style.zIndex=Math.round(q.sy)+(q.up?1000:0);e.style.setProperty('--r',Math.max(q.st.r,q.p.id===chosen?1:0).toFixed(3));
-   const c=`pn f-${q.p.st} ${q.st.k}${q.up?' up':''}${q.nm?' nm':''}${q.p.id===chosen?' sel':''}${fits(q.p)?'':' dim'}`;if(e.className!==c)e.className=c}
+   const c=`pn f-${q.p.st} ${q.st.k}${q.up?' up':''}${q.nm?' nm':''}${q.p.id===chosen?' sel':''}${q===over?' hv':''}${fits(q.p)?'':' dim'}`;if(e.className!==c)e.className=c}
  }
 
  // ---- moving the map
@@ -476,7 +446,9 @@ function almanac(host){
  cv.addEventListener('pointerdown',e=>{if(e.button)return;stop();cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,at(e));cv.classList.add('on');const[x,y]=at(e);g=pts.size===1?{x,y,far:0,t:performance.now(),tr:[]}:{...g,far:99};hold()});
  const mid=()=>{const p=[...pts.values()];return p.length<2?{x:p[0][0],y:p[0][1],d:0}:{x:(p[0][0]+p[1][0])/2,y:(p[0][1]+p[1][1])/2,d:Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])}};
  let base=null;const hold=()=>{if(!pts.size){base=null;return}const m=mid();base={...m,ux:V.x+(m.x-free.cx)/V.s,uy:V.y+(m.y-free.cy)/V.s,s:V.s}};
- cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const q=at(e);pts.set(e.pointerId,q);const m=mid();if(pts.size===1){g.far=Math.max(g.far,Math.hypot(q[0]-g.x,q[1]-g.y));if(g.far<7)return;g.tr.push([performance.now(),...q]);if(g.tr.length>6)g.tr.shift()}
+ // under a mouse, a dot says its name
+ const hov=q=>{if(q===over)return;over=q;cv.classList.toggle('pt',!!q);mark()};cv.addEventListener('pointerleave',()=>hov(null));
+ cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)){if(e.pointerType==='mouse'&&!pts.size){const[x,y]=at(e),L=pins.filter(q=>!q.off);hov(L.filter(q=>q.up&&x>q.box[0]&&x<q.box[2]&&y>q.box[1]&&y<q.box[3]).sort((a,b)=>b.sy-a.sy)[0]||L.filter(q=>Math.hypot(q.sx-x,q.sy-y)<16).sort((a,b)=>Math.hypot(a.sx-x,a.sy-y)-Math.hypot(b.sx-x,b.sy-y))[0]||null)}return}hov(null);const q=at(e);pts.set(e.pointerId,q);const m=mid();if(pts.size===1){g.far=Math.max(g.far,Math.hypot(q[0]-g.x,q[1]-g.y));if(g.far<7)return;g.tr.push([performance.now(),...q]);if(g.tr.length>6)g.tr.shift()}
   const s=base.d&&m.d?Math.max(fit,Math.min(MAX,base.s*m.d/base.d)):V.s;V=clamp({s,x:base.ux-(m.x-free.cx)/s,y:base.uy-(m.y-free.cy)/s});req()});
  const lift=e=>{if(!pts.delete(e.pointerId))return;if(pts.size){g.far=99;hold();return}cv.classList.remove('on');base=null;
   if(e.type==='pointerup'&&g.far<7){tap(...at(e));return}
@@ -592,7 +564,7 @@ function almanac(host){
  new ResizeObserver(size).observe(box);document.fonts&&Promise.all([document.fonts.load("italic 16px 'IM Fell English'"),document.fonts.ready]).catch(()=>{}).then(()=>{wide.clear();SV=null;size()});
  matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{inks();SV=BS=null;req()});new MutationObserver(()=>{inks();SV=BS=null;req()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
  sh.inert=true;box.classList.remove('ls');
- return{size,list,names:()=>NM.length,refresh(){if(chosen&&!fits(by(chosen)))choose(null);paint();hub();words();req()},choose,step,get state(){return{took,base:!!BS,pos,win,V,fit,free,chosen,stepBy,pins,lanes:lanes.length}},spin,goto,draw};
+ return{size,list,month(m){choose(null);step('month');let to=Math.floor(pos/365)*365+D0[m]+DM[m]/2;if(to-pos>183)to-=365;if(to-pos<-183)to+=365;spin(to,800)},names:()=>NM.length,refresh(){if(chosen&&!fits(by(chosen)))choose(null);paint();hub();words();req()},choose,step,get state(){return{took,base:!!BS,pos,win,V,fit,free,chosen,stepBy,pins,lanes:lanes.length}},spin,goto,draw};
 }
 
 // carousel: works on any scroll-snap row
@@ -615,39 +587,22 @@ document.addEventListener('pointerup',drop);document.addEventListener('pointerca
 document.addEventListener('click',e=>{if(moved&&e.target.closest('.car')){moved=false;e.preventDefault();e.stopPropagation()}},true);
 const keys=(el,c)=>el.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();e.stopPropagation();c.step(d)}});
 
-// ---- the magazine: poster slices, the poster row, the months and the six chapters
+// ---- the two other views: the posters in a row, and the year in twelve pictures
 const pic=(p,i)=>`g/${p.id}_${i}.avif`,sml=p=>`s/${p.f1}`,big=p=>`s/${p.f0}`;
 const im=(s,a='',x='')=>`<img src="${s}" alt="${a}" loading="lazy" decoding="async" ${x}>`;
 const seal=p=>p.jp?`<span class="jp${p.st==='wo'?' sh':''}" lang="ja" aria-hidden="true">${p.jp}</span>`:'';
 const nm=(p,t='span',x='')=>`<${t} class="nmx f-${p.st}"${x}>${p.n}</${t}>`;
-$('#strip').innerHTML=['rio','tokyo','nyc','socotra','kyoto'].map(i=>{const p=by(i);return`<a href="#${i}" data-id="${i}" aria-label="${p.n}" style="${look(p)}"><img src="${big(p)}" alt="" style="--o1:${{rio:'62%',nyc:'82%',kyoto:'30%'}[i]||'50%'} 50%;--o2:50% ${{rio:41,tokyo:45,nyc:9,socotra:37,kyoto:26}[i]}%">${nm(p)}</a>`}).join('');
-$('#tj').innerHTML=`<a href="#posters">Posters</a><a href="#months">Months</a>`+CH.map(c=>`<a class="wd3" href="#${c[0]}">${c[1]}</a>`).join('')+`<a class="ph3" href="#chapters">Chapters</a>`;
-$('#chapters').innerHTML=CH.map(c=>`<a class="c-${c[0]}" href="#${c[0]}"><span class="nmx f-${by(c[2]).st}">${c[1]}</span></a>`).join('');
-
 // months: twelve pictures, the open one says where to be
 $('#year').innerHTML=MT.map((m,i)=>`<button data-m="${i}" aria-label="${m[0]}">${im(pic(by(m[1]),m[2]))}<span class="a">${m[0].slice(0,3)}</span><span class="f">${m[0]}</span></button>`).join('');
 function month(i){
  cur=i;$$('[data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===i));
  const m=MT[i],ids=m[4].map(e=>e[0]),also=order.filter(p=>p.ms.has(i+1)&&!ids.includes(p.id));
- $('#sp').innerHTML=`<span class="mn">${m[0]}</span><p class="ln">${m[3]}</p><div class="ev">${m[4].map(([id,t])=>{const p=by(id),n=id===m[1]?(m[2]%p.ph.length)+1:(i%p.ph.length)+1;return`<a href="#${id}" data-id="${id}">${im(pic(p,n))}${nm(p)}<p>${t}</p></a>`}).join('')}</div><p class="also">Also good now: ${also.map(p=>`<a href="#${p.id}" data-id="${p.id}">${p.n}</a>`).join(', ')}.</p>`;
+ $('#sp').innerHTML=`<span class="mn">${m[0]}</span><p class="ln">${m[3]}</p><div class="ev">${m[4].map(([id,t])=>{const p=by(id),n=id===m[1]?(m[2]%p.ph.length)+1:(i%p.ph.length)+1;return`<a href="#${id}" data-id="${id}">${im(pic(p,n))}${nm(p)}<p>${t}</p></a>`}).join('')}</div><p class="also">Also good now: ${also.map(p=>`<a href="#${p.id}" data-id="${p.id}">${p.n}</a>`).join(', ')}.</p><p class="mb"><button class="go" data-on="${i}">See ${m[0]} on the map</button><button data-cr>Credits</button></p>`;
 }
 month(cur);
 
-// chapters
-const wh=p=>`<p class="wh2">${p.c}. Best ${fm(p.b)}.</p>`;
-const strip=p=>`<div class="pw"><div class="car" data-p="${p.id}" tabindex="0" role="group" aria-label="${p.n}: ${p.ph.length} photos, swipe or use the arrow keys">${p.ph.map((h,i)=>`<span>${im(pic(p,i+1),h[0])}</span>`).join('')}</div><div class="tx" aria-hidden="true">${p.ph.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div></div>`;
-$('#chs').innerHTML=CH.map(c=>{const L=by(c[2]),v=L.sz[0]>L.sz[1],go=p=>`<a class="go" href="#${p.id}" data-id="${p.id}">More on ${p.n}</a>`;
- return`<section class="cp c-${c[0]} f-${L.st}" id="${c[0]}"><div class="w tp"><h2 class="nmx f-${L.st}">${c[1]}</h2><p>${c[4]}</p></div>
- <div class="lx${v?' v':''}"><a class="p" href="#${L.id}" data-id="${L.id}" aria-label="Open ${L.n}">${im(big(L))}${seal(L)}</a><div class="x"><div>${nm(L,'h3')}${wh(L)}</div><div class="in"><p class="lead">${L.l}</p><p>${L.w}</p>${v?go(L):strip(L)+go(L)}</div>${v?strip(L):''}</div></div>
- <div class="w">${c[3].split(' ').map(by).map(p=>`<article class="rw"><div class="pl"><a class="fr2 f-${p.st}" href="#${p.id}" data-id="${p.id}" aria-label="Open ${p.n}">${im(sml(p),'',`width="${p.sz[0]}" height="${p.sz[1]}"`)}${seal(p)}</a>${strip(p)}</div><div class="in"><div>${nm(p,'h3')}${wh(p)}</div><p class="lead">${p.l}</p><p>${p.w}</p>${go(p)}</div></article>`).join('')}</div></section>`}).join('');
-// a photo strip wakes up when it comes near, and fetches the next photo before it is swiped to
-const eager=(s,i)=>{const g=s.children[i]&&s.children[i].querySelector('img');if(g)g.loading='eager'};
-const wake=s=>{if(s.car)return;const t=[...s.nextElementSibling.children],c=car(s,i=>{t.forEach((x,j)=>x.classList.toggle('on',j===i));eager(s,i+1)});keys(s,c)};
-const near=new IntersectionObserver(L=>L.forEach(x=>{if(x.isIntersecting){wake(x.target);near.unobserve(x.target)}}),{rootMargin:'300px'});$$('#chs .car').forEach(s=>near.observe(s));
-document.addEventListener('click',e=>{const s=e.target.closest('#chs .car');if(s)open(s.dataset.p,s)});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('#chs .car'))open(e.target.dataset.p,e.target)});
-
 // poster row and its slider: both read one position, a fraction between two posters
+let shelf=null;
 {const G=$('#posters'),el=$('#pc'),sl=$('#sld'),th=$('#th'),tk=$('#tk'),N=order.length;
  const pal=order.map(p=>p.st==='po'?p.en:LK[p.st]),lim=v=>Math.max(0,Math.min(N-1,v)),lead=new Set(CH.map(c=>c[2]));
  let S=[],k=-1,f=0,held=false,pull=null;
@@ -655,7 +610,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('#c
  tk.innerHTML=order.map(p=>`<i${lead.has(p.id)?' class="ld1"':''}></i>`).join('');
  const li=[...el.children];
  const measure=()=>{const m=Math.max(0,el.scrollWidth-el.clientWidth);S=li.map(x=>Math.max(0,Math.min(m,x.offsetLeft+x.offsetWidth/2-el.clientWidth/2)))};
- const paint=()=>{const x=el.scrollLeft;let i=0;while(i<N-2&&x>=S[i+1])i++;f=lim(i+(x-S[i])/(S[i+1]-S[i]||1));
+ const paint=()=>{if(!S.length||!el.clientWidth)return;const x=el.scrollLeft;let i=0;while(i<N-2&&x>=S[i+1])i++;f=lim(i+(x-S[i])/(S[i+1]-S[i]||1));
   const a=Math.floor(f),b=Math.min(N-1,a+1),t=((f-a)*100).toFixed(1),mix=q=>t==='0.0'?pal[a][q]:`color-mix(in oklab,${pal[a][q]},${pal[b][q]} ${t}%)`;
   G.style.background=mix(0);G.style.color=mix(1);th.style.left=(f+.5)/N*100+'%';
   li.forEach((x,j)=>{const o=Math.max(0,1-1.7*Math.abs(j-f)).toFixed(2);if(x._o!==o)x.style.setProperty('--o',x._o=o)});
@@ -679,8 +634,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('#c
  document.addEventListener('pointerup',free);document.addEventListener('pointercancel',free);
  // a drag is not a tap, and a tap on a neighbour brings it to the middle
  el.addEventListener('click',e=>{const b=e.target.closest('a');if(e.metaKey||e.ctrlKey)return;if(moved||b&&e.detail&&+b.dataset.i!==k){e.preventDefault();e.stopPropagation();if(!moved)go(+b.dataset.i);moved=false}},true);
- addEventListener('resize',()=>{const i=k,was=S.join();measure();if(S.join()!==was){go(i,true);paint()}});
- measure();el.scrollLeft=S[order.indexOf(by(MT[cur][1]))];paint();
+ // laid out when its view opens: on this month's picture the first time, where it was left after that
+ let was='';shelf=()=>{const i=k<0?order.indexOf(by(MT[cur][1])):k;measure();const n=S.join();if(n!==was||el.scrollLeft!==S[i]){was=n;el.scrollLeft=S[i]}paint()};
+ addEventListener('resize',()=>{if(el.clientWidth)shelf()});
 }
 
 // finder
@@ -714,7 +670,7 @@ vw.addEventListener('click',e=>{if(e.target.closest('[data-x]'))vw.close()});
 vw.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();vc.step(d)}});
 
 // entry: words first, pictures last
-const dg=$('#dg');let now=null,from=null,pcar=null;
+const dg=$('#dg');let now=null,from=null,pcar=null,deep=false;
 function open(id,el){
  const p=now=by(id),k=kind[id];if(el&&!dg.contains(el))from=el;
  const L=p.st==='po'?p.en:PG[p.st],v=p.sz[0]>p.sz[1],nx=order[(order.indexOf(p)+1)%order.length];['--pane','--ink','--c','--t'].forEach((s,i)=>dg.style.setProperty(s,L[i]));dg.style.colorScheme=p.st==='po'||p.st==='de'?'dark':'light';
@@ -729,15 +685,17 @@ function open(id,el){
  ${row('What to do',`<ul>${p.d.map(d=>`<li><b>${d[0]}.</b> ${d[1]}</li>`).join('')}</ul>`)}
  ${row('How it formed',p.o)}${row('Why it matters',p.v)}${row('What threatens it',p.x)}</dl>
  <h3 id="ps">Pictures</h3><div class="phw"><div class="car ph">${shots(p,true)}</div><div class="tx" aria-hidden="true">${p.ph.map(()=>'<i></i>').join('')}</div></div></div><button class="nxt" id="nxb" style="${look(nx)}"><img src="${sml(nx)}" alt="" loading="lazy"><div>Next place${nm(nx)}</div></button></article>`;
+ if(location.hash!=='#'+id){if(!dg.open)deep=true;history[dg.open?'replaceState':'pushState'](null,'','#'+id)}
  if(!dg.open)dg.showModal();dg.scrollTop=0;pcar=car(dg.querySelector('.ph'),a=>dg.querySelectorAll('.tx i').forEach((t,j)=>t.classList.toggle('on',j===a)));$('#cl').focus({focusVisible:false,preventScroll:true});document.documentElement.style.overflow='hidden';
- if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
 }
 const step=d=>open(order[(order.indexOf(now)+d+order.length)%order.length].id);
 dg.addEventListener('click',e=>{if(e.target===dg)return dg.close();const b=e.target.closest('button');if(!b)return;if(b.dataset.shot)return viewer(now,+b.dataset.shot);if(b.id==='jp')return $('#ps').scrollIntoView({behavior:calm?'auto':'smooth'});if(b.id==='cl')dg.close();else if(b.id==='nxb')step(1)});
-dg.addEventListener('close',()=>{document.documentElement.style.overflow='';history.replaceState(null,'',location.pathname+location.search+(view==='map'?'#map':''));now=null;if(from&&from.isConnected)from.focus({preventScroll:true})});
+dg.addEventListener('close',()=>{document.documentElement.style.overflow='';if(now&&location.hash==='#'+now.id){if(deep)history.back();else history.replaceState(null,'',location.pathname+location.search+at(view))}deep=false;now=null;if(from&&from.isConnected)from.focus({preventScroll:true})});
 dg.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d&&e.target.closest('.car')){e.preventDefault();return pcar.step(d)}if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
 group('');
-const fh=()=>{const id=location.hash.slice(1),p=by(id);if(id==='year'||id==='map')show('map');else if(p){if(p!==now)open(id)}else if(id){const s=$('#pg #'+CSS.escape(id));if(s){if(view==='map')show('posters');s.scrollIntoView()}}else if(view==='map'&&!now)show('posters')};addEventListener('hashchange',fh);if(location.hash)fh();
+$('#cr').addEventListener('click',e=>{if(e.target.id==='cr'||e.target.closest('[data-x]'))$('#cr').close()});
+// addresses: none for the map, #posters, #months, a place by its name, and a kind of place, which filters the map
+const fh=()=>{const id=location.hash.slice(1),p=by(id);if(p){if(!view)show('map',true);if(p!==now)open(id);return}if(now){deep=false;if(vw.open)vw.close();dg.close()}const c=CH.find(c=>c[0]===id);show(id==='posters'||id==='months'?id:'map',true);if(c)group(id)};addEventListener('hashchange',fh);fh();
 }
 </script>
 </body>
