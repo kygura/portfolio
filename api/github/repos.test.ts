@@ -47,14 +47,14 @@ test("only listed repos that are not archived appear, in the list's order", () =
     [
       repo("popular", { stargazers_count: 40 }),
       repo("Lexis"),
-      repo("polytech", { private: true }),
+      repo("vault", { private: true }),
       repo("meridian", { fork: true }),
       repo("retired", { archived: true }),
       repo("hidden", { topics: ["portfolio-hide"] }),
     ],
-    ["polytech", "retired", "lexis", "meridian", "missing"],
+    ["vault", "retired", "lexis", "meridian", "missing"],
   );
-  assert.deepEqual(ranked.map((r) => r.name), ["polytech", "Lexis", "meridian"]);
+  assert.deepEqual(ranked.map((r) => r.name), ["vault", "Lexis", "meridian"]);
   assert.deepEqual(rankRepos([repo("lexis")], []), []);
 });
 

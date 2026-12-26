@@ -26,13 +26,10 @@ export const SHOWCASE: readonly string[] = [
   "lexis-editorial",
   "iceberg",
   "vessel",
-  "atlas",
   "claude-mods",
   "voxflow",
   "tiny-cove",
   "tradespace",
-  "polytech",
-  "provenance",
   "relay",
 ];
 
