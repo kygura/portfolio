@@ -2,10 +2,9 @@ import { useEffect, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { Link } from "react-router-dom";
 import { NavLink } from "@/components/NavLink";
-import { ACCENTS, centreOf, setAccent, useAccent } from "@/theme/accent";
+import { ACCENTS, centreOf, setAccent, useAccent, type Accent } from "@/theme/accent";
 import { CHORD_FOR, FLYOUT_FOR_PATH, openCommands } from "@/theme/keymap";
 import { NavFlyout } from "@/components/NavFlyout";
-import DuotoneToggle from "@/components/DuotoneToggle";
 
 const CLOCK_FORMAT = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
@@ -54,37 +53,44 @@ function NavItem({ path, label, end, wide }: { path: string; label: string; end?
   );
 }
 
-/** The five theme colours, one square each. */
+const printOf = (a: Accent) => (a.duotone ? "duotone" : "full colour");
+/** A theme's square: flat colour, or split with its dots for a duotone one (.sw in index.css). */
+const square = (a: Accent) => ({ "data-duo": a.duotone || undefined, style: { "--c": a.hex } as React.CSSProperties });
+
+/** The five themes, one square each. */
 function Swatches({ className }: { className: string }) {
   const accent = useAccent();
   return (
-    <div className={className} role="group" aria-label="Theme colour">
+    <div className={className} role="group" aria-label="Theme">
       {ACCENTS.map((a, i) => (
         <button
           key={a.id}
+          className="sw"
+          {...square(a)}
           type="button"
           onClick={(e) => setAccent(i, centreOf(e.currentTarget))}
           aria-pressed={i === accent}
-          aria-label={a.name}
+          aria-label={`${a.name}, ${printOf(a)}`}
           aria-keyshortcuts={String(i + 1)}
-          title={`${a.name} (${i + 1})`}
-          style={{ background: a.hex }}
+          title={`${a.name}, ${printOf(a)} (${i + 1})`}
         />
       ))}
     </div>
   );
 }
 
-/** Under 1024px: one swatch in the nav that opens the five colours and the filter. It stays open on a pick, so colours can be compared against the page. */
+/** Under 1024px: one swatch in the nav that opens the five themes. It stays open on a pick, so they can be compared against the page. */
 function ThemePicker() {
   const current = ACCENTS[useAccent()];
   return (
     <Popover.Root>
-      <Popover.Trigger className="theme-trigger" aria-label={`Theme: ${current.name}`} title={`Theme: ${current.name} (1–5, t)`} />
+      <Popover.Trigger className="theme-trigger sw" {...square(current)} aria-label={`Theme: ${current.name}`} title={`Theme: ${current.name} (1–5, t)`} />
       <Popover.Portal>
         <Popover.Content className="theme-panel" align="end" sideOffset={10} collisionPadding={12} aria-label="Theme">
           <Swatches className="theme-panel__row" />
-          <DuotoneToggle label />
+          <p className="theme-panel__now" aria-hidden="true">
+            {current.name} <span>{printOf(current)}</span>
+          </p>
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
@@ -145,7 +151,6 @@ const Navigation = () => {
             {clock}
           </span>
           <Swatches className="swatch-strip" />
-          <span className="hidden lg:inline-flex"><DuotoneToggle /></span>
           <ThemePicker />
           {/* Touch screens have no `/` or ⌘K; this is their way in (shown under 1024px). */}
           <button

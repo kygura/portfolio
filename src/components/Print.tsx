@@ -1,13 +1,17 @@
 import type { CSSProperties } from "react";
-import { posterUrl, printUrl, type SheetMeta } from "@/hero/sheets";
+import { stillUrl, type SheetMeta } from "@/hero/sheets";
+import { ACCENTS, useAccent } from "@/theme/accent";
 
-/** A still of a hero scene, for decoration: in colour, or as a black halftone over the accent with the duotone filter on (see .print in index.css). */
-const Print = ({ scene, at = "50% 50%" }: { scene: SheetMeta["id"]; at?: string }) => (
-  <span
-    className="print"
-    aria-hidden="true"
-    style={{ "--still": `url(${posterUrl(scene)})`, "--halftone": `url(${printUrl(scene)})`, "--at": at } as CSSProperties}
-  />
-);
+/** A still of a hero scene, for decoration, printed the way the theme prints pictures (see .print in index.css). */
+const Print = ({ scene, at = "50% 50%" }: { scene: SheetMeta["id"]; at?: string }) => {
+  const theme = ACCENTS[useAccent()];
+  return (
+    <span
+      className="print"
+      aria-hidden="true"
+      style={{ "--still": `url(${stillUrl(scene, theme)})`, "--at": at } as CSSProperties}
+    />
+  );
+};
 
 export default Print;

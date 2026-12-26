@@ -19,7 +19,7 @@ import { Command } from "cmdk";
 import { useMarkdownPosts } from "@/hooks/useMarkdownPosts";
 import { useShowcase } from "@/lib/showcase";
 import { SHEETS } from "@/hero/sheets";
-import { ACCENTS, setAccent, toggleDuotone, useAccent, useDuotone } from "@/theme/accent";
+import { ACCENTS, setAccent, useAccent } from "@/theme/accent";
 import { CHORDS, PAGES, readRecent, scrollToId } from "@/theme/keymap";
 import { score } from "@/theme/match";
 
@@ -97,7 +97,6 @@ export default function CommandPalette({
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const accent = useAccent();
-  const duotone = useDuotone();
   const { posts, clusters } = useMarkdownPosts();
   const showcase = useShowcase();
   const [query, setQuery] = useState("");
@@ -198,20 +197,12 @@ export default function CommandPalette({
     ...ACCENTS.map((a, i): Entry => ({
       value: `theme ${a.id}`,
       label: a.name,
-      keywords: ["theme", "accent", "colour", "color", "palette"],
+      keywords: ["theme", "accent", "colour", "color", "palette", a.duotone ? "duotone" : "full colour"],
       run: () => setAccent(i),
       swatch: a.hex,
       keys: [String(i + 1)],
       meta: i === accent ? "on" : undefined,
     })),
-    {
-      value: "theme duotone",
-      label: "Duotone filter",
-      keywords: ["ink", "filter", "print", "halftone", "two colour", "black"],
-      run: () => toggleDuotone(),
-      keys: ["i"],
-      meta: duotone ? "on" : "off",
-    },
   ];
   const pageActions: Entry[] = [
     { value: "page next", label: "Next page", keywords: ["page"], run: () => step(1), keys: ["n"] },

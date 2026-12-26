@@ -2,12 +2,13 @@
  * Captures the still the home stage shows while each scene loads: opens
  * every scene (/?scene=<id>) in headless Chromium, waits for the
  * live frame, screenshots the canvas alone and writes a WebP to
- * public/posters/scenes/<id>.webp. With --print it does the same with the
- * duotone filter on, as black halftone on transparent, into public/prints/.
+ * public/posters/scenes/<theme>/<id>.webp, for one full-colour theme at a
+ * time. With --print it shoots the duotone version instead, as black halftone
+ * on transparent, into public/prints/; every duotone theme shares those.
  *
  * Run against a served build after changing a scene's look:
  *   npm run build && npx vite preview --port 4173 &
- *   node --experimental-strip-types scripts/capture-scene-posters.ts http://127.0.0.1:4173 [--print] [id …]
+ *   node --experimental-strip-types scripts/capture-scene-posters.ts http://127.0.0.1:4173 <lichen|azure|--print> [id …]
  *
  * Needs Playwright with Chromium installed; it is not a project dependency.
  */
@@ -22,11 +23,10 @@ const require = createRequire(import.meta.url);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const { chromium } = require("playwright") as { chromium: any };
 
-const print = process.argv.includes("--print");
-const args = process.argv.slice(2).filter((a) => a !== "--print");
-const base = (args[0] ?? "http://127.0.0.1:4173").replace(/\/$/, "");
-const only = args.slice(1);
-const out = path.resolve(print ? "public/prints" : "public/posters/scenes");
+const print = process.argv[3] === "--print";
+const [url = "http://127.0.0.1:4173", theme = "lichen", ...only] = process.argv.slice(2);
+const base = url.replace(/\/$/, "");
+const out = path.resolve(print ? "public/prints" : `public/posters/scenes/${theme}`);
 const [W, H] = print ? [1100, 800] : [960, 600];
 
 // Every element but the two canvases is hidden; visibility can be turned back on in a child.
@@ -38,14 +38,14 @@ const CANVAS_ONLY = `
   .hero__canvas, .hero__cipher.is-on { visibility: visible !important; }
 `;
 
-/** How much ink each pixel holds. The default colour's paper is full red and the ink has none, so the red channel, inverted, is the alpha. */
+/** How much ink each pixel holds. Vermilion's paper is full red and the ink has none, so the red channel, inverted, is the alpha. */
 const inkOf = (shot: Buffer) => sharp(shot).resize(W, H, { fit: "cover" }).extractChannel("red").negate().png().toBuffer();
 
 async function main() {
   await mkdir(out, { recursive: true });
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   const page = await browser.newPage({ viewport: { width: W, height: H + 200 }, deviceScaleFactor: 1 });
-  await page.addInitScript((on: string) => localStorage.setItem("nca-duotone", on), print ? "1" : "0");
+  await page.addInitScript((id: string) => localStorage.setItem("nca-accent-v2", id), print ? "vermilion" : theme);
   for (const { id } of SHEETS) {
     if (only.length && !only.includes(id)) continue;
     await page.goto(`${base}/?scene=${id}`);

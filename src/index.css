@@ -170,7 +170,7 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.hero__strip .duo { margin-left: auto; }
+.hero__strip .hero__cue { margin-left: auto; }
 @media (max-width: 760px) {
   .hero__frame { --top: 36%; --drop: 56px; }
   .hero__pic { clip-path: polygon(0 calc(var(--top) + var(--drop)), 100% var(--top), 100% 100%, 0 100%); }
@@ -1463,7 +1463,7 @@
   .page-head__pic .print { inset: 0; clip-path: polygon(0 calc(var(--drop) + var(--slit)), 100% var(--slit), 100% 100%, 0 100%); }
 }
 
-/* A still of a hero scene. With the duotone filter on it becomes black halftone over the colour. */
+/* A still of a hero scene. In a duotone theme it is black halftone over the colour. */
 .print { display: block; background: var(--still) var(--at, 50% 50%) / cover no-repeat; image-rendering: pixelated; }
 [data-duotone] .print { background: var(--accent); image-rendering: auto; }
 [data-duotone] .print::before {
@@ -1471,10 +1471,10 @@
   display: block;
   height: 100%;
   background: var(--on-accent);
-  -webkit-mask: var(--halftone) var(--at, 50% 50%) / cover no-repeat;
-  mask: var(--halftone) var(--at, 50% 50%) / cover no-repeat;
+  -webkit-mask: var(--still) var(--at, 50% 50%) / cover no-repeat;
+  mask: var(--still) var(--at, 50% 50%) / cover no-repeat;
 }
-/* The same filter for real pictures and live sites; pointing at one shows its own colours. */
+/* The same treatment for real pictures and live sites; pointing at one shows its own colours. */
 [data-duotone] .repo-window__viewport { background: var(--accent); }
 [data-duotone] .repo-window__viewport :is(img, iframe) { mix-blend-mode: multiply; filter: grayscale(1) contrast(1.5); }
 [data-duotone] .repo-card__preview:is(:hover, :focus-within) .repo-window__viewport :is(img, iframe) { mix-blend-mode: normal; filter: none; }
@@ -2244,31 +2244,30 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
   .wordmark em, .wordmark i { display: none; }
 }
 
-/* Theme colours: five squares in the bar from 1024px, one square that opens
+/* A theme's square is its colour; a duotone theme's is cut on the slant into colour and black dots. */
+.sw { background: var(--c); }
+.sw[data-duo] { background: linear-gradient(115deg, var(--c) 52%, transparent 0), radial-gradient(circle, var(--on-accent) 44%, transparent 50%) 0 0 / 5px 5px, var(--c); }
+/* Themes: five squares in the bar from 1024px, one square that opens
    them below that, where `:` opens the command palette for touch screens. */
 .swatch-strip { display: none; }
 .swatch-strip button, .theme-panel__row button { position: relative; flex: 1 1 0; border: 0; padding: 0; cursor: pointer; }
-:is(.swatch-strip, .theme-panel__row) button[aria-pressed="true"]::after { content: ""; position: absolute; inset: 30%; background: var(--on-accent); }
-:is(.swatch-strip, .theme-panel__row) button:hover::after { content: ""; position: absolute; inset: 38%; background: var(--on-accent); }
+:is(.swatch-strip, .theme-panel__row) button[aria-pressed="true"]::after { content: ""; position: absolute; inset: 27%; background: var(--ink); border: 2px solid var(--on-accent); }
+:is(.swatch-strip, .theme-panel__row) button:not([aria-pressed="true"]):hover::after { content: ""; position: absolute; inset: 36%; background: var(--on-accent); }
 :is(.swatch-strip, .theme-panel__row) button:focus-visible { z-index: 1; outline: 2px solid var(--ink); outline-offset: 2px; }
 @media (min-width: 1024px) {
   .swatch-strip { display: flex; }
   .swatch-strip button { flex: none; width: 24px; height: 24px; }
 }
-.theme-trigger, .cmd-open { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 2px solid var(--ink); background: var(--accent); }
+.theme-trigger, .cmd-open { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 2px solid var(--ink); }
 .cmd-open { background: none; font: 15px/1 var(--f-mono); color: var(--ink); }
 .theme-trigger:hover, .cmd-open:hover { border-color: var(--accent); }
 @media (min-width: 1024px) { .theme-trigger, .cmd-open { display: none; } }
 @media (max-width: 639px) { .theme-trigger, .cmd-open { width: 26px; height: 26px; } }
 .theme-panel { z-index: 99000; width: min(340px, calc(100vw - 24px)); border: var(--line) solid var(--ink); background: var(--bg); outline: none; animation: themeFade 0.14s ease; }
 .theme-panel__row { display: flex; height: 60px; border-bottom: var(--line) solid var(--ink); }
-.theme-panel .duo { width: 100%; height: 48px; padding-inline: 14px; border: 0; }
+.theme-panel__now { display: flex; justify-content: space-between; padding: 14px; font: 11px var(--f-pixel); letter-spacing: 0.08em; text-transform: uppercase; }
+.theme-panel__now span { color: var(--ink-2); }
 
-/* The duotone filter: a square split between the picture's own colours and ink on the theme colour. */
-.duo { display: inline-flex; align-items: center; gap: 0.7rem; height: 36px; padding: 0; background: none; border: 0; font: 11px var(--f-pixel); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; color: var(--ink); cursor: pointer; }
-.duo i { flex: none; width: 24px; height: 24px; border: 2px solid var(--ink); background: linear-gradient(115deg, var(--bg) 50%, var(--ink-2) 0); }
-.duo[aria-pressed="true"] i { background: radial-gradient(circle, var(--on-accent) 32%, transparent 36%) 0 0 / 5px 5px, linear-gradient(115deg, var(--on-accent) 50%, var(--accent) 0); }
-.duo:hover span { text-decoration: underline; text-underline-offset: 4px; }
 
 .skip-link {
   position: fixed; top: 8px; left: 8px; z-index: 100001; padding: 6px 10px;
@@ -2400,7 +2399,7 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
     repeating-radial-gradient(circle at 62% 78%, transparent 0 22px, var(--rule) 22px 23px),
     var(--bg);
 }
-/* The duotone filter: stills are black ink on transparent, so the colour behind them is the paper. */
+/* Duotone themes: stills are black ink on transparent, so the colour behind them is the paper. */
 [data-duotone] .hero__stage { background: var(--accent); }
 [data-duotone] .hero__still { image-rendering: auto; background: var(--accent); }
 

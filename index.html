@@ -31,8 +31,10 @@
           torch: "sodium", saffron: "sodium",
           willow: "lichen", moss: "lichen", sage: "lichen", jade: "lichen", phosphor: "lichen",
           astral: "azure", iris: "azure", orchid: "azure", ultramarine: "azure" };
-        if (a) document.documentElement.setAttribute("data-accent", f[a] || a);
-        if (localStorage.getItem("nca-duotone") === "1") document.documentElement.setAttribute("data-duotone", "");
+        a = f[a] || a || "vermilion";
+        document.documentElement.setAttribute("data-accent", a);
+        // These two show pictures in full colour, the rest as a duotone (ACCENTS in the same file).
+        if (a !== "lichen" && a !== "azure") document.documentElement.setAttribute("data-duotone", "");
       } catch (e) {}
 
       // Hold the hero name reveal until Literata is in: with display=swap the

@@ -5,8 +5,8 @@
  * `hex`/`deep`/`fog`/`zen` for its shader uniforms, so one switch recolours
  * both the page and the scene. Keys 1–5 pick a colour, `t` steps through them.
  *
- * Duotone is a separate, optional switch (`i`): every scene and picture prints
- * as black over the colour in use. Off, they keep their own colours.
+ * A theme is also a way of printing pictures: a duotone one shows every scene
+ * and picture as black over its colour, the others in full colour, lit by it.
  */
 import { useSyncExternalStore } from "react";
 import { playAccentSfx } from "./sfx";
@@ -20,15 +20,17 @@ export interface Accent {
   /** Hero horizon fog and zenith. */
   fog: string;
   zen: string;
+  /** Pictures print as black over `hex`; otherwise in full colour. */
+  duotone: boolean;
 }
 
 /** In key order, 1 to 5. */
 export const ACCENTS: Accent[] = [
-  { id: "vermilion", name: "Vermilion", hex: "#ff4b2e", deep: "#a8261a", fog: "#3a2a26", zen: "#0a0707" },
-  { id: "sodium", name: "Sodium", hex: "#ffc21a", deep: "#a87400", fog: "#3e3a32", zen: "#070606" },
-  { id: "lichen", name: "Lichen", hex: "#b9d64a", deep: "#5d7a3a", fog: "#3b4c4b", zen: "#0f171b" },
-  { id: "azure", name: "Azure", hex: "#5b9dff", deep: "#2a55b8", fog: "#1d3353", zen: "#070c13" },
-  { id: "mono", name: "Graphite", hex: "#d9d5cb", deep: "#6b6b6b", fog: "#3f3f3f", zen: "#0e0e0e" },
+  { id: "vermilion", name: "Vermilion", hex: "#ff4b2e", deep: "#a8261a", fog: "#3a2a26", zen: "#0a0707", duotone: true },
+  { id: "sodium", name: "Sodium", hex: "#ffc21a", deep: "#a87400", fog: "#3e3a32", zen: "#070606", duotone: true },
+  { id: "lichen", name: "Lichen", hex: "#b9d64a", deep: "#5d7a3a", fog: "#3b4c4b", zen: "#0f171b", duotone: false },
+  { id: "azure", name: "Azure", hex: "#5b9dff", deep: "#2a55b8", fog: "#1d3353", zen: "#070c13", duotone: false },
+  { id: "mono", name: "Graphite", hex: "#d9d5cb", deep: "#6b6b6b", fog: "#3f3f3f", zen: "#0e0e0e", duotone: true },
 ];
 
 /** There used to be twenty palettes. A saved one opens on the nearest of the five. Kept in step with index.html. */
@@ -90,6 +92,14 @@ function storedAccent(): number {
 let current = typeof window === "undefined" ? DEFAULT_ACCENT : storedAccent();
 const listeners = new Set<() => void>();
 
+/** Puts the current theme on <html>. index.html does the same before first paint. */
+function paint() {
+  const root = document.documentElement;
+  root.setAttribute("data-accent", ACCENTS[current].id);
+  root.toggleAttribute("data-duotone", ACCENTS[current].duotone);
+}
+if (typeof document !== "undefined") paint();
+
 type Point = { x: number; y: number };
 
 /**
@@ -121,20 +131,11 @@ export function setAccent(i: number, from?: Point) {
   current = n;
   const a = ACCENTS[n];
   writeStored(ACCENT_KEY, a.id);
-  reveal(() => document.documentElement.setAttribute("data-accent", a.id), from);
-  listeners.forEach((l) => l());
+  reveal(() => {
+    paint();
+    listeners.forEach((l) => l());
+  }, from);
   playAccentSfx(a.id);
-}
-
-const DUOTONE_KEY = "nca-duotone";
-let duotone = typeof window !== "undefined" && readStored(DUOTONE_KEY) === "1";
-
-export function toggleDuotone(from?: Point) {
-  duotone = !duotone;
-  writeStored(DUOTONE_KEY, duotone ? "1" : "0");
-  reveal(() => document.documentElement.toggleAttribute("data-duotone", duotone), from);
-  listeners.forEach((l) => l());
-  playAccentSfx(ACCENTS[current].id);
 }
 
 const subscribe = (l: () => void) => {
@@ -147,7 +148,7 @@ export function useAccent(): number {
   return useSyncExternalStore(subscribe, () => current, () => DEFAULT_ACCENT);
 }
 
-/** Whether the two-colour filter is on. */
+/** Whether the active theme prints its pictures in two colours. */
 export function useDuotone(): boolean {
-  return useSyncExternalStore(subscribe, () => duotone, () => false);
+  return ACCENTS[useAccent()].duotone;
 }

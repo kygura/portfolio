@@ -16,25 +16,27 @@ One dark world, no light theme. Black ground, paper-coloured ink, one strong col
 
 The only fills are the accent and the sheet. Corners are square and shadows flat everywhere: `--radius: 0`, and `tailwind.config.ts` overrides every `rounded-*`/`shadow-*` step to 0/none. Tokens live in `src/index.css`. The names the existing components already read (`--bg-primary`, `--text-primary`, `--accent-amber`, `--border-muted`, …) are aliases onto the palette, and the shadcn HSL tokens are remapped too (the kit's accent is `--ui-accent`, fed by `--accent-h`, so `bg-accent/50` style modifiers follow the accent switch). `next-themes` is forced to dark; there is no light theme. Accent state: `src/theme/accent.ts`.
 
-### Theme colours
+### Themes
 
-Five, and only the colour changes: ground, ink and rules are the same in all of them. Black type sits on every one.
+Five. A theme is one strong colour and a way of printing pictures; ground, ink and rules are the same in all of them. Black type sits on every one.
 
-| Key | Name | Id | Colour |
-| --- | --- | --- | --- |
-| `1` | Vermilion (default) | `vermilion` | `#ff4b2e` |
-| `2` | Sodium | `sodium` | `#ffc21a` |
-| `3` | Lichen | `lichen` | `#b9d64a` |
-| `4` | Azure | `azure` | `#5b9dff` |
-| `5` | Graphite | `mono` | `#d9d5cb` |
+| Key | Name | Id | Colour | Pictures |
+| --- | --- | --- | --- | --- |
+| `1` | Vermilion (default) | `vermilion` | `#ff4b2e` | duotone |
+| `2` | Sodium | `sodium` | `#ffc21a` | duotone |
+| `3` | Lichen | `lichen` | `#b9d64a` | full colour |
+| `4` | Azure | `azure` | `#5b9dff` | full colour |
+| `5` | Graphite | `mono` | `#d9d5cb` | duotone |
 
-`t` steps through them. From 1024px they are five squares in the nav; below that, one square opens a panel with the five and the duotone switch. There used to be twenty palettes: a saved one opens on the nearest of the five (`FOLDED` in `src/theme/accent.ts`, repeated in the inline script in `index.html`, keep the two in step).
+`t` steps through them. From 1024px they are five squares in the nav (a duotone theme's is cut into colour and dots); below that, one square opens a panel with the five. There used to be twenty palettes: a saved one opens on the nearest of the five (`FOLDED` in `src/theme/accent.ts`, repeated in the inline script in `index.html`, keep the two in step).
 
 Stored in `localStorage["nca-accent-v2"]` as the id, and applied by that inline script before first paint. One switch rewrites the CSS tokens and the hero's shader uniforms. Where the browser supports view transitions the new colour opens as a circle from the clicked square (`vtReveal`); under reduced motion it swaps at once. It also plays a short synthesised motif (`src/theme/sfx.ts`).
 
-### Duotone
+### Pictures
 
-Optional, off by default, on `i` or the split square in the nav (`localStorage["nca-duotone"]`, `data-duotone` on `<html>`). With it on, every scene and picture prints as black halftone over the theme colour. The live hero does it in a shader (`src/hero/engine/ink-pass.ts`, tuned per scene by `print` in `src/hero/sheets.ts`); stills use black-on-transparent prints in `public/prints/` as a mask; screenshots and live sites use a blend mode, and show their own colours while pointed at. `scripts/capture-scene-posters.ts` makes the colour stills, and the prints with `--print`.
+In a duotone theme (`duotone` in `ACCENTS`, `data-duotone` on `<html>`) every scene and picture prints as black halftone over the theme colour. The live hero does it in a shader (`src/hero/engine/ink-pass.ts`, tuned per scene by `print` in `src/hero/sheets.ts`); stills use black-on-transparent prints in `public/prints/` as a mask, shared by all duotone themes; screenshots and live sites use a blend mode, and show their own colours while pointed at. There is no separate switch.
+
+In a full-colour theme the scenes keep their own colours, lit by the theme. Stills are shot once per theme, in `public/posters/scenes/<id>/`. `scripts/capture-scene-posters.ts` makes both kinds.
 
 ## Type
 
@@ -98,8 +100,7 @@ Additive to master's keys (terminal `` ` ``/Ctrl+K, quotes A/D). Ignored while t
 | --- | --- |
 | `g h` / `g w` / `g s` / `g c` | Home / Writings / Software / CV |
 | `g g` | Top of page (a hint strip lists the second keys while `g` is pending) |
-| `1`–`5` / `t` | Theme colour / step through them |
-| `i` | Duotone filter on / off |
+| `1`–`5` / `t` | Theme / next theme |
 | `:` / `⌘K` | Command palette (Ctrl+K stays with the terminal) |
 | `n` / `p` | Next / previous page (nav order, wraps) |
 | `j` / `k` / `G` | Scroll down / up / bottom |
