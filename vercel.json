@@ -1,4 +1,7 @@
 {
+  "git": {
+    "deploymentEnabled": false
+  },
   "buildCommand": "bun run build",
   "ignoreCommand": "node --experimental-strip-types scripts/should-build.ts",
   "functions": {
