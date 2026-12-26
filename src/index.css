@@ -1614,8 +1614,7 @@
 .cv-headline { font-weight: 400; }
 .cv-contact .cv-download-btn { margin-top: 1.25rem; }
 /* Two long words: the title steps down and takes two lines. */
-.cv-page .page-head { --title: clamp(2rem, 10.4vw, 11rem); }
-@media (max-width: 760px) { .cv-page .page-head { --title: 10.8vw; } }
+@media (max-width: 760px) { .cv-page .page-head { --title: 13vw; } }
 
 .cv-sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-block: clamp(1.75rem, 4vw, 2.5rem); }
 .cv-sec + .cv-sec { border-top: var(--line) solid var(--ink); }

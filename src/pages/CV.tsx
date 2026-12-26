@@ -23,7 +23,7 @@ const CV = () => {
   const { contact, summary, experience, education, projects, languages, skills } = cv;
 
   return (
-    <div className="page-shell page-shell--wide animate-fade-in">
+    <div className="cv-page page-shell page-shell--wide animate-fade-in">
       <PageHead
         no="04"
         scene="sea"
