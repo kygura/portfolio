@@ -3732,8 +3732,18 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
 .deck__keys button:not(:disabled):hover { color: var(--ink); border-color: var(--ink-2); }
 .deck__keys button:not(:disabled):active { transform: translateY(1px); }
 .deck__keys button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
-.deck__vol { display: flex; justify-content: center; align-items: center; gap: 0.6rem; margin-top: 0.7rem; color: var(--ink-3); }
-.deck__vol input { width: 7rem; accent-color: var(--ink-2); height: 2px; }
+.deck__vol { display: flex; justify-content: center; align-items: center; gap: 0.6rem; margin-top: 0.35rem; color: var(--ink-3); }
+/* Volume: a wedge that climbs from quiet to loud, lit up to the level. The box
+   is 44px tall, so a finger has room; vertical swipes still scroll the panel. */
+.deck__wedge { position: relative; width: 10rem; height: 44px; cursor: ew-resize; touch-action: pan-y; }
+.deck__wedge input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.deck__wedge i {
+  position: absolute;
+  inset: 8px 0;
+  clip-path: polygon(0 100%, 100% 0, 100% 100%);
+  background: linear-gradient(90deg, var(--accent) calc(var(--v) * 100%), var(--rule-2) 0);
+}
+.deck__wedge:has(input:focus-visible) { outline: 1px solid var(--ink-3); outline-offset: 2px; }
 
 /* Ellipses that arrive one dot at a time. */
 .deck__dots::after { content: ""; animation: deckDots 1.8s steps(1, end) infinite; }
