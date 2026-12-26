@@ -1488,6 +1488,11 @@
   -webkit-mask: var(--still) var(--at, 50% 50%) / cover no-repeat;
   mask: var(--still) var(--at, 50% 50%) / cover no-repeat;
 }
+/* A page's own drawing (PageDrawing.tsx). The art runs past the viewBox on every
+   side, so it fills any frame while the part that matters stays whole. */
+.drawing { position: relative; display: block; overflow: hidden; }
+.page-head > .drawing { background: var(--accent); }
+.drawing svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 /* The same treatment for an artifact's cover; pointing at it shows its own colours.
    The deployed apps on the Software page always keep theirs. */
 [data-duotone] .repo-window--cover .repo-window__viewport { background: var(--accent); }
@@ -2442,7 +2447,9 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
 }
 .route:first-child { --l: 0px; flex-grow: 1.35; margin-left: 0; }
 .route:last-child { --r: 0px; flex-grow: 0.8; }
-.route .print { position: absolute; inset: 0; }
+.route .drawing { position: absolute; inset: 0; background: var(--accent); }
+/* Clear of the label in the corner. */
+.route .drawing svg { height: calc(100% - clamp(5rem, 8vw, 8rem)); }
 .route__tag { position: relative; align-self: flex-start; padding: 1rem calc(var(--cut) + 1rem) 1.2rem max(1.4rem, calc(var(--l) * 0.35)); background: var(--bg); color: var(--ink); }
 .route:first-child .route__tag { padding-left: var(--page-gutter); }
 .route__tag b { display: block; font-size: clamp(1.8rem, 3.6vw, 3.6rem); font-weight: 900; line-height: 1; letter-spacing: -0.04em; }
@@ -3500,7 +3507,7 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
   }
   html, body { background: #fff !important; }
   article :is(p, li, h2, h3, h4, blockquote, td, th, strong, em) { color: var(--ink) !important; }
-  .nav-bar, .skip-link, footer, .post-toc, .print, .page-head__no, .page-head__eyebrow, .cv-download-btn, .post-translate__trigger { display: none !important; }
+  .nav-bar, .skip-link, footer, .post-toc, .print, .drawing, .page-head__no, .page-head__eyebrow, .cv-download-btn, .post-translate__trigger { display: none !important; }
   .page-head, .post-head { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0 0 1.5rem; }
   .page-head__text { grid-area: auto; min-height: 0; padding: 1rem 0; }
   .slab.slab, .post-head > .post-head__title { padding-inline: 0; background: none; color: var(--ink); }

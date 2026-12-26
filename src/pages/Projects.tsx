@@ -84,7 +84,7 @@ const Projects = () => {
     <div className="page-shell page-shell--wide animate-fade-in">
       <PageHead
         no="02"
-        scene="drift"
+        drawing="software"
         label="Software"
         title="Software"
         em={5.52}

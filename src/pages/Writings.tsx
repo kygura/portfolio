@@ -36,7 +36,7 @@ const Writings = () => {
 
   return (
     <div className="page-shell page-shell--wide animate-fade-in">
-      <PageHead em={5.14} scene="astral" no="01" label="Writings" title="Writings" lede="Thoughts on the arts, engineering, the esoteric and the existential.">
+      <PageHead em={5.14} drawing="writings" no="01" label="Writings" title="Writings" lede="Thoughts on the arts, engineering, the esoteric and the existential.">
         {posts.length > 0 && (
           <p className="page-head__facts">
             <span>{pad(posts.length)} entries</span>
