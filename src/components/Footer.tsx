@@ -75,7 +75,7 @@ const Footer = () => {
               strokeWidth={1.5}
             />
           </button>
-          <span className="hidden sm:block text-[length:var(--t-label)] font-mono text-muted-foreground tracking-widest">
+          <span className="hidden sm:block text-[9px] font-mono text-muted-foreground tracking-widest">
             [A]
           </span>
         </div>
@@ -89,6 +89,7 @@ const Footer = () => {
           >
             <p
               className="font-serif font-normal text-base sm:text-xl md:text-2xl tracking-[0.04em] leading-relaxed max-w-3xl break-words px-1 sm:px-4 text-center"
+              style={{ fontStyle: "italic" }}
             >
               {longestQuote.map((line, i) => (
                 <span
@@ -97,7 +98,7 @@ const Footer = () => {
                       i === 0 && longestQuote.length > 1
                         ? "mb-4"
                         : i > 0
-                          ? "text-muted-foreground text-sm sm:text-lg md:text-xl"
+                          ? "text-muted-foreground font-light text-sm sm:text-lg md:text-xl"
                           : ""
                     }`}
                 >
@@ -115,6 +116,7 @@ const Footer = () => {
             >
               <p
                 className="font-serif font-normal text-base sm:text-xl md:text-2xl text-foreground tracking-[0.04em] leading-relaxed max-w-3xl break-words px-1 sm:px-4 text-center"
+                style={{ fontStyle: "italic" }}
               >
                 {lines.map((line, i) => (
                   <span
@@ -123,7 +125,7 @@ const Footer = () => {
                       i === 0 && lines.length > 1
                         ? "mb-4"
                         : i > 0
-                          ? "text-muted-foreground text-sm sm:text-lg md:text-xl"
+                          ? "text-muted-foreground font-light text-sm sm:text-lg md:text-xl"
                           : ""
                     }`}
                   >
@@ -151,7 +153,7 @@ const Footer = () => {
               strokeWidth={1.5}
             />
           </button>
-          <span className="hidden sm:block text-[length:var(--t-label)] font-mono text-muted-foreground tracking-widest">
+          <span className="hidden sm:block text-[9px] font-mono text-muted-foreground tracking-widest">
             [D]
           </span>
         </div>
