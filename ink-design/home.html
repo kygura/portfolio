@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" data-ink="red"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>nca.ink, home</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Fragment+Mono&family=League+Gothic&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="ink.css">
+<style>
+.hero{position:relative;height:calc(100svh - 69px);min-height:560px;overflow:hidden;--x:36%;--lean:15vh}
+.hero .side{position:absolute;inset:0}
+.hero .pic{position:absolute;inset:0;clip-path:polygon(calc(var(--x) + var(--lean)) 0,100% 0,100% 100%,var(--x) 100%)}
+.hero .slit{position:absolute;inset:0;background:var(--ground);clip-path:polygon(calc(var(--x) + var(--lean) - var(--gap)) 0,100% 0,100% 100%,calc(var(--x) - var(--gap)) 100%)}
+.hero .pic img{left:24%;width:76%;object-position:var(--pos,50% 50%)}
+.name{position:absolute;left:calc(var(--gutter) - .04em);bottom:.02em;font:400 15.9vw/.92 var(--display);letter-spacing:-.05em;white-space:nowrap}
+.pic .name{color:var(--white)}
+.hero .say{position:absolute;left:var(--gutter);top:clamp(28px,5vh,60px);width:min(27vw,390px)}
+.hero .ca{position:absolute;right:var(--gutter);top:clamp(18px,3vh,40px);font:400 clamp(70px,10vw,160px)/.8 var(--tall);color:var(--white)}
+.scene{position:absolute;left:var(--gutter);top:calc(clamp(28px,5vh,60px) + clamp(170px,22vh,220px));display:flex;gap:6px;align-items:center;font-weight:900}.scene span{padding-left:12px;line-height:1.25}.scene small{display:block;font-size:15px;font-weight:700}
+.intro{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px 6vw;align-items:end;padding-block:clamp(64px,9vw,140px) clamp(40px,5vw,76px)}
+.routes{padding-bottom:var(--gap)}.routes .panel{height:clamp(340px,42vw,620px)}.routes .panel:nth-child(1){flex-grow:1.35}.routes .panel:nth-child(3){flex-grow:.72}
+.routes b{display:block;font:400 clamp(26px,3vw,46px)/1 var(--display);letter-spacing:-.02em}.routes small{display:block;font-size:16px;font-weight:700;margin-top:6px}
+@media(max-width:760px){
+.hero{height:calc(100svh - 106px);min-height:520px}
+.hero .side{bottom:auto;height:47%}
+.hero .pic{clip-path:polygon(0 calc(34% + 60px),100% 34%,100% 100%,0 100%)}.hero .slit{clip-path:polygon(0 calc(34% + 60px - var(--gap)),100% calc(34% - var(--gap)),100% 100%,0 100%)}
+.hero .say{width:auto;right:18px;top:22px}.hero .say p{font-size:20px}
+.scene{top:auto;bottom:calc(15.500vw + 14px);z-index:2;color:var(--white)}:root[data-theme=night] .scene .sq{background:var(--black);color:var(--spot)}.hero .ca{top:calc(34% + 26px);right:18px;font-size:64px}
+.name{bottom:.06em;left:14px;font-size:16.2vw}.hero .pic img{left:0;width:100%;top:34%;height:66%}.side .name{display:none}
+.intro{grid-template-columns:1fr}
+.routes .panels{flex-direction:column}.routes .panel{height:270px;flex:none!important;margin:calc(var(--gap) - 44px) 0 0;clip-path:polygon(0 44px,100% 0,100% calc(100% - 44px),0 100%)}.routes .panel:first-child{margin-top:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 44px),0 100%)}.routes .panel:last-child{clip-path:polygon(0 44px,100% 0,100% 100%,0 100%)}
+.routes .panel .tag{padding:14px 26px 16px 18px;margin-bottom:22px}
+}
+</style></head>
+<body data-page="home">
+<main>
+<header class="hero" id="hero">
+  <div class="side field"><p class="name" aria-hidden="true">NICOLAS</p></div>
+  <div class="slit"></div>
+  <div class="pic print wipe" id="pic"><img id="art" src="img/orb.webp" alt=""><p class="ca" aria-hidden="true">C.A</p><p class="name" aria-hidden="true"><span class="slam" style="display:inline-block">NICOLAS</span></p></div>
+  <h1 class="sr">Nicolas</h1>
+  <div class="say" id="say"><p class="t-lede">Software ventures &amp; craft: agentic systems, markets and the open web.</p></div>
+  <div class="scene field-c"><button class="sq" type="button" id="prev" aria-label="Previous scene"></button><button class="sq" type="button" id="next" aria-label="Next scene"></button><span><small id="no">10/11</small><i id="nm" style="font-style:normal">Orb</i></span></div>
+</header>
+<section class="wrap intro"><h2 class="t-card" style="font-size:clamp(38px,6vw,96px)">Things I build and things I think about.</h2>
+<p class="t-lede">I'm Nicolás. I build software, trade markets and write essays, in Spanish, German and English. Start with whichever you came for.</p></section>
+<nav class="routes" aria-label="Start here"><div class="panels">
+<a class="panel" data-ink="sky" href="software.html"><img src="img/sea.webp" alt="" style="object-position:62% 50%"><span class="tag"><b>Software</b><small>projects</small></span></a>
+<a class="panel" data-ink="marigold" href="writings.html"><img src="img/room.webp" alt="" style="object-position:58% 50%"><span class="tag"><b>Writings</b><small>essays</small></span></a>
+<a class="panel" data-ink="paper" href="cv.html"><img src="img/drift.webp" alt="" style="object-position:66% 50%"><span class="tag"><b>CV</b><small>the formal version</small></span></a>
+</div></nav></main>
+<script src="shell.js"></script>
+<script>{
+const S=[['orb',10,'Orb','red','44% 50%'],['room',11,'Room','marigold','50% 60%'],['sea',2,'Sea','sea','50% 40%'],['astral',3,'Astral','rose','50% 30%'],['drift',5,'Drift','sky','60% 50%'],['field',7,'Field','marigold','40% 50%'],['beach',8,'Beach','red','60% 50%'],['cliff',9,'Cliffs','sea','40% 40%']];
+let i=0;const $=x=>document.getElementById(x),h=$('hero'),pic=$('pic');
+$('prev').innerHTML=ICON.l;$('next').innerHTML=ICON.r;
+const go=d=>{i=(i+d+S.length)%S.length;const [f,n,t,c,p]=S[i];$('art').src='img/'+f+'.webp';$('art').style.objectPosition=p;$('no').textContent=String(n).padStart(2,'0')+'/11';$('nm').textContent=t;document.documentElement.dataset.ink=c;if(d){pic.classList.remove('wipe');void pic.offsetWidth;pic.classList.add('wipe')}};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);go(0);
+}</script>
+</body></html>

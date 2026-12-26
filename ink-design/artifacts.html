@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" data-ink="rose"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>nca.ink, artifacts</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Fragment+Mono&family=League+Gothic&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="ink.css">
+<style>
+.top{padding-block:clamp(40px,7vw,110px) clamp(60px,8vw,130px)}.top .t-lede{margin-top:clamp(16px,2vw,30px)}
+.wall{position:relative;overflow:hidden;display:flex;height:clamp(330px,56vw,800px);margin-top:calc(var(--cut)*-.9);text-decoration:none;background:var(--ground)}
+.wall i{position:relative;flex:1 1 0;background:50% 50%/cover;margin-left:calc(var(--gap) - var(--cut));clip-path:polygon(var(--cut) 0,100% 0,calc(100% - var(--cut)) 100%,0 100%)}
+.wall i:first-child{margin-left:calc(var(--cut)*-1)}.wall i:last-child{margin-right:calc(var(--cut)*-1)}
+.wall:hover i{flex-grow:1}.wall i:hover{flex-grow:1.900}
+.about{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px 6vw;padding-block:clamp(34px,4.500vw,70px) clamp(56px,8vw,120px);align-items:end}.fa{display:flex;flex-wrap:wrap;gap:6px 26px;margin:0 0 14px}.about .btn{margin-top:22px}
+@media(max-width:760px){.about{grid-template-columns:1fr}.wall{height:300px}}
+</style></head>
+<body data-page="artifacts">
+<main><header class="field wrap top"><h1 class="t-title">Artifacts</h1><p class="t-lede">A collection of digital objects and experiments.</p></header>
+<article><a class="wall" href="https://www.nca.ink/artifacts/earths-beautiful-places/" aria-label="Open Earth's beautiful places"><i class="wipe b0" style="background-image:url(img/w0.webp)"></i><i class="wipe b1" style="background-image:url(img/w1.webp)"></i><i class="wipe b2" style="background-image:url(img/w2.webp)"></i><i class="wipe b3" style="background-image:url(img/w3.webp)"></i><i class="wipe b4" style="background-image:url(img/w4.webp)"></i><i class="wipe b4" style="background-image:url(img/w5.webp)"></i><i class="wipe b4" style="background-image:url(img/w6.webp)"></i></a>
+<div class="wrap about"><h2 class="t-card">Earth's beautiful places</h2><div><p class="fa t-fact"><span>Atlas</span><span>36 places</span><span>Proof of concept</span></p><p>Thirty wild places and six cities, each with its own printed poster. Move around a relief map of the world and turn the dial to see what is in season.</p><a class="btn" href="https://www.nca.ink/artifacts/earths-beautiful-places/">Open <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h15v15h-5V11.600L6.500 21 3 17.500 12.400 8H6z" fill="currentColor"/></svg></a></div></div></article></main>
+<script src="shell.js"></script>
+</body></html>

@@ -1,0 +1,119 @@
+/* nca.ink design system: one black, one paper, one flat colour at a time.
+   Tokens first, then the parts. Fonts: Dela Gothic One, League Gothic, Zen Kaku Gothic New, Source Serif 4, Fragment Mono. */
+:root{
+  color-scheme:light;
+  --black:#0a0a0a; --white:#fafaf7;
+  --red:#e8392b; --marigold:#f6b80c; --sky:#54a6ea; --rose:#f286ad; --sea:#1fa699;
+  /* the page: day */
+  --ground:var(--white); --ink:var(--black); --quiet:#5b5b57; --hair:#d2d1ca;
+  /* the field: a flat colour with black on it */
+  --spot:var(--red);
+  --display:"Dela Gothic One","Arial Black",sans-serif;
+  --tall:"League Gothic",Impact,sans-serif;
+  --ui:"Zen Kaku Gothic New","Helvetica Neue",Arial,sans-serif;
+  --read:"Source Serif 4",Georgia,serif;
+  --mono:"Fragment Mono",ui-monospace,Menlo,monospace;
+  --gutter:clamp(18px,4.4vw,64px);
+  --line:5px;                       /* every frame and rule */
+  --gap:clamp(8px,1vw,14px);        /* the white between panels */
+  --cut:clamp(28px,5.5vw,84px);     /* how far a slanted edge leans */
+  --beat:80ms;                      /* one drawing; motion counts in these */
+}
+:root[data-theme=night]{
+  color-scheme:dark;
+  --ground:var(--black); --ink:#f1f0eb; --quiet:#a5a49d; --hair:#34342f;
+}
+[data-ink=red]{--spot:var(--red)}[data-ink=marigold]{--spot:var(--marigold)}[data-ink=sky]{--spot:var(--sky)}[data-ink=rose]{--spot:var(--rose)}[data-ink=sea]{--spot:var(--sea)}[data-ink=paper]{--spot:var(--white)}
+/* day: black on the colour. night: the colour moves into the type. */
+:root,[data-ink]{--field:var(--spot);--on-field:var(--black)}
+:root[data-theme=night],:root[data-theme=night] [data-ink]{--field:var(--black);--on-field:var(--spot)}
+
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:auto;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:500 17px/1.6 var(--ui);overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd,figure,blockquote{margin:0;padding:0}ul,ol{list-style:none}
+img,svg{display:block;max-width:100%}a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:4px solid currentColor;outline-offset:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Type */
+.t-title{font:400 clamp(52px,12.2vw,196px)/.92 var(--display);letter-spacing:-.035em;padding-bottom:.07em}
+.t-card{font:400 clamp(42px,8.6vw,138px)/.98 var(--display);letter-spacing:-.03em;text-wrap:balance}
+.t-head{font:400 clamp(28px,3.6vw,54px)/1.08 var(--display);letter-spacing:-.02em;text-wrap:balance}
+.t-item{font:400 clamp(21px,2vw,28px)/1.15 var(--display);letter-spacing:-.01em}
+.t-tall{font:400 1em/.8 var(--tall);text-transform:uppercase}
+.t-lede{font:700 clamp(19px,1.75vw,26px)/1.4 var(--ui)}
+.t-fact{font:700 15px/1.4 var(--ui)}
+
+/* Field: a full-width block of the page's one colour */
+.field{background:var(--field);color:var(--on-field)}
+.wrap{padding-inline:var(--gutter)}
+
+/* Nav */
+.nav{position:relative;z-index:5;display:flex;align-items:stretch;gap:0;min-height:64px;padding-left:var(--gutter);background:var(--ground);color:var(--ink);border-bottom:var(--line) solid var(--ink)}
+:root[data-theme=night] .nav{border-color:var(--spot)}
+.nav b{display:flex;align-items:center;margin-right:auto;font:400 21px/1 var(--display);letter-spacing:-.02em}.nav b a{text-decoration:none}
+.nav ul{display:flex}.nav li a{display:flex;align-items:center;height:100%;padding:0 clamp(12px,1.6vw,24px);font-weight:900;font-size:16px;text-decoration:none}
+.nav li a:hover{background:var(--spot);color:var(--black)}
+.nav [aria-current]{background:var(--black);color:var(--spot)!important}:root[data-theme=night] .nav [aria-current]{background:var(--spot);color:var(--black)!important}
+.nav [data-ink=paper][aria-current]{color:var(--white)!important}
+.nav button{min-width:58px;border-left:var(--line) solid var(--ink);display:grid;place-items:center}:root[data-theme=night] .nav button{border-color:var(--spot)}
+.nav button:hover{background:var(--spot);color:var(--black)}.nav svg{width:24px;height:24px}.nav .tape svg{width:34px}
+@media(max-width:760px){.nav{flex-wrap:wrap;padding-left:18px;min-height:0}.nav b{height:52px}.nav ul{order:3;width:calc(100% + 18px);margin-left:-18px;border-top:var(--line) solid var(--ink)}:root[data-theme=night] .nav ul{border-color:var(--spot)}.nav li{flex:1 1 auto}.nav li a{justify-content:center;padding:0 8px;height:44px;font-size:15px}.nav .home{display:none}.nav button{min-width:52px}}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:50px;padding:0 22px;font-weight:900;font-size:16px;text-decoration:none;background:var(--ink);color:var(--ground)}
+.field .btn,.btn.on-spot{background:var(--black);color:var(--spot)}:root[data-theme=night] .field .btn{background:var(--spot);color:var(--black)}
+.btn:hover{background:var(--spot);color:var(--black)}.field .btn:hover,.btn.on-spot:hover{background:var(--white);color:var(--black)}
+.btn:active{transform:translate(4px,4px)}
+.btn.line,.field .btn.line,:root[data-theme=night] .field .btn.line{background:none;color:inherit;box-shadow:inset 0 0 0 4px currentColor}.btn.line:hover,.field .btn.line:hover{background:var(--black);color:var(--white)}
+.btn svg{width:18px;height:18px}
+.sq{width:50px;height:50px;display:grid;place-items:center;background:var(--black);color:var(--spot)}.sq:hover{background:var(--white);color:var(--black)}:root[data-theme=night] :is(.field,.scene) .sq{background:var(--spot);color:var(--black)}.sq svg{width:22px;height:22px}
+
+/* Print: black ink art over the flat colour. Any scene, any picture. */
+.print{position:relative;overflow:hidden;background:var(--spot)}
+.print>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.print.photo>img{mix-blend-mode:multiply;filter:grayscale(1) brightness(.92) contrast(1.45)}
+.print.photo:hover>img{mix-blend-mode:normal;filter:none}
+.frame{border:var(--line) solid var(--ink)}
+
+/* Panels: a row of pictures parted by slanted white */
+.panels{display:flex;gap:0;background:var(--ground)}
+.panel{position:relative;display:flex;flex-direction:column;justify-content:flex-end;flex:1 1 0;overflow:hidden;background:var(--spot);color:var(--black);text-decoration:none;--l:var(--cut);--r:var(--cut);clip-path:polygon(var(--l) 0,100% 0,calc(100% - var(--r)) 100%,0 100%);margin-left:calc(var(--gap) - var(--cut))}
+.panel:first-child{--l:0px;margin-left:0}.panel:last-child{--r:0px}
+.panel>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.panel .tag{position:relative;align-self:flex-start;background:var(--black);color:var(--spot);padding:16px calc(var(--cut) + 14px) 18px calc(var(--l) * .12 + 22px)}
+.panel:hover .tag{background:var(--spot);color:var(--black)}
+
+/* Rule: a short thick bar with the page's slant */
+.bar{height:14px;width:76px;background:var(--ink);clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);border:0;margin:56px 0}
+
+/* Reading */
+.read{max-width:35em;margin-inline:auto;font:400 20px/1.68 var(--read);text-wrap:pretty}
+.read p+p{margin-top:1.15em}.read h2{font:400 30px/1.15 var(--display);margin:1.8em 0 .7em}.read a{text-decoration-thickness:3px;text-underline-offset:4px}
+.read blockquote{border-left:var(--line) solid var(--ink);padding-left:22px;margin:1.6em 0}.read em{font-style:italic}
+.read ::selection,::selection{background:var(--spot);color:var(--black)}
+@media(max-width:600px){.read{font-size:18.5px;line-height:1.62}.bar{margin:40px 0}}
+
+/* Code and file trees */
+.tree{font:400 14.5px/1.75 var(--mono);background:var(--black);color:var(--white)}.tree li{display:flex;justify-content:space-between;gap:16px}.tree span+span{color:var(--spot)}.tree .in{padding-left:2ch}
+
+/* Footer */
+.foot{background:var(--black);color:var(--white)}
+.foot .q{display:grid;grid-template-columns:50px minmax(0,1fr) 50px;gap:clamp(14px,4vw,60px);align-items:center;padding-block:clamp(56px,8vw,120px)}
+.foot .q p{font:400 clamp(24px,3.4vw,50px)/1.14 var(--display);letter-spacing:-.02em;color:var(--spot);text-wrap:balance}.foot .q span{display:block;margin-top:18px;font:500 17px/1.5 var(--ui);color:var(--white)}
+.foot .sq{background:var(--spot);color:var(--black)}.foot .sq:hover{background:var(--white)}
+.foot .c{display:flex;flex-wrap:wrap;gap:8px 28px;padding-block:20px;border-top:var(--line) solid var(--spot);font-weight:700;font-size:15px}.foot .c>:nth-child(2){margin-inline:auto}.foot .c a{margin-left:20px}
+@media(max-width:600px){.foot .q{grid-template-columns:50px 50px 1fr}.foot .q p{grid-column:1/-1;grid-row:1}.foot .c>:nth-child(2){margin-inline:0}.foot .c a:first-child{margin-left:0}}
+
+/* A strip between two colours keeps the page's slant */
+.slope{clip-path:polygon(0 var(--cut),100% 0,100% calc(100% - var(--cut)),0 100%)}
+
+/* Motion: hard cuts, counted in beats. Nothing eases, nothing fades. */
+@keyframes wipe{from{-webkit-mask-size:0 100%;mask-size:0 100%}}
+@keyframes slam{0%{transform:translateY(105%)}60%{transform:translateY(-3%)}100%{transform:none}}
+.wipe{-webkit-mask:linear-gradient(#000 0 0) 0 0/100% 100% no-repeat;mask:linear-gradient(#000 0 0) 0 0/100% 100% no-repeat;animation:wipe calc(var(--beat)*5) steps(5) both}.slam{animation:slam calc(var(--beat)*4) steps(4) both}
+.b1{animation-delay:var(--beat)}.b2{animation-delay:calc(var(--beat)*2)}.b3{animation-delay:calc(var(--beat)*3)}.b4{animation-delay:calc(var(--beat)*4)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{.nav,.foot{display:none}}
