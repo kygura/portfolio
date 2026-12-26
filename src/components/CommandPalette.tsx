@@ -197,7 +197,7 @@ export default function CommandPalette({
     ...ACCENTS.map((a, i): Entry => ({
       value: `theme ${a.id}`,
       label: a.name,
-      keywords: ["theme", "accent", "colour", "color", "palette", a.duotone ? "duotone" : "full colour"],
+      keywords: ["theme", "accent", "colour", "color", "palette", "duotone"],
       run: () => setAccent(i),
       swatch: a.hex,
       keys: [String(i + 1)],

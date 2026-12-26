@@ -53,7 +53,6 @@ function NavItem({ path, label, end, wide }: { path: string; label: string; end?
   );
 }
 
-const printOf = (a: Accent) => (a.duotone ? "duotone" : "full colour");
 /** A theme's square: flat colour, or split with its dots for a duotone one (.sw in index.css). */
 const square = (a: Accent) => ({ "data-duo": a.duotone || undefined, style: { "--c": a.hex } as React.CSSProperties });
 
@@ -70,9 +69,9 @@ function Swatches({ className }: { className: string }) {
           type="button"
           onClick={(e) => setAccent(i, centreOf(e.currentTarget))}
           aria-pressed={i === accent}
-          aria-label={`${a.name}, ${printOf(a)}`}
+          aria-label={a.name}
           aria-keyshortcuts={String(i + 1)}
-          title={`${a.name}, ${printOf(a)} (${i + 1})`}
+          title={`${a.name} (${i + 1})`}
         />
       ))}
     </div>
@@ -89,7 +88,7 @@ function ThemePicker() {
         <Popover.Content className="theme-panel" align="end" sideOffset={10} collisionPadding={12} aria-label="Theme">
           <Swatches className="theme-panel__row" />
           <p className="theme-panel__now" aria-hidden="true">
-            {current.name} <span>{printOf(current)}</span>
+            {current.name}
           </p>
         </Popover.Content>
       </Popover.Portal>

@@ -2265,8 +2265,7 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
 @media (max-width: 639px) { .theme-trigger, .cmd-open { width: 26px; height: 26px; } }
 .theme-panel { z-index: 99000; width: min(340px, calc(100vw - 24px)); border: var(--line) solid var(--ink); background: var(--bg); outline: none; animation: themeFade 0.14s ease; }
 .theme-panel__row { display: flex; height: 60px; border-bottom: var(--line) solid var(--ink); }
-.theme-panel__now { display: flex; justify-content: space-between; padding: 14px; font: 11px var(--f-pixel); letter-spacing: 0.08em; text-transform: uppercase; }
-.theme-panel__now span { color: var(--ink-2); }
+.theme-panel__now { padding: 14px; font: 11px var(--f-pixel); letter-spacing: 0.08em; text-transform: uppercase; }
 
 
 .skip-link {

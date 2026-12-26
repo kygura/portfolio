@@ -18,25 +18,25 @@ The only fills are the accent and the sheet. Corners are square and shadows flat
 
 ### Themes
 
-Five. A theme is one strong colour and a way of printing pictures; ground, ink and rules are the same in all of them. Black type sits on every one.
+Five. A theme is one strong colour; ground, ink and rules are the same in all of them. Black type sits on every one.
 
-| Key | Name | Id | Colour | Pictures |
-| --- | --- | --- | --- | --- |
-| `1` | Vermilion (default) | `vermilion` | `#ff4b2e` | duotone |
-| `2` | Sodium | `sodium` | `#ffc21a` | duotone |
-| `3` | Lichen | `lichen` | `#b9d64a` | full colour |
-| `4` | Azure | `azure` | `#5b9dff` | full colour |
-| `5` | Graphite | `mono` | `#d9d5cb` | duotone |
+| Key | Name | Id | Colour |
+| --- | --- | --- | --- |
+| `1` | Vermilion (default) | `vermilion` | `#ff4b2e` |
+| `2` | Sodium | `sodium` | `#ffc21a` |
+| `3` | Lichen | `lichen` | `#b9d64a` |
+| `4` | Azure | `azure` | `#5b9dff` |
+| `5` | Graphite | `mono` | `#d9d5cb` |
 
-`t` steps through them. From 1024px they are five squares in the nav (a duotone theme's is cut into colour and dots); below that, one square opens a panel with the five. There used to be twenty palettes: a saved one opens on the nearest of the five (`FOLDED` in `src/theme/accent.ts`, repeated in the inline script in `index.html`, keep the two in step).
+`t` steps through them. From 1024px they are five squares in the nav (each cut into colour and dots); below that, one square opens a panel with the five. There used to be twenty palettes: a saved one opens on the nearest of the five (`FOLDED` in `src/theme/accent.ts`, repeated in the inline script in `index.html`, keep the two in step).
 
 Stored in `localStorage["nca-accent-v2"]` as the id, and applied by that inline script before first paint. One switch rewrites the CSS tokens and the hero's shader uniforms. Where the browser supports view transitions the new colour opens as a circle from the clicked square (`vtReveal`); under reduced motion it swaps at once. It also plays a short synthesised motif (`src/theme/sfx.ts`).
 
 ### Pictures
 
-In a duotone theme (`duotone` in `ACCENTS`, `data-duotone` on `<html>`) every scene and picture prints as black halftone over the theme colour. The live hero does it in a shader (`src/hero/engine/ink-pass.ts`, tuned per scene by `print` in `src/hero/sheets.ts`); stills use black-on-transparent prints in `public/prints/` as a mask, shared by all duotone themes; screenshots and live sites use a blend mode, and show their own colours while pointed at. There is no separate switch.
+Every theme is a duotone (`duotone` in `ACCENTS`, `data-duotone` on `<html>`): every scene and picture prints as black halftone over the theme colour. The live hero does it in a shader (`src/hero/engine/ink-pass.ts`, tuned per scene by `print` in `src/hero/sheets.ts`); stills use black-on-transparent prints in `public/prints/` as a mask, shared by all themes; screenshots and live sites use a blend mode, and show their own colours while pointed at. There is no separate switch.
 
-In a full-colour theme the scenes keep their own colours, lit by the theme. Stills are shot once per theme, in `public/posters/scenes/<id>/`. `scripts/capture-scene-posters.ts` makes both kinds.
+`scripts/capture-scene-posters.ts` makes the prints with `--print`. A theme can still show full colour by setting `duotone: false`; it then needs its own stills in `public/posters/scenes/<id>/`, which the same script shoots.
 
 ## Type
 

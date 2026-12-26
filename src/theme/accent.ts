@@ -5,8 +5,7 @@
  * `hex`/`deep`/`fog`/`zen` for its shader uniforms, so one switch recolours
  * both the page and the scene. Keys 1–5 pick a colour, `t` steps through them.
  *
- * A theme is also a way of printing pictures: a duotone one shows every scene
- * and picture as black over its colour, the others in full colour, lit by it.
+ * Every theme is a duotone: scenes and pictures print as black over its colour.
  */
 import { useSyncExternalStore } from "react";
 import { playAccentSfx } from "./sfx";
@@ -20,7 +19,7 @@ export interface Accent {
   /** Hero horizon fog and zenith. */
   fog: string;
   zen: string;
-  /** Pictures print as black over `hex`; otherwise in full colour. */
+  /** Pictures print as black over `hex`. Off, they show in full colour and need their own stills (scripts/capture-scene-posters.ts). */
   duotone: boolean;
 }
 
@@ -28,8 +27,8 @@ export interface Accent {
 export const ACCENTS: Accent[] = [
   { id: "vermilion", name: "Vermilion", hex: "#ff4b2e", deep: "#a8261a", fog: "#3a2a26", zen: "#0a0707", duotone: true },
   { id: "sodium", name: "Sodium", hex: "#ffc21a", deep: "#a87400", fog: "#3e3a32", zen: "#070606", duotone: true },
-  { id: "lichen", name: "Lichen", hex: "#b9d64a", deep: "#5d7a3a", fog: "#3b4c4b", zen: "#0f171b", duotone: false },
-  { id: "azure", name: "Azure", hex: "#5b9dff", deep: "#2a55b8", fog: "#1d3353", zen: "#070c13", duotone: false },
+  { id: "lichen", name: "Lichen", hex: "#b9d64a", deep: "#5d7a3a", fog: "#3b4c4b", zen: "#0f171b", duotone: true },
+  { id: "azure", name: "Azure", hex: "#5b9dff", deep: "#2a55b8", fog: "#1d3353", zen: "#070c13", duotone: true },
   { id: "mono", name: "Graphite", hex: "#d9d5cb", deep: "#6b6b6b", fog: "#3f3f3f", zen: "#0e0e0e", duotone: true },
 ];
 

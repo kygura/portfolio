@@ -33,8 +33,8 @@
           astral: "azure", iris: "azure", orchid: "azure", ultramarine: "azure" };
         a = f[a] || a || "vermilion";
         document.documentElement.setAttribute("data-accent", a);
-        // These two show pictures in full colour, the rest as a duotone (ACCENTS in the same file).
-        if (a !== "lichen" && a !== "azure") document.documentElement.setAttribute("data-duotone", "");
+        // Every theme prints its pictures as a duotone (ACCENTS in the same file).
+        document.documentElement.setAttribute("data-duotone", "");
       } catch (e) {}
 
       // Hold the hero name reveal until Literata is in: with display=swap the
