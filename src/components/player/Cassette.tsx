@@ -1,6 +1,7 @@
 /**
- * The cassette, drawn flat in ink and played by hand: a solid shell, a label
- * written with what's loaded, a black window, and two reels whose tape packs trade size with progress.
+ * The cassette, drawn flat and played by hand: a hairline shell, a label
+ * written with what's loaded, the window lit in the accent like the one lamp
+ * in a dark scene, and two reels whose tape packs trade size with progress.
  *
  * It is the deck's main control. Pressing the cassette plays or pauses;
  * grabbing a reel and winding it scrubs the tape (a turn is 30 s), when the
@@ -32,25 +33,22 @@ function Reel({
   turn: number | null;
   onGrab?: (e: ReactPointerEvent<SVGGElement>) => void;
 }) {
-  // Tape pack radius: an empty hub is 11, a full reel 25 (viewBox units).
-  const pack = 11 + 14 * Math.min(1, Math.max(0, fill));
+  // Tape pack radius: an empty hub is 9, a full reel 25 (viewBox units).
+  const pack = 9 + 16 * Math.min(1, Math.max(0, fill));
   return (
     <g className="cassette__reel" data-grab={onGrab ? "" : undefined} onPointerDown={onGrab}>
       {/* A full reel's worth of grip, so a nearly empty reel is still easy to catch. */}
-      <circle className="cassette__grip" cx={cx} cy={56} r={25} />
-      <circle className="cassette__pack" cx={cx} cy={56} r={pack} />
+      <circle className="cassette__grip" cx={cx} cy={50} r={25} />
+      <circle className="cassette__pack" cx={cx} cy={50} r={pack} />
       <g
         className="cassette__hub"
         style={{
-          transformOrigin: `${cx}px 56px`,
+          transformOrigin: `${cx}px 50px`,
           transform: turn === null ? undefined : `rotate(${turn}rad)`,
         }}
       >
-        <circle cx={cx} cy={56} r={9} />
-        {/* Three teeth, so every step of the turn shows. */}
-        {[0, 120, 240].map((a) => (
-          <path key={a} d={`M${cx - 2.5} 47h5v7h-5z`} transform={`rotate(${a} ${cx} 56)`} />
-        ))}
+        <circle cx={cx} cy={50} r={7} />
+        <path d={`M${cx} 43v14M${cx - 6.1} 46.5l12.2 7M${cx - 6.1} 53.5l12.2-7`} />
       </g>
     </g>
   );
@@ -111,23 +109,25 @@ export default function Cassette({ progress, label, playing, onToggle, onScrub }
         else onToggle();
       }}
     >
-      <svg viewBox="0 0 200 124" aria-hidden="true">
-        <path className="cassette__shell" d="M0 0h200v124H0z" />
-        <text className="cassette__text" x="100" y="18" textAnchor="middle">
+      <svg viewBox="0 0 200 110" aria-hidden="true">
+        <rect className="cassette__shell" x="0.5" y="0.5" width="199" height="109" />
+        <rect className="cassette__label" x="12" y="8" width="176" height="15" />
+        <text className="cassette__text" x="18" y="18.5">
           {label}
         </text>
-        <path className="cassette__cut" d="M12 25h176v3H12z" />
         <clipPath id="deck-window">
-          <rect x="30" y="35" width="140" height="42" />
+          <rect x="40" y="30" width="120" height="40" />
         </clipPath>
-        <rect className="cassette__cut" x="30" y="35" width="140" height="42" />
+        <rect className="cassette__window" x="40" y="30" width="120" height="40" />
         <g clipPath="url(#deck-window)">
           <Reel cx={64} fill={1 - progress} turn={turn} onGrab={onScrub ? grab : undefined} />
           <Reel cx={136} fill={progress} turn={turn} onGrab={onScrub ? grab : undefined} />
         </g>
-        <path className="cassette__cut" d="M46 124 56 92h88l10 32zM8 108h8v8H8zM184 108h8v8h-8z" />
+        <path className="cassette__shell" d="M50 109.5 58 90h84l8 19.5" />
         {/* Play / pause glyph pressed into the shell's foot. */}
-        <path className="cassette__glyph" d={playing ? "M91 100h6v16h-6zM103 100h6v16h-6z" : "M93 99v18l17-9z"} />
+        <g className="cassette__glyph">
+          {playing ? <path d="M95 96v8M105 96v8" /> : <path d="M96 95.5v9l8-4.5z" />}
+        </g>
       </svg>
     </button>
   );

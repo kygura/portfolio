@@ -8,14 +8,12 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Sprite } from "@/components/familiar/sprite";
 import { isUnlocked, unlock } from "@/components/familiar/store";
-import { usePageInk } from "@/theme/ink";
 
 const BOOT_MS = 2400;
 
 const Boot = () => {
   const returning = useRef(isUnlocked()).current;
   const [online, setOnline] = useState(returning);
-  usePageInk("sea");
 
   useEffect(() => {
     const meta = document.createElement("meta");
@@ -35,8 +33,8 @@ const Boot = () => {
   }, [returning]);
 
   return (
-    <section className="bay field wrap" aria-labelledby="bay-title">
-      <p className="t-fact">the seal is broken</p>
+    <section className="bay" aria-labelledby="bay-title">
+      <p className="bay__eyebrow">the seal is broken</p>
 
       <div className="bay__bay" aria-hidden="true">
         <div className={online ? "bay__bot" : "bay__bot bay__bot--off"}>
@@ -45,7 +43,7 @@ const Boot = () => {
         {!online && (
           <div className="bay__runes">
             {[0, 1, 2, 3, 4].map((i) => (
-              <span key={i} style={{ animationDelay: `calc(var(--beat) * ${i * 6})` }} />
+              <span key={i} style={{ animationDelay: `${i * 0.45}s` }} />
             ))}
           </div>
         )}
@@ -55,7 +53,7 @@ const Boot = () => {
         {online ? "Bit" : "Waking…"}
       </h1>
 
-      <p className="t-lede" aria-live="polite">
+      <p className="bay__line" aria-live="polite">
         {!online
           ? "Something old is stirring under the stone."
           : returning
@@ -64,7 +62,7 @@ const Boot = () => {
       </p>
 
       {online && (
-        <Link to="/" className="btn bay__back">
+        <Link to="/" className="bay__back">
           ← lead Bit out
         </Link>
       )}

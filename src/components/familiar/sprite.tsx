@@ -4,8 +4,8 @@
  *   o outline / cracks   s stone   l lit stone   k shaded stone
  *   m loose stones (ears, hands)   v hollow (eye socket)   g moss
  *   r rune glow   w glow core   . empty
- * Stone is paper, shade, glow and moss are the page's ink, and a black outline
- * with a paper one round it keeps Bit readable on any ground.
+ * Stone comes from the ink tokens and the glow and moss from the accent, so
+ * Bit changes with the palette like everything else on the site.
  */
 
 const BASE = [
@@ -59,52 +59,35 @@ export const FRAMES = {
 export type FrameName = keyof typeof FRAMES;
 
 const FILL: Record<string, string> = {
-  o: "var(--black)",
-  s: "var(--white)",
-  l: "var(--white)",
-  k: "var(--spot)",
-  m: "var(--spot)",
-  v: "var(--black)",
-  g: "var(--spot)",
-  r: "var(--spot)",
-  w: "var(--white)",
+  o: "color-mix(in srgb, var(--ink-3) 22%, black)",
+  s: "color-mix(in srgb, var(--ink-3) 80%, var(--bg))",
+  l: "color-mix(in srgb, var(--ink-2) 75%, var(--bg))",
+  k: "color-mix(in srgb, var(--ink-3) 45%, var(--bg))",
+  m: "color-mix(in srgb, var(--ink-3) 60%, var(--bg))",
+  v: "var(--code)",
+  g: "var(--accent-deep)",
+  r: "var(--accent)",
+  w: "color-mix(in srgb, var(--accent) 45%, white)",
 };
 
 export const SPRITE_W = 18;
 export const SPRITE_H = 18;
-/** Cells of outline round the drawing: black, then paper. */
-const RING = 2;
 
 export function Sprite({ frame, scale = 3 }: { frame: FrameName; scale?: number }) {
   const rows = FRAMES[frame];
-  const filled = (x: number, y: number) => (rows[y]?.[x] ?? ".") !== ".";
-  const near = (x: number, y: number, d: number) => {
-    for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) if (filled(x + dx, y + dy)) return true;
-    return false;
-  };
-  const w = SPRITE_W + 2 * RING;
-  const h = SPRITE_H + 2 * RING;
   return (
     <svg
-      width={w * scale}
-      height={h * scale}
-      viewBox={`${-RING} ${-RING} ${w} ${h}`}
+      width={SPRITE_W * scale}
+      height={SPRITE_H * scale}
+      viewBox={`0 0 ${SPRITE_W} ${SPRITE_H}`}
       shapeRendering="crispEdges"
       aria-hidden="true"
     >
-      {Array.from({ length: w * h }, (_, i) => {
-        const x = (i % w) - RING;
-        const y = Math.floor(i / w) - RING;
-        const fill = filled(x, y)
-          ? FILL[rows[y][x]]
-          : near(x, y, 1)
-            ? "var(--black)"
-            : near(x, y, 2)
-              ? "var(--bit-halo)"
-              : null;
-        // `style`, so the halo's custom property resolves as it changes.
-        return fill && <rect key={i} x={x} y={y} width={1} height={1} style={{ fill }} />;
-      })}
+      {rows.flatMap((row, y) =>
+        [...row].map((c, x) =>
+          c === "." ? null : <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill={FILL[c]} />
+        )
+      )}
     </svg>
   );
 }

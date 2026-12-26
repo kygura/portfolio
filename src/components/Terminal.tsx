@@ -1,20 +1,124 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Minus, Terminal as TerminalIcon } from "lucide-react";
-import { IconClose } from "./icons";
-import "@/styles/terminal.css";
+import { X, Minus, Terminal as TerminalIcon } from "lucide-react";
 
 type HistoryItem = {
   type: "command" | "output";
   content: React.ReactNode;
 };
 
-/** The names `theme` accepts; terminal.css says what each one looks like. */
-const THEMES = ["survey", "tokyo-night", "catppuccin", "minimal"] as const;
-type TerminalTheme = (typeof THEMES)[number];
+type TerminalTheme = "survey" | "tokyo-night" | "catppuccin" | "minimal";
 
-const isTheme = (name: string | null): name is TerminalTheme => THEMES.includes(name as TerminalTheme);
+interface ThemeColors {
+  bg: string;
+  bgOverlay: string;
+  header: string;
+  border: string;
+  text: string;
+  textMuted: string;
+  prompt: string;
+  path: string;
+  command: string;
+  success: string;
+  error: string;
+  warning: string;
+  info: string;
+  accent: string;
+  scrollbarThumb: string;
+  scrollbarTrack: string;
+  hasTexture?: boolean;
+  hasReflection?: boolean;
+}
+
+const themes: Record<TerminalTheme, ThemeColors> = {
+  // Default: the site's survey-sheet tokens (follows the accent switch).
+  survey: {
+    bg: "bg-[var(--code)]",
+    bgOverlay: "bg-[var(--scrim)]",
+    header: "bg-[var(--bg-2)]",
+    border: "border-[var(--rule-2)]",
+    text: "text-[var(--ink)]",
+    textMuted: "text-[var(--ink-3)]",
+    prompt: "text-[var(--accent)]",
+    path: "text-[var(--ink-2)]",
+    command: "text-[var(--ink)]",
+    success: "text-[var(--accent)]",
+    error: "text-[var(--danger)]",
+    warning: "text-[var(--accent)]",
+    info: "text-[var(--ink-2)]",
+    accent: "text-[var(--accent)]",
+    scrollbarThumb: "bg-[var(--rule-2)]",
+    scrollbarTrack: "bg-transparent",
+  },
+  "tokyo-night": {
+    bg: "bg-[#1a1b26]/95",
+    bgOverlay: "bg-black/40",
+    header: "bg-[#16161e]",
+    border: "border-[#545cd8]",
+    text: "text-[#d5def5]",
+    textMuted: "text-[#656f99]",
+    prompt: "text-[#73daca]",
+    path: "text-[#2ac3de]",
+    command: "text-[#e0e8ff]",
+    success: "text-[#3dd68c]",
+    error: "text-[#ff5370]",
+    warning: "text-[#ffcb6b]",
+    info: "text-[#82aaff]",
+    accent: "text-[#c792ea]",
+    scrollbarThumb: "bg-[#414868]",
+    scrollbarTrack: "bg-transparent",
+  },
+  catppuccin: {
+    bg: "bg-[#1e1e2e]/95",
+    bgOverlay: "bg-black/30",
+    header: "bg-[#181825]",
+    border: "border-[#5865f2]",
+    text: "text-[#e5eeff]",
+    textMuted: "text-[#7c8096]",
+    prompt: "text-[#31f7b6]",
+    path: "text-[#00d9ff]",
+    command: "text-[#e5eeff]",
+    success: "text-[#40eb9c]",
+    error: "text-[#ff5c8d]",
+    warning: "text-[#ffe066]",
+    info: "text-[#5b9dff]",
+    accent: "text-[#dc8eff]",
+    scrollbarThumb: "bg-[#45475a]",
+    scrollbarTrack: "bg-transparent",
+  },
+  minimal: {
+    bg: "bg-white/[0.02] backdrop-blur-2xl saturate-150 border-white/10 shadow-2xl",
+    bgOverlay: "bg-black/40 backdrop-blur-[2px]",
+    header: "bg-transparent border-white/5",
+    border: "border-white/10",
+    text: "text-foreground drop-shadow-md",
+    textMuted: "text-muted-foreground/80",
+    prompt: "text-primary drop-shadow-[0_0_15px_hsl(var(--primary)/0.6)]",
+    path: "text-cyan-400 drop-shadow-[0_0_12px_rgba(34,211,238,0.5)]",
+    command: "text-foreground font-medium",
+    success: "text-emerald-400 drop-shadow-[0_0_15px_rgba(52,211,153,0.5)]",
+    error: "text-rose-400 drop-shadow-[0_0_15px_rgba(251,113,133,0.5)]",
+    warning: "text-amber-400 drop-shadow-[0_0_15px_rgba(251,191,36,0.5)]",
+    info: "text-sky-400 drop-shadow-[0_0_12px_rgba(56,189,248,0.5)]",
+    accent: "text-primary drop-shadow-[0_0_15px_hsl(var(--primary)/0.7)]",
+    scrollbarThumb: "bg-white/10 hover:bg-white/20 transition-colors",
+    scrollbarTrack: "bg-transparent",
+    hasTexture: true,
+    hasReflection: true,
+  },
+};
+
+// Convert Tailwind bg- class to CSS color value for scrollbar
+const getScrollbarColor = (bgClass: string): string => {
+  // Extract color from Tailwind class (e.g., "bg-[#414868]" -> "#414868")
+  const hexMatch = bgClass.match(/bg-\[(.+?)\]/);
+  if (hexMatch) return hexMatch[1];
+
+  // For Tailwind utility classes like bg-primary/30, return a fallback
+  if (bgClass.includes("primary")) return "hsl(var(--primary) / 0.3)";
+  return "rgba(128, 128, 128, 0.3)";
+};
 
 interface TerminalProps {
   /** Mount already open — the host lazily loads this chunk on first invocation. */
@@ -31,15 +135,15 @@ export const Terminal = ({ defaultOpen = false }: TerminalProps = {}) => {
     } catch {
       /* storage blocked */
     }
-    return isTheme(saved) ? saved : "survey";
+    return saved && saved in themes ? (saved as TerminalTheme) : "survey";
   });
   const [history, setHistory] = useState<HistoryItem[]>([
     {
       type: "output",
       content: (
         <span>
-          Welcome to the <span className="term__hi">N.CA</span> terminal{" "}
-          <span className="term__hi">v1.0.0</span>
+          Welcome to the <span className={themes[theme].accent}>N.CA</span> terminal{" "}
+          <span className={themes[theme].warning}>v1.0.0</span>
         </span>
       ),
     },
@@ -47,7 +151,7 @@ export const Terminal = ({ defaultOpen = false }: TerminalProps = {}) => {
       type: "output",
       content: (
         <span>
-          Type <span className="term__hi">help</span> for available
+          Type <span className={themes[theme].info}>help</span> for available
           commands.
         </span>
       ),
@@ -82,7 +186,7 @@ export const Terminal = ({ defaultOpen = false }: TerminalProps = {}) => {
 
   // Scroll to bottom on history update
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: "nearest" });
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [history]);
 
   // Simple Levenshtein distance for fuzzy matching
@@ -115,10 +219,11 @@ export const Terminal = ({ defaultOpen = false }: TerminalProps = {}) => {
   };
 
   const findClosestTheme = (input: string): TerminalTheme | null => {
-        let minDistance = Infinity;
+    const themeNames = Object.keys(themes) as TerminalTheme[];
+    let minDistance = Infinity;
     let closestTheme: TerminalTheme | null = null;
 
-    for (const themeName of THEMES) {
+    for (const themeName of themeNames) {
       const distance = getLevenshteinDistance(input.toLowerCase(), themeName);
       if (distance < minDistance) {
         minDistance = distance;
@@ -145,32 +250,32 @@ export const Terminal = ({ defaultOpen = false }: TerminalProps = {}) => {
         newHistory.push({
           type: "output",
           content: (
-            <div className="term__col">
-              <div className="term__hi">Available commands:</div>
-              <div className="term__help">
-                <span className="term__hi">help</span>
-                <span>Show this help message</span>
+            <div className="flex flex-col gap-1">
+              <div className={`${themes[theme].info} mb-2`}>Available commands:</div>
+              <div className="grid grid-cols-[100px_1fr] gap-2">
+                <span className={themes[theme].info}>help</span>
+                <span className={themes[theme].textMuted}>Show this help message</span>
 
-                <span className="term__hi">ls</span>
-                <span>List available pages</span>
+                <span className={themes[theme].info}>ls</span>
+                <span className={themes[theme].textMuted}>List available pages</span>
 
-                <span className="term__hi">cd</span>
-                <span>Navigate to a page (usage: cd [page])</span>
+                <span className={themes[theme].info}>cd</span>
+                <span className={themes[theme].textMuted}>Navigate to a page (usage: cd [page])</span>
 
-                <span className="term__hi">theme</span>
-                <span>Change terminal theme (usage: theme [name])</span>
+                <span className={themes[theme].info}>theme</span>
+                <span className={themes[theme].textMuted}>Change terminal theme (usage: theme [name])</span>
 
-                <span className="term__hi">whoami</span>
-                <span>Display current user</span>
+                <span className={themes[theme].info}>whoami</span>
+                <span className={themes[theme].textMuted}>Display current user</span>
 
-                <span className="term__hi">date</span>
-                <span>Show current date/time</span>
+                <span className={themes[theme].info}>date</span>
+                <span className={themes[theme].textMuted}>Show current date/time</span>
 
-                <span className="term__hi">clear</span>
-                <span>Clear terminal history</span>
+                <span className={themes[theme].info}>clear</span>
+                <span className={themes[theme].textMuted}>Clear terminal history</span>
 
-                <span className="term__hi">exit</span>
-                <span>Close terminal</span>
+                <span className={themes[theme].info}>exit</span>
+                <span className={themes[theme].textMuted}>Close terminal</span>
               </div>
             </div>
           ),
@@ -180,12 +285,12 @@ export const Terminal = ({ defaultOpen = false }: TerminalProps = {}) => {
         newHistory.push({
           type: "output",
           content: (
-            <div className="term__row">
-              <span className="term__hi">index</span>
-              <span className="term__hi">writings</span>
-              <span className="term__hi">projects</span>
-              <span className="term__hi">artifacts</span>
-              <span className="term__hi">scenes</span>
+            <div className="flex gap-4">
+              <span className={themes[theme].success}>index</span>
+              <span className={themes[theme].success}>writings</span>
+              <span className={themes[theme].success}>projects</span>
+              <span className={themes[theme].success}>artifacts</span>
+              <span className={themes[theme].success}>scenes</span>
             </div>
           ),
         });
@@ -197,7 +302,7 @@ export const Terminal = ({ defaultOpen = false }: TerminalProps = {}) => {
             type: "output",
             content: (
               <span>
-                Usage: <span className="term__hi">cd [page]</span>
+                Usage: <span className={themes[theme].warning}>cd [page]</span>
               </span>
             ),
           });
@@ -218,7 +323,7 @@ export const Terminal = ({ defaultOpen = false }: TerminalProps = {}) => {
               type: "output",
               content: (
                 <span>
-                  Navigating to <span className="term__hi">{target}</span>
+                  Navigating to <span className={themes[theme].success}>{target}</span>
                   ...
                 </span>
               ),
@@ -229,7 +334,7 @@ export const Terminal = ({ defaultOpen = false }: TerminalProps = {}) => {
             newHistory.push({
               type: "output",
               content: (
-                <span className="term__error">
+                <span className={themes[theme].error}>
                   Directory not found: {target}
                 </span>
               ),
@@ -241,14 +346,14 @@ export const Terminal = ({ defaultOpen = false }: TerminalProps = {}) => {
         newHistory.push({
           type: "output",
           content: (
-            <span className="term__hi">Only you can ever truly know yourself.</span>
+            <span className={`${themes[theme].accent} font-bold`}>Only you can ever truly know yourself.</span>
           ),
         });
         break;
       case "date":
         newHistory.push({
           type: "output",
-          content: <span className="term__hi">{new Date().toLocaleString()}</span>,
+          content: <span className={themes[theme].warning}>{new Date().toLocaleString()}</span>,
         });
         break;
       case "theme":
@@ -256,21 +361,21 @@ export const Terminal = ({ defaultOpen = false }: TerminalProps = {}) => {
           newHistory.push({
             type: "output",
             content: (
-              <div className="term__col">
+              <div className="flex flex-col gap-2">
                 <div>Available themes:</div>
-                <div className="term__row">
-                  <span className="term__hi">survey</span>
-                  <span className="term__hi">tokyo-night</span>
-                  <span className="term__hi">catppuccin</span>
-                  <span className="term__hi">minimal</span>
+                <div className="flex gap-4 ml-2">
+                  <span className={themes[theme].success}>survey</span>
+                  <span className={themes[theme].success}>tokyo-night</span>
+                  <span className={themes[theme].success}>catppuccin</span>
+                  <span className={themes[theme].success}>minimal</span>
                 </div>
-                <div>Current: {theme}</div>
+                <div className={themes[theme].textMuted}>Current: {theme}</div>
               </div>
             ),
           });
         } else {
-          const newTheme = args[0].toLowerCase();
-          if (isTheme(newTheme)) {
+          const newTheme = args[0].toLowerCase() as TerminalTheme;
+          if (themes[newTheme]) {
             setTheme(newTheme);
             try {
               localStorage.setItem("terminal-theme", newTheme);
@@ -281,7 +386,7 @@ export const Terminal = ({ defaultOpen = false }: TerminalProps = {}) => {
               type: "output",
               content: (
                 <span>
-                  Theme changed to <span className="term__hi">{newTheme}</span>
+                  Theme changed to <span className={themes[newTheme].success}>{newTheme}</span>
                 </span>
               ),
             });
@@ -290,11 +395,11 @@ export const Terminal = ({ defaultOpen = false }: TerminalProps = {}) => {
             newHistory.push({
               type: "output",
               content: suggestion ? (
-                <span className="term__error">
-                  Unknown theme: {args[0]}. Did you mean "<span className="term__hi">{suggestion}</span>"?
+                <span className={themes[theme].error}>
+                  Unknown theme: {args[0]}. Did you mean "<span className={themes[theme].success}>{suggestion}</span>"?
                 </span>
               ) : (
-                <span className="term__error">
+                <span className={themes[theme].error}>
                   Unknown theme: {args[0]}. Use "theme list" to see available themes.
                 </span>
               ),
@@ -315,7 +420,7 @@ export const Terminal = ({ defaultOpen = false }: TerminalProps = {}) => {
           type: "output",
           content: (
             <span>
-              Command not found: <span className="term__error">{command}</span>
+              Command not found: <span className={themes[theme].error}>{command}</span>
             </span>
           ),
         });
@@ -334,53 +439,121 @@ export const Terminal = ({ defaultOpen = false }: TerminalProps = {}) => {
   if (!isOpen) return null;
 
   return (
-    <div className="term-back" onClick={() => setIsOpen(false)}>
-      <div className="term" data-skin={theme} onClick={(e) => e.stopPropagation()}>
-        <div className="term__bar">
-          <div className="term__name">
-            <TerminalIcon size={18} strokeWidth={3} />
-            <span>guest@nca:~</span>
-          </div>
-          <div>
-            <button onClick={() => setIsOpen(false)}>
-              <Minus size={18} strokeWidth={5} />
-            </button>
-            <button onClick={() => setIsOpen(false)}>
-              <IconClose />
-            </button>
-          </div>
-        </div>
-
-        <div className="term__body" data-lenis-prevent onClick={() => inputRef.current?.focus()}>
-          {history.map((item, i) => (
-            <div key={i} className="term__item">
-              {item.type === "command" ? (
-                <div className="term__line">
-                  <span className="term__prompt">➜</span>
-                  <span>~</span>
-                  <b>{item.content}</b>
-                </div>
-              ) : (
-                <div className="term__out">{item.content}</div>
-              )}
-            </div>
-          ))}
-
-          <div className="term__line">
-            <span className="term__prompt">➜</span>
-            <span>~</span>
-            <input
-              ref={inputRef}
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              autoFocus
+    <>
+      {/* Dynamic Scrollbar Styles */}
+      <style>
+        {`
+          .terminal-scrollbar::-webkit-scrollbar {
+            width: 8px;
+          }
+          .terminal-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+          }
+          .terminal-scrollbar::-webkit-scrollbar-thumb {
+            background: ${getScrollbarColor(themes[theme].scrollbarThumb)};
+            border-radius: 4px;
+          }
+          .terminal-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: ${getScrollbarColor(themes[theme].scrollbarThumb).replace(/0\.\d+\)/, "0.5)")};
+          }
+        `}
+      </style>
+      <div
+        className={`fixed inset-0 ${themes[theme].bgOverlay} z-50 flex items-center justify-center backdrop-blur-sm`}
+        onClick={() => setIsOpen(false)}
+      >
+        <div
+          className={`relative w-full max-w-2xl h-96 ${themes[theme].bg} border ${themes[theme].border} flex flex-col font-mono text-sm overflow-hidden animate-in fade-in zoom-in-95 duration-200`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Texture Overlay - Almanac Sketch Effect */}
+          {themes[theme].hasTexture && (
+            <div
+              className="absolute inset-0 pointer-events-none opacity-[0.07] mix-blend-overlay rounded-lg z-0"
+              style={{
+                backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
+                backgroundRepeat: "repeat",
+              }}
             />
+          )}
+          {/* Glass Reflection & Lighting Effects */}
+          {themes[theme].hasReflection && (
+            <div className="absolute inset-0 pointer-events-none rounded-lg z-10 overflow-hidden">
+              {/* Top Shine Gradient */}
+              <div className="absolute top-0 left-0 right-0 h-[40%] bg-gradient-to-b from-white/[0.12] to-transparent" />
+
+              {/* Diagonal Sheen */}
+              <div className="absolute -top-[50%] -left-[50%] w-[200%] h-[200%] bg-gradient-to-br from-transparent via-white/[0.03] to-transparent rotate-12" />
+
+              {/* Inner Glow/Shadow */}
+              <div className="absolute inset-0 shadow-[inset_0_0_40px_rgba(255,255,255,0.05)] rounded-lg" />
+
+              {/* Top Edge Highlight */}
+              <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/[0.4] to-transparent" />
+            </div>
+          )}
+          {/* Header */}
+          <div className={`h-8 ${themes[theme].header} border-b ${themes[theme].border} flex items-center justify-between px-3 select-none`}>
+            <div className={`flex items-center gap-2 ${themes[theme].info}`}>
+              <TerminalIcon size={14} />
+              <span className="text-xs">guest@nca:~</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setIsOpen(false)}
+                className={`${themes[theme].textMuted} hover:${themes[theme].text} transition-colors`}
+              >
+                <Minus size={14} />
+              </button>
+              <button
+                onClick={() => setIsOpen(false)}
+                className={`${themes[theme].textMuted} hover:${themes[theme].error} transition-colors`}
+              >
+                <X size={14} />
+              </button>
+            </div>
           </div>
-          <div ref={bottomRef} />
+
+          {/* Content */}
+          <div
+            className={`flex-1 p-4 overflow-y-auto ${themes[theme].text} terminal-scrollbar`}
+            style={{
+              scrollbarWidth: "thin",
+              scrollbarColor: `${getScrollbarColor(themes[theme].scrollbarThumb)} transparent`,
+            } as React.CSSProperties & { scrollbarColor?: string }}
+            onClick={() => inputRef.current?.focus()}
+          >
+            {history.map((item, i) => (
+              <div key={i} className="mb-1 whitespace-pre-wrap break-words">
+                {item.type === "command" ? (
+                  <div className={`flex gap-2 ${themes[theme].command}`}>
+                    <span className={themes[theme].prompt}>➜</span>
+                    <span className={themes[theme].path}>~</span>
+                    <span className="font-bold">{item.content}</span>
+                  </div>
+                ) : (
+                  <div className="ml-6">{item.content}</div>
+                )}
+              </div>
+            ))}
+
+            <div className={`flex gap-2 items-center ${themes[theme].command} mt-1`}>
+              <span className={themes[theme].prompt}>➜</span>
+              <span className={themes[theme].path}>~</span>
+              <input
+                ref={inputRef}
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                className={`flex-1 bg-transparent border-none outline-none ${themes[theme].command} placeholder-${themes[theme].textMuted}`}
+                autoFocus
+              />
+            </div>
+            <div ref={bottomRef} />
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };

@@ -63,8 +63,7 @@ const ELEV = 0.7, DIST = 64, MIN_ELEV = 0.32;
 const LIFT = 1.8;
 /** Coverage map: RES² texels over a square of half-size COV_R world units about the origin. */
 const RES = 256, COV_R = 120;
-/** Seconds for fully revealed ground to fade back to the hint, and how strong the hint is (index lines print in full
- *  either way: ink has no faint). */
+/** Seconds for fully revealed ground to fade back to the hint, and how strong the hint is. */
 const HOLD = 180, HINT = 0.09;
 
 const v2 = (p: [number, number]) => `vec2(${p[0].toFixed(1)}, ${p[1].toFixed(1)})`;
@@ -206,9 +205,9 @@ void main(){
   // Revealed ground: what the coverage map holds, what a ripple has just crossed, and the wave fronts themselves.
   float cov = texture2D(uCov, vP * ${(0.5 / COV_R).toFixed(6)} + 0.5).r;
   float seen = clamp(max(max(cov, tc.z), tc.y), 0.0, 1.0);
-  a *= mix(mix(${HINT.toFixed(2)}, 1.0, idx), 1.0, seen);
+  a *= mix(${HINT.toFixed(2)}, 1.0, seen);
 
-  // Ground and ink both belong to the scene's light. Unrevealed ground is one flat colour, the same as the clear colour;
+  // Ground and ink both belong to the palette. Unrevealed ground is one flat colour, the same as the clear colour;
   // revealed ground takes stepped height tints, high ground lighter.
   vec3 ground = mix(uZen, uFogColor, 0.36) + uAccent2 * 0.08;
   float band = floor(hn * 9.0) / 9.0;
@@ -372,7 +371,7 @@ export function buildField(k: PsxKit): SceneDef {
   const summit = new THREE.Vector3(SUMMIT[0], 0, SUMMIT[1]);
 
   return {
-    scene, cam, freeCam: { pan: 60 }, fog: [75, 160], fov: [50, 66],
+    scene, cam, clean: true, soft: 0.5, idleFps: 30, freeCam: { pan: 60 }, fog: [75, 160], fov: [50, 66],
     // From straight overhead down to a low oblique, and from a wide sheet to a close study.
     limits: { pitch: [MIN_ELEV - ELEV, Math.PI / 2 - ELEV], zoom: [0.4, 3.2] },
     labels: [],

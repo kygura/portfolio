@@ -1,19 +1,20 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { IconClose } from "../components/icons";
+import { ArrowRight, X } from "lucide-react";
+import PageHead from "../components/PageHead";
 import MeaningMap from "../components/MeaningMap";
 import { useMarkdownPosts } from "../hooks/useMarkdownPosts";
 import { useIsMobile } from "../hooks/use-mobile";
-import { clusterInk, usePageInk } from "../theme/ink";
 
 // The map opens over the page at /writings#map, so Back closes it and the link can be shared.
 const MAP_HASH = "#map";
 
-/** A title is set by how long its essay takes to read. */
-const sizeOf = (minutes: number) => (minutes >= 10 ? "long" : minutes >= 5 ? "medium" : undefined);
+const MAX_TICKS = 12;
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
 
 const Writings = () => {
-  usePageInk("marigold");
   const { posts, clusters, loading, error } = useMarkdownPosts();
   const bySlug = new Map(posts.map((post) => [post.slug, post]));
   const totalMinutes = posts.reduce((sum, post) => sum + post.readTime, 0);
@@ -31,19 +32,19 @@ const Writings = () => {
   const isMobile = useIsMobile();
   const linked = !isMobile && posts.some((post) => post.topics.length > 0 || post.tags.length > 0);
 
+  let row = 0;
+
   return (
-    <div className="writings">
-      <header className="wrap page-top">
-        <h1 className="t-title">Writings</h1>
-        <p className="t-lede">Thoughts on the arts, engineering, the esoteric and the existential.</p>
+    <div className="page-shell page-shell--wide animate-fade-in">
+      <PageHead no="01" label="Writings" title="Writings" lede="Thoughts on the arts, engineering, the esoteric and the existential.">
         {posts.length > 0 && (
-          <p className="facts t-fact">
-            <span>{posts.length} entries</span>
-            {clusters.length > 0 && <span>{clusters.length} clusters</span>}
+          <p className="page-head__facts">
+            <span>{pad(posts.length)} entries</span>
+            {clusters.length > 0 && <span>{pad(clusters.length)} clusters</span>}
             <span>{totalMinutes} min of reading</span>
           </p>
         )}
-      </header>
+      </PageHead>
 
       {loading && (
         <div className="notice">
@@ -52,20 +53,20 @@ const Writings = () => {
       )}
 
       {error && !loading && (
-        <div className="notice" role="alert">
+        <div className="notice notice--error">
           {error}
         </div>
       )}
 
       {clusters.length > 0 && (
-        <div className="wrap note">
-          <p>
+        <div className="ledger__bar">
+          <p className="ledger__note">
             Clusters and topics are assigned by a language model. Keywords set on an essay in Notion count as topics too. The essays are written by the author.
           </p>
           {linked && (
-            <button type="button" className="btn" aria-haspopup="dialog" onClick={openMap}>
-              Open map
-            </button>
+            <div className="ledger__views">
+              <button type="button" aria-haspopup="dialog" onClick={openMap}>Open map</button>
+            </div>
           )}
         </div>
       )}
@@ -89,7 +90,7 @@ const Writings = () => {
                   <div className="mmap__head">
                     <Dialog.Title className="mmap__heading">Map of the writings</Dialog.Title>
                     <Dialog.Close className="mmap__close" aria-label="Close the map">
-                      <IconClose />
+                      <X aria-hidden="true" />
                       <kbd>Esc</kbd>
                     </Dialog.Close>
                   </div>
@@ -100,47 +101,58 @@ const Writings = () => {
         </Dialog.Root>
       )}
 
-      {clusters.map((cluster, i) => {
-        const entries = cluster.slugs.flatMap((slug) => bySlug.get(slug) ?? []);
-        const minutes = entries.reduce((sum, post) => sum + post.readTime, 0);
-        return (
-          <section key={cluster.id} className="cluster field" data-ink={clusterInk(i)} aria-labelledby={`cluster-${cluster.id}`}>
-            <header>
-              <span className="num t-tall" aria-hidden="true">
-                {cluster.numeral}
-              </span>
-              <h2 id={`cluster-${cluster.id}`} className="t-head">
-                {cluster.name}
-              </h2>
-              <p className="t-fact">
-                {entries.length} {entries.length === 1 ? "essay" : "essays"}, {minutes} min
-              </p>
-              {cluster.thesis && <p className="thesis">{cluster.thesis}</p>}
-            </header>
-            <ol>
-              {entries.map((post) => (
-                <li key={post.slug}>
-                  <Link to={`/writings/${post.slug}`} data-size={sizeOf(post.readTime)}>
-                    <h3>{post.title}</h3>
-                    <span className="minutes">
-                      <i style={{ width: post.readTime * 5 }} aria-hidden="true" />
-                      {post.readTime} min
-                    </span>
-                    {(post.excerpt || post.slug === cluster.index) && (
-                      <p>
-                        {post.slug === cluster.index && <b>Index of the cluster. </b>}
-                        {post.excerpt}
-                      </p>
-                    )}
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          </section>
-        );
-      })}
+      <div className="ledger">
+        {clusters.map((cluster) => {
+          const entries = cluster.slugs.flatMap((slug) => bySlug.get(slug) ?? []);
+          const minutes = entries.reduce((sum, post) => sum + post.readTime, 0);
+          return (
+            <section key={cluster.id} className="ledger__group" aria-labelledby={`cluster-${cluster.id}`}>
+              <header className="ledger__cluster">
+                <h2 id={`cluster-${cluster.id}`} className="ledger__cluster-name">
+                  <span className="ledger__cluster-numeral">{cluster.numeral}</span>
+                  <span>{cluster.name}</span>
+                </h2>
+                <p className="ledger__cluster-facts">
+                  {entries.length} {entries.length === 1 ? "essay" : "essays"} · {minutes} min
+                </p>
+                {cluster.thesis && <p className="ledger__cluster-thesis">{cluster.thesis}</p>}
+              </header>
 
-      {!loading && !error && posts.length === 0 && <div className="notice">No writings found.</div>}
+              {entries.map((post) => {
+                const ticks = Math.min(post.readTime, MAX_TICKS);
+                return (
+                  <article key={post.slug} className="ledger__row" style={{ animationDelay: `${row++ * 60}ms` }}>
+                    <Link to={`/writings/${post.slug}`} className="ledger__link">
+                      <div className="ledger__body">
+                        {post.slug === cluster.index && <p className="ledger__index">Index of the cluster</p>}
+                        <h3 className="ledger__title">{post.title}</h3>
+                        {post.excerpt && <p className="ledger__excerpt">{post.excerpt}</p>}
+                      </div>
+
+                      <div className="ledger__meta">
+                        <span className="ledger__ticks" aria-label={`${post.readTime} minute read`}>
+                          {Array.from({ length: ticks }, (_, i) => (
+                            <i key={i} style={{ transitionDelay: `${i * 25}ms` }} />
+                          ))}
+                          <span>{post.readTime}′</span>
+                        </span>
+                      </div>
+
+                      <ArrowRight className="ledger__arrow" aria-hidden="true" />
+                    </Link>
+                  </article>
+                );
+              })}
+            </section>
+          );
+        })}
+
+        {!loading && !error && posts.length === 0 && (
+          <div className="notice">
+            No writings found.
+          </div>
+        )}
+      </div>
     </div>
   );
 };

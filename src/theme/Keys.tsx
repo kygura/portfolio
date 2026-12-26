@@ -1,14 +1,15 @@
 /**
  * Additive keyboard layer: g-chords for the nav routes, `g g` to the top,
- * `n`/`p` for next/previous page, `t` for day or night (`1` day, `2` night),
- * `j`/`k`/`G` to scroll, `?` for the help sheet. The palette (`/`, CommandHost) is the
+ * `n`/`p` for next/previous page, `1`–`4` for a theme family (press again to
+ * step through it), `t` to cycle every theme, `j`/`k`/`G` to scroll, `?` for
+ * the help sheet. The palette (`/`, CommandHost) is the
  * non-chord way around. Pages add their own keys
  * (the hero listens for `[` `]`). Nothing fires while typing in a field or
  * with a modifier held, so the terminal's Ctrl+K and the backtick stay put.
  */
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { setTheme, toggleTheme } from "./ink";
+import { ACCENTS, familyStep, setAccent, useAccent } from "./accent";
 import { CHORDS, PAGES, isTyping } from "./keymap";
 
 const K = ({ k }: { k: string }) => <kbd>{k}</kbd>;
@@ -41,9 +42,9 @@ function HelpOverlay({ onClose }: { onClose: () => void }) {
     <div className="help-back" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="help" role="dialog" aria-modal="true" aria-labelledby="help-h">
         <div className="help-top">
-          <h2 id="help-h" className="t-head">Keys</h2>
-          <button ref={closeRef} className="btn" type="button" onClick={onClose}>
-            Close <kbd>Esc</kbd>
+          <h2 id="help-h">Keys</h2>
+          <button ref={closeRef} className="help-close" type="button" onClick={onClose}>
+            <kbd>Esc</kbd> Close
           </button>
         </div>
         <div className="help-cols">
@@ -66,8 +67,8 @@ function HelpOverlay({ onClose }: { onClose: () => void }) {
             <h3>View</h3>
             <dl>
               <div><dt><K k="n" /> <K k="p" /></dt><dd>Next / previous page</dd></div>
-              <div><dt><K k="t" /></dt><dd>Day or night</dd></div>
-              <div><dt><K k="1" /> <K k="2" /></dt><dd>Day / night</dd></div>
+              <div><dt><K k="1" />–<K k="4" /></dt><dd>Theme family (again to step)</dd></div>
+              <div><dt><K k="t" /></dt><dd>Cycle theme</dd></div>
               <div><dt><K k="j" /> <K k="k" /></dt><dd>Scroll down / up</dd></div>
               <div><dt><K k="G" /></dt><dd>Bottom of page</dd></div>
               <div><dt><K k="←" /> <K k="→" /></dt><dd>Move along the nav (when focused)</dd></div>
@@ -89,10 +90,11 @@ function HelpOverlay({ onClose }: { onClose: () => void }) {
 export default function Keys() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const accent = useAccent();
   const [help, setHelp] = useState(false);
   const [pending, setPending] = useState(false);
-  const live = useRef(pathname);
-  live.current = pathname;
+  const live = useRef({ pathname, accent });
+  live.current = { pathname, accent };
   const chord = useRef(false);
   const timer = useRef(0);
 
@@ -133,12 +135,12 @@ export default function Keys() {
           return;
         case "n":
         case "p": {
-          const i = Math.max(0, PAGES.indexOf(live.current));
+          const i = Math.max(0, PAGES.indexOf(live.current.pathname));
           navigate(PAGES[(i + (e.key === "n" ? 1 : PAGES.length - 1)) % PAGES.length]);
           return;
         }
         case "t":
-          toggleTheme();
+          setAccent((live.current.accent + 1) % ACCENTS.length);
           return;
         case "j":
         case "k":
@@ -153,7 +155,9 @@ export default function Keys() {
           return;
         case "1":
         case "2":
-          setTheme(e.key === "1" ? "day" : "night");
+        case "3":
+        case "4":
+          setAccent(familyStep(Number(e.key) - 1, live.current.accent));
           return;
       }
     };

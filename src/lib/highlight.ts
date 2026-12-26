@@ -37,36 +37,42 @@ SyntaxHighlighter.registerLanguage("html", markup);
 SyntaxHighlighter.registerLanguage("xml", markup);
 SyntaxHighlighter.registerLanguage("yml", yaml);
 
-/** The dimmer paper: comments and line numbers on black. */
-export const DIM = "#a5a49d";
-
 /**
- * Prism theme for code on black: paper text, the page's ink for keywords and
- * strings, the dimmer paper for comments.
+ * Prism theme drawn from the site tokens: comments recede to ink-3, keywords
+ * take the accent, literals sit at ink-2. CSS variables keep it in step with
+ * the accent switch.
  */
-const base = { color: "var(--white)", background: "none", fontFamily: "var(--mono)" };
-const ink = { color: "var(--spot)" };
-const dim = { color: DIM };
+const base = { color: "var(--ink)", background: "none", fontFamily: "var(--f-mono)" };
 export const tokenTheme: Record<string, CSSProperties> = {
   'code[class*="language-"]': base,
   'pre[class*="language-"]': base,
-  comment: dim,
-  prolog: dim,
-  doctype: dim,
-  cdata: dim,
-  keyword: ink,
-  atrule: ink,
-  important: ink,
-  builtin: ink,
-  tag: ink,
-  selector: ink,
-  string: ink,
-  char: ink,
-  "attr-value": ink,
-  regex: ink,
-  inserted: ink,
-  deleted: dim,
-  bold: { fontWeight: 700 },
+  comment: { color: "var(--ink-3)", fontStyle: "italic" },
+  prolog: { color: "var(--ink-3)" },
+  doctype: { color: "var(--ink-3)" },
+  cdata: { color: "var(--ink-3)" },
+  punctuation: { color: "var(--ink-2)" },
+  keyword: { color: "var(--accent)" },
+  atrule: { color: "var(--accent)" },
+  important: { color: "var(--accent)" },
+  builtin: { color: "var(--accent)" },
+  "class-name": { color: "var(--ink)", fontStyle: "italic" },
+  function: { color: "var(--ink)" },
+  tag: { color: "var(--accent)" },
+  selector: { color: "var(--accent)" },
+  "attr-name": { color: "var(--ink-2)" },
+  property: { color: "var(--ink-2)" },
+  string: { color: "var(--ink-2)" },
+  char: { color: "var(--ink-2)" },
+  "attr-value": { color: "var(--ink-2)" },
+  regex: { color: "var(--ink-2)" },
+  number: { color: "var(--ink-2)" },
+  boolean: { color: "var(--ink-2)" },
+  constant: { color: "var(--ink-2)" },
+  variable: { color: "var(--ink)" },
+  operator: { color: "var(--ink-2)" },
+  inserted: { color: "var(--accent)" },
+  deleted: { color: "var(--danger)" },
+  bold: { fontWeight: 600 },
   italic: { fontStyle: "italic" },
 };
 

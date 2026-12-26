@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { Link } from "react-router-dom";
-import { MessageSquare, Minus, Plus, RotateCcw } from "lucide-react";
-import { IconOut } from "@/components/icons";
+import { ArrowUpRight, MessageSquare, Minus, Plus, RotateCcw } from "lucide-react";
 import { formatBytes, type CodeMap, type ShowcaseRepo } from "@/lib/showcase";
 import { squarify, type Rect } from "@/lib/treemap";
 
 /** Group headers get this much of a plot when it is tall enough to spare it. */
-const HEADER_PX = 22;
+const HEADER_PX = 16;
 /** Below this a plot shows no label; its title still names it on hover. */
-const LABEL_MIN = { w: 56, h: 24 };
-/** Languages past the third share the framed tone. */
+const LABEL_MIN = { w: 44, h: 16 };
+/** Languages past the third share the plain sheet. */
 const TONES = 3;
 /** How far in the map zooms. */
 const MAX_ZOOM = 8;
@@ -45,7 +44,6 @@ type Cell = Rect & {
   title: string;
   tone: number;
   group: boolean;
-  /** Beats before the plot appears. */
   delay: number;
 };
 
@@ -68,7 +66,7 @@ function layout(map: CodeMap, size: { w: number; h: number }): Cell[] {
   map.nodes.forEach((node, i) => {
     const rect = groups[i];
     const path = `${map.base}${node.name}`;
-    const delay = Math.floor(i / 2);
+    const delay = i * 40;
     if (!node.children?.length) {
       cells.push({ ...rect, key: node.name, label: node.name, title: describe(path, node.files, node.bytes), tone: tone(node.lang), group: false, delay });
       return;
@@ -87,7 +85,7 @@ function layout(map: CodeMap, size: { w: number; h: number }): Cell[] {
         title: describe(`${path}${child.name}`, child.files, child.bytes),
         tone: tone(child.lang),
         group: false,
-        delay: delay + 1 + Math.floor(j / 3),
+        delay: delay + 60 + j * 25,
       });
     });
   });
@@ -105,7 +103,7 @@ const CodeMapView = ({ map }: { map: CodeMap }) => {
   const plotRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [view, setViewState] = useState<View>(HOME);
-  // Buttons, keys and double-clicks step there; drags, pinches and wheels track the input.
+  // Buttons, keys and double-clicks glide; drags, pinches and wheels track the input.
   const [smooth, setSmooth] = useState(false);
   const [dragging, setDragging] = useState(false);
   const viewRef = useRef(view);
@@ -240,117 +238,123 @@ const CodeMapView = ({ map }: { map: CodeMap }) => {
   }));
 
   return (
-    <>
-      <div className="cw__zoom">
-        <button type="button" aria-label="Zoom in" title="Zoom in" disabled={view.k >= MAX_ZOOM} onClick={() => zoomCentre(ZOOM_STEP)}>
-          <Plus strokeWidth={3} aria-hidden="true" />
-        </button>
-        <button type="button" aria-label="Zoom out" title="Zoom out" disabled={!zoomed} onClick={() => zoomCentre(1 / ZOOM_STEP)}>
-          <Minus strokeWidth={3} aria-hidden="true" />
-        </button>
-        <button type="button" aria-label="Reset view" title="Reset view" disabled={!zoomed} onClick={() => setView(HOME, true)}>
-          <RotateCcw strokeWidth={3} aria-hidden="true" />
-        </button>
-        {zoomed && <span aria-live="polite">{view.k.toFixed(1)}x</span>}
+    <div className="code-map">
+      <div className="code-map__stage">
+        <div
+          ref={plotRef}
+          className="code-map__plot"
+          role="application"
+          aria-roledescription="zoomable map"
+          aria-label={`Source map: ${map.files} files${map.base ? ` under ${map.base}` : ""}. Plus and minus zoom, arrows pan, 0 resets.`}
+          tabIndex={0}
+          data-zoomed={zoomed}
+          data-dragging={dragging}
+          data-smooth={smooth}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          onDoubleClick={onDoubleClick}
+          onKeyDown={onKeyDown}
+        >
+          {cells.map((cell) => {
+            const left = cell.x + offset.x;
+            const top = cell.y + offset.y;
+            // Plots wholly outside the plot are skipped; at 8x most of them are.
+            if (left > size.w || top > size.h || left + cell.w < 0 || top + cell.h < 0) return null;
+            // Group names go in the header layer below, so they can pin above the children.
+            const labelled = !cell.group && cell.w >= LABEL_MIN.w && cell.h >= LABEL_MIN.h;
+            return (
+              <div
+                key={cell.key}
+                className={cell.group ? "code-map__group" : "code-map__cell"}
+                data-tone={cell.tone}
+                title={cell.title}
+                style={{
+                  left,
+                  top,
+                  width: cell.w,
+                  height: cell.h,
+                  animationDelay: `${cell.delay}ms`,
+                }}
+              >
+                {labelled && <span>{cell.label}</span>}
+              </div>
+            );
+          })}
+          {cells.map((cell) => {
+            if (!cell.group || cell.h <= HEADER_PX * 2.5) return null;
+            const left = cell.x + offset.x;
+            const top = cell.y + offset.y;
+            // The header holds to the plot's top and left edges while any of its
+            // group is in view, and rides up with the group's bottom edge as it leaves.
+            const pinnedTop = Math.min(Math.max(top, 0), top + cell.h - HEADER_PX);
+            const pinnedLeft = Math.max(left, 0);
+            const width = Math.min(left + cell.w, size.w) - pinnedLeft;
+            if (width < LABEL_MIN.w || pinnedTop > size.h || pinnedTop + HEADER_PX < 0) return null;
+            return (
+              <div
+                key={`${cell.key}#header`}
+                className="code-map__header"
+                data-pinned={pinnedTop !== top || pinnedLeft !== left}
+                aria-hidden="true"
+                style={{ left: pinnedLeft, top: pinnedTop, width, animationDelay: `${cell.delay}ms` }}
+              >
+                {cell.label}
+              </div>
+            );
+          })}
+        </div>
+        <div className="code-map__zoom" data-zoomed={zoomed}>
+          <button type="button" aria-label="Zoom in" title="Zoom in" disabled={view.k >= MAX_ZOOM} onClick={() => zoomCentre(ZOOM_STEP)}>
+            <Plus className="w-3 h-3" aria-hidden="true" />
+          </button>
+          <button type="button" aria-label="Zoom out" title="Zoom out" disabled={!zoomed} onClick={() => zoomCentre(1 / ZOOM_STEP)}>
+            <Minus className="w-3 h-3" aria-hidden="true" />
+          </button>
+          <button type="button" aria-label="Reset view" title="Reset view" disabled={!zoomed} onClick={() => setView(HOME, true)}>
+            <RotateCcw className="w-3 h-3" aria-hidden="true" />
+          </button>
+          {zoomed && <span className="code-map__level" aria-live="polite">{view.k.toFixed(1)}x</span>}
+        </div>
       </div>
-      <div
-        ref={plotRef}
-        className="cw__plot"
-        role="application"
-        aria-roledescription="zoomable map"
-        aria-label={`Source map: ${map.files} files${map.base ? ` under ${map.base}` : ""}. Plus and minus zoom, arrows pan, 0 resets.`}
-        tabIndex={0}
-        data-zoomed={zoomed}
-        data-dragging={dragging}
-        data-smooth={smooth}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        onDoubleClick={onDoubleClick}
-        onKeyDown={onKeyDown}
-      >
-        {cells.map((cell) => {
-          const left = cell.x + offset.x;
-          const top = cell.y + offset.y;
-          // Plots wholly outside the plot are skipped; at 8x most of them are.
-          if (left > size.w || top > size.h || left + cell.w < 0 || top + cell.h < 0) return null;
-          // Group names go in the header layer below, so they can pin above the children.
-          const labelled = !cell.group && cell.w >= LABEL_MIN.w && cell.h >= LABEL_MIN.h;
-          return (
-            <div
-              key={cell.key}
-              className={cell.group ? "cw__group" : "cw__cell"}
-              data-tone={cell.tone}
-              title={cell.title}
-              style={{
-                left,
-                top,
-                width: cell.w,
-                height: cell.h,
-                animationDelay: `calc(var(--beat) * ${cell.delay})`,
-              }}
-            >
-              {labelled && <span>{cell.label}</span>}
-            </div>
-          );
-        })}
-        {cells.map((cell) => {
-          if (!cell.group || cell.h <= HEADER_PX * 2.5) return null;
-          const left = cell.x + offset.x;
-          const top = cell.y + offset.y;
-          // The header holds to the plot's top and left edges while any of its
-          // group is in view, and rides up with the group's bottom edge as it leaves.
-          const pinnedTop = Math.min(Math.max(top, 0), top + cell.h - HEADER_PX);
-          const pinnedLeft = Math.max(left, 0);
-          const width = Math.min(left + cell.w, size.w) - pinnedLeft;
-          if (width < LABEL_MIN.w || pinnedTop > size.h || pinnedTop + HEADER_PX < 0) return null;
-          return (
-            <div
-              key={`${cell.key}#header`}
-              className="cw__header"
-              aria-hidden="true"
-              style={{ left: pinnedLeft, top: pinnedTop, width, animationDelay: `calc(var(--beat) * ${cell.delay})` }}
-            >
-              {cell.label}
-            </div>
-          );
-        })}
-      </div>
-      <div className="cw__key">
+      <div className="code-map__key">
         {key.map((lang) => (
           <span key={lang.name}>
             <i data-tone={lang.tone} aria-hidden="true" />
             {lang.name} {lang.share}%
           </span>
         ))}
-        <span>
+        <span className="code-map__count">
           {map.base && `${map.base} · `}
           {map.files} files{map.truncated && "+"}
         </span>
       </div>
-    </>
+    </div>
   );
 };
 
 /** The same folded tree as the map, drawn as a listing: top plots, then their largest children. */
 const CodeTreeView = ({ map }: { map: CodeMap }) => (
-  <div className="cw__tree">
-    <ul aria-label={`Files${map.base ? ` under ${map.base}` : ""}`}>
-      {map.base && <li>{map.base}</li>}
+  <div className="code-tree">
+    <ul className="code-tree__list" aria-label={`Files${map.base ? ` under ${map.base}` : ""}`}>
+      {map.base && <li className="code-tree__base">{map.base}</li>}
       {map.nodes.map((node) => (
         <li key={node.name}>
-          <span>
-            <span>{node.name}</span>
-            <span>{formatBytes(node.bytes)}</span>
+          <span className="code-tree__row" data-dir={Boolean(node.children)}>
+            <span className="code-tree__name">{node.name}</span>
+            <span className="code-tree__size">{formatBytes(node.bytes)}</span>
           </span>
           {node.children && node.children.length > 0 && (
             <ul>
-              {node.children.map((child) => (
+              {node.children.map((child, i) => (
                 <li key={child.name}>
-                  <span>
-                    <span>{child.name}</span>
-                    <span>{formatBytes(child.bytes)}</span>
+                  <span className="code-tree__row" data-dir={child.name.endsWith("/")}>
+                    <span className="code-tree__branch" aria-hidden="true">
+                      {i === node.children!.length - 1 ? "└─" : "├─"}
+                    </span>
+                    <span className="code-tree__name">{child.name}</span>
+                    <span className="code-tree__size">{formatBytes(child.bytes)}</span>
                   </span>
                 </li>
               ))}
@@ -373,12 +377,19 @@ const CodeWindow = ({ repo, map }: { repo: ShowcaseRepo; map: CodeMap }) => {
   const [tab, setTab] = useState<Tab>("tree");
 
   return (
-    <div className="cw">
-      <div className="cw__bar">
-        <span className="cw__name">{repo.name}</span>
-        <span className="cw__tabs" role="tablist" aria-label={`${repo.name} views`}>
+    <div className="repo-window repo-window--code">
+      <div className="repo-window__bar">
+        <span className="repo-window__address">{repo.name}</span>
+        <span className="repo-window__tabs" role="tablist" aria-label={`${repo.name} views`}>
           {TABS.map((name) => (
-            <button key={name} type="button" role="tab" aria-selected={tab === name} onClick={() => setTab(name)}>
+            <button
+              key={name}
+              type="button"
+              role="tab"
+              aria-selected={tab === name}
+              className="repo-window__tab"
+              onClick={() => setTab(name)}
+            >
               {name}
             </button>
           ))}
@@ -388,22 +399,22 @@ const CodeWindow = ({ repo, map }: { repo: ShowcaseRepo; map: CodeMap }) => {
             href={repo.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="sq"
+            className="repo-window__open"
             aria-label={`Open ${repo.name}'s source in a new tab`}
           >
-            <IconOut />
+            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
           </a>
         )}
       </div>
 
-      <div className="cw__body" role="tabpanel">
+      <div className="repo-window__viewport" role="tabpanel">
         {tab === "tree" ? (
           <>
             <CodeTreeView map={map} />
             {/* Private source stays private: no page to open. */}
             {!repo.private && (
-              <Link to={`/projects/${repo.name}`} className="btn cw__ask">
-                <MessageSquare strokeWidth={3} aria-hidden="true" />
+              <Link to={`/projects/${repo.name}`} className="code-window__ask">
+                <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
                 Ask the codebase
               </Link>
             )}

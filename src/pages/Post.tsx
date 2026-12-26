@@ -1,5 +1,6 @@
 import React, { useRef } from "react";
 import { useParams, useSearchParams, Link, Navigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useMarkdownPost, useMarkdownPosts } from "../hooks/useMarkdownPosts";
@@ -9,7 +10,6 @@ import Alert from "../components/Alert";
 import PostToc from "../components/PostToc";
 import TranslateMenu from "../components/TranslateMenu";
 import { usePostTranslation } from "../hooks/usePostTranslation";
-import { clusterInk, usePageInk } from "../theme/ink";
 import { isRtl, langAttribute } from "../lib/languages";
 import { buildEdges, neighboursOf, toMapPosts } from "../../content/meaning-map";
 
@@ -60,21 +60,10 @@ const alertTypes: Record<AlertType, AlertType> = {
   CAUTION: "CAUTION",
 };
 
-/** The cluster's numeral, hung from the top edge as plain black shapes. */
-const Numeral = ({ text }: { text: string }) => (
-  <div className="numeral" aria-hidden="true">
-    {[...text].map((ch, i) => (
-      <i key={i} data-ch={ch} />
-    ))}
-  </div>
-);
-
 const Post = () => {
   const { slug } = useParams();
   const { post, loading, error } = useMarkdownPost(slug);
   const { posts, clusters } = useMarkdownPosts();
-  const inkOf = (slug: string | undefined) => clusterInk(clusters.findIndex((c) => slug !== undefined && c.slugs.includes(slug)));
-  usePageInk(inkOf(slug));
   const articleRef = useRef<HTMLElement>(null);
   // ?lang=es keeps a translated view shareable and survives a reload.
   const [searchParams, setSearchParams] = useSearchParams();
@@ -92,13 +81,21 @@ const Post = () => {
 
   if (loading) {
     return (
-      <div className="notice">Loading post...</div>
+      <div className="page-shell page-shell--narrow animate-fade-in">
+        <div className="notice">
+          Loading post...
+        </div>
+      </div>
     );
   }
 
   if (error) {
     return (
-      <div className="notice" role="alert">{error}</div>
+      <div className="page-shell page-shell--narrow animate-fade-in">
+        <div className="notice notice--error">
+          {error}
+        </div>
+      </div>
     );
   }
 
@@ -126,23 +123,23 @@ const Post = () => {
   const dir = translated && lang && isRtl(lang) ? "rtl" : undefined;
 
   return (
-    <>
-      <header className="essay-head field wrap">
-        {cluster && <Numeral text={cluster.numeral} />}
-        <div className="row">
-          <Link to="/writings" className="go">
+    <div className="page-shell page-shell--narrow animate-fade-in">
+      <header className="post-head">
+        <div className="post-head__bar">
+          <Link to="/writings" className="post-head__back">
+            <ArrowLeft size={14} aria-hidden="true" />
             Writings
           </Link>
           <TranslateMenu value={lang} onChange={setLang} />
         </div>
 
-        <p className="eyebrow">
-          {cluster && <Link to="/writings">{cluster.name}</Link>}
+        <p className="post-head__eyebrow">
+          {cluster && <Link to="/writings" className="post-head__cluster">{cluster.name}</Link>}
           <span>{post.readTime} min read</span>
         </p>
 
         <h1
-          className="t-card"
+          className="post-head__title"
           data-length={title.length > 40 ? "long" : title.length > 24 ? "medium" : undefined}
           lang={contentLang}
           dir={dir}
@@ -151,7 +148,7 @@ const Post = () => {
         </h1>
 
         {lang && translation.status !== "idle" && (
-          <p className="translated" role="status">
+          <p className={`post-translate__status${translation.status === "error" ? " is-error" : ""}`} role="status">
             {translation.status === "error" ? (
               translation.error
             ) : translation.status === "loading" ? (
@@ -173,8 +170,7 @@ const Post = () => {
         contentKey={translation.status === "streaming" ? `${lang}:streaming` : content}
       />
 
-      <div className="essay-body wrap">
-      <article ref={articleRef} lang={contentLang} dir={dir} className="read">
+      <article ref={articleRef} lang={contentLang} dir={dir} className="prose-minimal text-lg leading-relaxed text-foreground">
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           components={{
@@ -201,11 +197,13 @@ const Post = () => {
                 | undefined;
               const match = /language-(\w+)/.exec(code?.props.className || "");
               return (
-                <CodeBlock
+                <div className="not-prose my-6">
+                  <CodeBlock
                     language={match ? match[1] : undefined}
                     value={extractText(code?.props.children).replace(/\n$/, "")}
                     className={code?.props.className}
                   />
+                </div>
               );
             },
             code({ node, ...props }: MarkdownCodeProps) {
@@ -214,9 +212,14 @@ const Post = () => {
               void node;
               return <code {...props} />;
             },
-            img({ node, ...props }: MarkdownImageProps) {
+                        img({ node, ...props }: MarkdownImageProps) {
               void node;
-              return <PostImage {...props} />;
+              return (
+                <PostImage
+                  {...props}
+                  className="w-full h-auto rounded-lg shadow-md"
+                />
+              );
             },
             blockquote({ node, children, ...props }: MarkdownBlockquoteProps) {
               void node;
@@ -294,28 +297,26 @@ const Post = () => {
           {content}
         </ReactMarkdown>
       </article>
-      </div>
 
       {linkedPosts.length > 0 && (
-        <nav className="linked wrap" aria-labelledby="linked-title">
-          <h2 id="linked-title" className="t-head">
-            Linked essays
-          </h2>
-          <p>Essays that share a topic with this one. Topics come from the Notion keywords and from a language model.</p>
-          <ul>
+        <nav className="post-links" aria-labelledby="post-links-title">
+          <h2 id="post-links-title" className="post-links__title">Linked essays</h2>
+          <p className="post-links__note">Essays that share a topic with this one. Topics come from the Notion keywords and from a language model.</p>
+          <ul className="post-links__list">
             {linkedPosts.map(({ post: other, topics }) => (
               <li key={other.slug}>
-                <Link to={`/writings/${other.slug}`} data-ink={inkOf(other.slug)}>
-                  <i aria-hidden="true" />
-                  <span className="t-item">{other.title}</span>
-                  <span className="t-fact">{topics.join(", ")}</span>
+                <Link to={`/writings/${other.slug}`} className="post-links__link">
+                  <span className="post-links__mark">{other.mark}</span>
+                  <span className="post-links__name">{other.title}</span>
+                  <span className="post-links__why">{topics.join(", ")}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
       )}
-    </>
+
+    </div>
   );
 };
 

@@ -11,7 +11,7 @@
  *
  * Audio only plays once the browser allows it (after any click or key).
  */
-import { readStored, writeStored } from "@/theme/ink";
+import { readStored, writeStored } from "@/theme/accent";
 import { context } from "@/theme/sfx";
 
 /** Milliseconds per character in the bubble's typewriter. */

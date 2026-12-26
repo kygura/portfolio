@@ -1,17 +1,3 @@
-# Manga ink (current look)
-
-This section replaces everything below about colour, palettes, type, the dither pass and page layout. The older notes stay for the scenes and their behaviour.
-
-- **Colour:** black, paper and five inks (red, marigold, sky, rose, sea). One ink per screen, set with `usePageInk` (`src/theme/ink.ts`): home takes its scene's ink (`src/hero/sheets.ts`), Software sky, Artifacts rose, each cluster and its essays their own, the CV none. Text on an ink is always black.
-- **Day and night:** day is an ink field with black type, night a black field with ink type. One attribute, `data-theme="night"`, stored as `nca-theme`; keys `t`, `1`, `2`.
-- **Type:** Dela Gothic One for names and headings, League Gothic for numerals, Zen Kaku Gothic New for UI (15px at least), Source Serif 4 for essays, Fragment Mono for code only.
-- **Shape:** one slant (`--cut`), one gap (`--gap`), 5px rules. No radius, shadow or gradient.
-- **Motion:** hard `steps()` on an 80ms beat. Reduced motion shows the final state.
-- **Scenes:** drawn at a modest size, then printed as black ink on a clear canvas (`src/hero/engine/ink-pass.ts`); the page's ink is the paper. A scene can tune its own `print` tones. After changing one, run `npm run posters`.
-- **CSS:** tokens and shared parts in `src/index.css`, everything else in `src/styles/`.
-
----
-
 # NCA Ventures · design brief
 
 Source of truth for the look: `design/mock/ruins-mock.html` (approved). This file records what was carried into the site and what was left out, so later changes can be checked against it.
@@ -160,3 +146,9 @@ Post markdown: fenced code is detected from its `<pre>` (react-markdown no longe
 ## 404
 
 `src/pages/NotFound.tsx`, inside the usual Layout: a big "404", the requested path, and the four nav routes with their `g` chords. The route closest to the requested path (edit distance on the first segment) is marked "nearest", so `/writngs/…` points to `/writings`.
+
+## Bebop edition (`/bebop`)
+
+A separate variant in `src/bebop/`, built from its own page (`bebop.html`) with its own stylesheet. It reads the same essays and projects as the main site and reuses `PostToc`, `RepoPreview` and the quotes, restyled in `src/bebop/*.css`; restyle there, never in `src/index.css`. The main footer links to it, and its header links back to the matching main page.
+
+Paper pages in Source Serif 4, all headings italic in three sizes. Dela Gothic One is used once, for the name on the cover. One flat colour per page. The cover prints in `public/bebop/` are stills of the main site's scenes in black halftone on a clear sheet. Only the cover moves in hard steps; everything else eases like the main site.

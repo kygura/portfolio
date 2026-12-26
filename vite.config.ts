@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, type Connect, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import { componentTagger } from "lovable-tagger";
 import path from "path";
@@ -86,13 +86,24 @@ function devGithubApi(): Plugin {
   };
 }
 
+/** Serves bebop.html for /bebop and everything under it, as vercel.json does in production. */
+function bebopEdition(): Plugin {
+  const use = (server: { middlewares: Connect.Server }) => {
+    server.middlewares.use((req, _res, next) => {
+      if (/^\/bebop(\/(?!.*\.\w+$)|\?|$)/.test(req.url ?? "")) req.url = "/bebop.html";
+      next();
+    });
+  };
+  return { name: "bebop-edition", configureServer: use, configurePreviewServer: use };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: 4000,
   },
-  plugins: [react(), devGithubApi(), mode === "development" && componentTagger()].filter(Boolean),
+  plugins: [react(), devGithubApi(), bebopEdition(), mode === "development" && componentTagger()].filter(Boolean),
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -100,6 +111,8 @@ export default defineConfig(({ mode }) => ({
   },
   build: {
     rollupOptions: {
+      // Two pages: the site, and the bebop edition with its own stylesheet.
+      input: ["index.html", "bebop.html"],
       output: {
         // No "radix" bucket: grouping every primitive into one chunk meant
         // a page that used a tooltip also downloaded accordion, dialog,

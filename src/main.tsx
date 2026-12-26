@@ -1,13 +1,7 @@
 import { createRoot } from "react-dom/client";
+import { ThemeProvider } from "next-themes";
 import App from "./App.tsx";
 import "./index.css";
-import "./styles/pages.css";
-import "./styles/overlays.css";
-import "./styles/code.css";
-import "./styles/map.css";
-import "./styles/toc.css";
-import "./styles/deck.css";
-import "./styles/bit.css";
 
 // Every Notion edit redeploys the site, which renames the hashed chunks. A
 // tab opened before the deploy then asks for chunks that no longer exist, and
@@ -27,4 +21,9 @@ window.addEventListener("vite:preloadError", (event) => {
   window.location.reload();
 });
 
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  // One dark world: the survey-sheet theme has no light variant.
+  <ThemeProvider attribute="class" defaultTheme="dark" forcedTheme="dark" enableSystem={false}>
+    <App />
+  </ThemeProvider>
+);

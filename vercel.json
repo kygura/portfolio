@@ -198,6 +198,14 @@
       "destination": "/cv.html"
     },
     {
+      "source": "/bebop",
+      "destination": "/bebop.html"
+    },
+    {
+      "source": "/bebop/:path*",
+      "destination": "/bebop.html"
+    },
+    {
       "source": "/((?!assets/).*)",
       "destination": "/index.html"
     }

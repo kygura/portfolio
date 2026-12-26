@@ -4,7 +4,7 @@
  * it with the arrow keys; Home sends it back). The spot is remembered. It reads whatever page you open and says
  * something about it (see quips.ts), mutters now and then while you read,
  * dozes when nothing moves for a while, hops when pressed, and has an
- * opinion when day turns to night and on reaching the bottom
+ * opinion on every colour palette you switch to and on reaching the bottom
  * of a page. With reduced
  * motion it doesn't hover or hop, but it still talks.
  */
@@ -20,8 +20,8 @@ import {
 import { useLocation } from "react-router-dom";
 import { Sprite, type FrameName } from "./sprite";
 import { addPet, readSpot, writeSpot, type Spot } from "./store";
-import { bottomQuip, fallbackQuips, pageQuips, themeQuip, pick } from "./quips";
-import { useTheme } from "@/theme/ink";
+import { bottomQuip, fallbackQuips, pageQuips, paletteQuip, pick } from "./quips";
+import { ACCENTS, useAccent } from "@/theme/accent";
 import { Bubble } from "./Bubble";
 import { CHAR_MS, chirp, hush, nextVoiceMode, setVoiceMode, voice, voiceMode, type VoiceMode } from "./voice";
 
@@ -38,8 +38,8 @@ const BOTTOM_SLACK = 48;
 /** Pages shorter than this past the viewport don't really scroll; Bit ignores them. */
 const MIN_SCROLL = 400;
 
-/** Theme switches in quick succession (holding `t`) get one reaction, to the last. */
-const THEME_SETTLE = 450;
+/** Palette switches in quick succession (holding `t`) get one reaction, to the last. */
+const PALETTE_SETTLE = 450;
 
 /** Movement before a press counts as a drag rather than a touch. */
 const DRAG_SLOP = 5;
@@ -124,25 +124,6 @@ export default function Familiar() {
     setSpot(next);
     writeSpot(next);
   };
-
-  // In its own corner, Bit stands on the footer's bottom bar instead of covering its links.
-  useEffect(() => {
-    const update = () => {
-      const bar = document.querySelector(".foot .c");
-      const shown = bar ? Math.max(0, window.innerHeight - bar.getBoundingClientRect().top) : 0;
-      rootRef.current?.style.setProperty("--foot", `${shown}px`);
-    };
-    // The body's size changes as routes and their content arrive.
-    const sized = new ResizeObserver(update);
-    sized.observe(document.body);
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      sized.disconnect();
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, [pathname]);
 
   // Lines for the current page: the model's when it answered, then stock ones.
   const lines = useRef<string[]>(fallbackQuips(pathname));
@@ -273,24 +254,24 @@ export default function Familiar() {
     };
   }, [pathname, say]);
 
-  // Day or night: wake, flash the outline, hop, and say what Bit thinks of it.
-  const theme = useTheme();
-  const seenTheme = useRef(theme);
+  // A new palette: wake, flicker the runes, hop, and say what Bit thinks of it.
+  const accent = useAccent();
+  const seenAccent = useRef(accent);
   const [shifting, setShifting] = useState(false);
   useEffect(() => {
-    if (theme === seenTheme.current) return;
-    seenTheme.current = theme;
+    if (accent === seenAccent.current) return;
+    seenAccent.current = accent;
     const id = window.setTimeout(() => {
       lastActive.current = Date.now();
       chirp("wake");
-      say(themeQuip(theme));
+      say(paletteQuip(ACCENTS[accent].id));
       hopLeft.current = 4;
       setMode("hop");
       setFrame("happy");
       setShifting(true);
-    }, THEME_SETTLE);
+    }, PALETTE_SETTLE);
     return () => window.clearTimeout(id);
-  }, [theme, say]);
+  }, [accent, say]);
 
   useEffect(() => {
     if (!shifting) return;

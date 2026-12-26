@@ -13,7 +13,7 @@ export default {
   			'2xl': '1400px'
   		}
   	},
-// Square shape language: square corners and no soft shadows,
+  	// Survey-sheet shape language: square corners and no soft shadows,
   	// for every rounded-* / shadow-* utility the kit components use.
   	borderRadius: {
   		none: '0', sm: '0', DEFAULT: '0', md: '0', lg: '0', xl: '0', '2xl': '0', '3xl': '0', full: '0'
@@ -22,13 +22,15 @@ export default {
   		none: 'none', '2xs': 'none', xs: 'none', sm: 'none', DEFAULT: 'none', md: 'none', lg: 'none', xl: 'none', '2xl': 'none', inner: 'none'
   	},
   	extend: {
-  		// The families are tokens in src/index.css.
+  		// One serif (Literata) for reading and headings, Fragment Mono for
+  		// code/data/labels, Silkscreen only for tiny eyebrows and the wordmark.
   		fontFamily: {
-  			display: ['var(--display)'],
-  			body: ['var(--read)'],
-  			sans: ['var(--ui)'],
-  			serif: ['var(--read)'],
-  			mono: ['var(--mono)']
+  			display: ['Literata', 'Iowan Old Style', 'Palatino Linotype', 'Georgia', 'serif'],
+  			body: ['Literata', 'Iowan Old Style', 'Palatino Linotype', 'Georgia', 'serif'],
+  			sans: ['Literata', 'Iowan Old Style', 'Palatino Linotype', 'Georgia', 'serif'],
+  			serif: ['Literata', 'Iowan Old Style', 'Palatino Linotype', 'Georgia', 'serif'],
+  			mono: ['Fragment Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
+  			pixel: ['Silkscreen', 'Courier New', 'monospace']
   		},
   		colors: {
   			border: 'hsl(var(--border))',
@@ -86,10 +88,20 @@ export default {
   				from: { height: 'var(--radix-accordion-content-height)' },
   				to: { height: '0' }
   			},
+  			'cursor-enter': {
+  				from: { transform: 'scale(0)', opacity: '0' },
+  				to: { transform: 'scale(1)', opacity: '1' }
+  			},
+  			'fade-up': {
+  				from: { opacity: '0', transform: 'translateY(24px)' },
+  				to: { opacity: '1', transform: 'translateY(0)' }
+  			},
   		},
   		animation: {
   			'accordion-down': 'accordion-down 0.2s ease-out',
   			'accordion-up': 'accordion-up 0.2s ease-out',
+  			'cursor-enter': 'cursor-enter 0.3s ease-out forwards',
+  			'fade-up': 'fade-up 0.6s ease-out forwards',
   		},
   	}
   },

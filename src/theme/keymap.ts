@@ -26,10 +26,6 @@ export const COMMANDS_EVENT = "nca:commands";
 /** Opens the palette from a control (the nav button) rather than a key. */
 export const openCommands = () => window.dispatchEvent(new Event(COMMANDS_EVENT));
 
-/** Event the tape deck listens for, sent by its button in the nav. */
-export const DECK_EVENT = "nca:deck";
-export const toggleDeck = () => window.dispatchEvent(new Event(DECK_EVENT));
-
 /** Last few paths visited, newest first, for the palette's Recent group. */
 const RECENT_KEY = "nca:recent";
 const RECENT_MAX = 6;

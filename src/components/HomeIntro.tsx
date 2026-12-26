@@ -1,41 +1,46 @@
 import { Link } from "react-router-dom";
-import type { Ink } from "@/theme/ink";
+import { ArrowRight } from "lucide-react";
 
 /**
  * Home intro: the first thing under the hero. One plain line on what the
- * site holds (stack and credentials live on /cv), then the three routes, each
- * a printed panel in the ink of the page it opens.
+ * site holds (stack and credentials live on /cv), then the three routes.
  */
 
-const ROUTES: { to: string; label: string; note: string; ink: Ink; art: string; at: string }[] = [
-  { to: "/projects", label: "Software", note: "projects", ink: "sky", art: "sea", at: "62% 50%" },
-  { to: "/writings", label: "Writings", note: "essays", ink: "marigold", art: "room", at: "58% 50%" },
-  { to: "/cv", label: "CV", note: "the formal version", ink: "paper", art: "drift", at: "66% 50%" },
+const ROUTES: { to: string; label: string; note: string }[] = [
+  { to: "/projects", label: "Software", note: "projects" },
+  { to: "/writings", label: "Writings", note: "essays" },
+  { to: "/cv", label: "CV", note: "the formal version" },
 ];
 
 const HomeIntro = () => (
-  <>
-    <section className="wrap intro" aria-labelledby="intro-title">
-      <h2 id="intro-title" className="t-card">
-        Things I build and things I think about.
-      </h2>
-      <p className="t-lede">
-        I'm Nicolás. I build software, trade markets and write essays, in Spanish, German and English.
-        Start with whichever you came for.
+  <section className="intro" aria-labelledby="intro-title">
+    <div className="intro__inner">
+      <p className="intro__eyebrow" aria-hidden="true">
+        ( 00 — INTRO )
       </p>
-    </section>
-    <nav className="routes panels" aria-label="Start here">
-      {ROUTES.map((r) => (
-        <Link key={r.to} to={r.to} className="panel" data-ink={r.ink}>
-          <img src={`/ink/${r.art}.webp`} alt="" width={1920} height={1200} loading="lazy" decoding="async" style={{ objectPosition: r.at }} />
-          <span className="tag">
-            <b>{r.label}</b>
-            <small>{r.note}</small>
-          </span>
-        </Link>
-      ))}
-    </nav>
-  </>
+
+      <div className="intro__body">
+        <h2 id="intro-title" className="intro__lead">
+          Things I build and <em>things I think about</em>.
+        </h2>
+
+        <p className="intro__text">
+          I'm Nicolás. I build software, trade markets and write essays, in Spanish, German and English.
+          Start with whichever you came for.
+        </p>
+
+        <nav className="intro__routes" aria-label="Start here">
+          {ROUTES.map((r) => (
+            <Link key={r.to} to={r.to} className="intro__route">
+              <span className="intro__route-label">{r.label}</span>
+              <span className="intro__route-note">{r.note}</span>
+              <ArrowRight className="intro__route-arrow" size={14} aria-hidden="true" />
+            </Link>
+          ))}
+        </nav>
+      </div>
+    </div>
+  </section>
 );
 
 export default HomeIntro;

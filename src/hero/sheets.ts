@@ -1,42 +1,9 @@
-import type { Ink } from "../theme/ink";
-
-/** The light a scene is rendered in before it is printed. Only its brightness reaches the page. */
-export interface SceneLight {
-  /** Glow of runes, seams and motes. */
-  hex: string;
-  deep: string;
-  /** Horizon fog and zenith. */
-  fog: string;
-  zen: string;
-}
-export const DEFAULT_LIGHT: SceneLight = { hex: "#bcc77c", deep: "#5d7a3a", fog: "#3b4c4b", zen: "#0f171b" };
-
-/** How a scene is printed (engine/ink-pass.ts). Brightness runs 0 to 1. */
-export interface PrintTone {
-  /** Below this: solid black. */
-  lo?: number;
-  /** Above this: bare colour. Between the two: dots. */
-  hi?: number;
-  /** How far both follow the frame's own average brightness, 0 to 1. */
-  auto?: number;
-  /** Local contrast. */
-  local?: number;
-  /** Light lines on a dark ground print as dark lines on the bare colour. */
-  invert?: boolean;
-}
-
 /** Hero scene metadata. Kept free of three.js so the tabs can render
  *  before (or without) the lazily loaded engine. */
 export interface SheetMeta {
   id: "ocean" | "sea" | "astral" | "ruins" | "drift" | "dunes" | "rift" | "frost" | "field" | "matrix" | "beach" | "cliff" | "orb" | "cipher" | "room";
   name: string;
   aria: string;
-  /** The one colour of the screen while this scene is up. */
-  ink: Ink;
-  light?: SceneLight;
-  print?: PrintTone;
-  /** Render resolution as a multiple of the usual one, for a scene made of fine lines. */
-  res?: number;
   /** Overrides the default drag/zoom hint under the tabs. */
   hint?: string;
   /** Set false to switch a scene off without deleting it. Disabled scenes are neither listed nor built. */
@@ -49,14 +16,12 @@ export interface SheetMeta {
 const ALL_SHEETS: SheetMeta[] = [
   {
     id: "cipher",
-    ink: "sky",
     name: "Cipher",
     aria: "Interactive black field of random characters: the cursor lights and pushes the glyphs aside and rolls them like slot reels until they stop on words, and a click sends a pulse in the accent colour rippling out from where it landed.",
     hint: "HOVER TO DECODE \u00b7 CLICK TO PULSE",
   },
   {
     id: "ocean",
-    ink: "sea",
     enabled: false,
     eggs: 3,
     name: "Ocean",
@@ -64,35 +29,30 @@ const ALL_SHEETS: SheetMeta[] = [
   },
   {
     id: "sea",
-    ink: "sea",
     eggs: 2,
     name: "Sea",
     aria: "Animated low-poly scene: an endless still sea with a city skyline of towers standing in it on the horizon, framed by sharp shard towers and wreckage standing in the shallows, stone hanging over the water and upside-down islands above the skyline, under two suns.",
   },
   {
     id: "astral",
-    ink: "rose",
     eggs: 5,
     name: "Astral",
     aria: "Animated night scene: a tilted halo ring with orbiting chrome glyphs and a chrome core in gimbal rings, chrome and wireframe polyhedra, a star tetrahedron, a great watching eye and a chrome moon with a satellite, hanging over a mirror sea under an indigo sky sprinkled with stars and fading to lilac haze.",
   },
   {
     id: "ruins",
-    ink: "rose",
     eggs: 3,
     name: "Ruins",
     aria: "Animated low-poly scene: misty forest ruins, a mossy stone circle around a shrine with a floating glowing crystal, rune lights and drifting wisps.",
   },
   {
     id: "drift",
-    ink: "sky",
     eggs: 4,
     name: "Drift",
     aria: "Animated low-poly dream scene, seen side-on: far out on a still, mirror-like sea, a long train with lit windows and shadowy passengers crosses the horizon on rails just under the surface, past sharp shard towers, slant-cut blades and broken stacks standing in the water, half-sunk debris, rings and doorways to nowhere, stones hanging in the air and upside-down islands floating under a low sun.",
   },
   {
     id: "dunes",
-    ink: "marigold",
     eggs: 3,
     name: "Dunes",
     enabled: false,
@@ -100,14 +60,12 @@ const ALL_SHEETS: SheetMeta[] = [
   },
   {
     id: "rift",
-    ink: "red",
     eggs: 3,
     name: "Rift",
     aria: "Animated low-poly forested mountain valley wasteland at dusk: conifers and dead snags filling the floor and climbing the walls to a treeline, spires crowning the ridges and rising out of the canopy, blades as tall as the walls jutting out of them and leaning over the trees, a colossal shard wedged from wall to wall with glowing seams, a river of broken glass down a clearing, mist in the trees, falling ash, hanging stone and upside-down islands against an ember sky, the sun low in the notch at the far end.",
   },
   {
     id: "frost",
-    ink: "sky",
     eggs: 3,
     name: "Frost",
     enabled: false,
@@ -115,9 +73,6 @@ const ALL_SHEETS: SheetMeta[] = [
   },
   {
     id: "field",
-    ink: "marigold",
-    print: { invert: true, auto: 0, lo: 0.45, hi: 0.6 },
-    res: 1.6,
     eggs: 1,
     name: "Field",
     aria: "Interactive abstract contour map seen from above, on one flat ground colour: at first only a faint hint of contour lines around a tall summit, a deep basin, smaller peaks and hollows, sharp ridges and mountain ranges with jagged crests ringing the map, each line gently brightening and fading on its own rhythm. The cursor raises a soft swell that bends the lines around it. A click or tap drops a ripple into the terrain that travels outward, bunching and bending the contour lines, and reveals the ground it crosses in full: heavy index lines over hairline contours and stepped height tints in the colours of the current palette, which slowly fade back to the hint. Dragging lays a wake of ripples that the lines flow around behind the pointer, revealing a trail. The camera can be orbited from straight overhead down to a low oblique view, panned and zoomed.",
@@ -125,7 +80,6 @@ const ALL_SHEETS: SheetMeta[] = [
   },
   {
     id: "matrix",
-    ink: "sea",
     enabled: false,
     eggs: 3,
     name: "Matrix",
@@ -133,29 +87,24 @@ const ALL_SHEETS: SheetMeta[] = [
   },
   {
     id: "beach",
-    ink: "red",
     eggs: 3,
     name: "Beach",
     aria: "Animated low-poly scene: a quiet white-sand beach at sunset, small waves rolling in and washing up the shore and sliding back over the wet sand, the sun sinking into the sea on the far horizon with a road of glitter across the water, streaks of pink and gold cloud, leaning palms, driftwood and shells, and gulls overhead.",
   },
   {
     id: "cliff",
-    ink: "sea",
     eggs: 3,
     name: "Cliffs",
     aria: "Animated low-poly mountain valley after Shadow of the Colossus and Hyper Light Drifter: layers of mist over a river, a pale stone tower on a mesa that climbs through the cloud ceiling with a magenta light at its crown, long arched bridges reaching it from the cliffs at different heights, one of them fallen in, a dead titan half-sunk in the valley floor, four seal pillars sending cyan beams into the clouds, birds circling the tower, a small red-cloaked drifter on the near bridge, and clear sky on the distant horizon.",
   },
   {
     id: "orb",
-    ink: "red",
-    print: { lo: 0.22, hi: 0.5 },
     eggs: 2,
     name: "Orb",
     aria: "Animated low-poly scene in the style of an early raytraced render: a swirled chrome planet hangs over a lone pyramid standing on a glittering copper mirror sea, a long shadow on the water and both of them doubled in the reflection, small pyramids far out in the gold haze of the horizon, under a sky that runs from magenta overhead to orange and pale gold at the horizon.",
   },
   {
     id: "room",
-    ink: "marigold",
     eggs: 3,
     name: "Room",
     aria: "Interactive low-poly scene: a 1970s living room with wood-panelled walls and a wall of sliding glass doors onto a sunny balcony with an iron railing and a striped awning. Beyond it the sea runs to the horizon, waves roll onto a beach dotted with umbrellas, a headland with a lighthouse closes the bay and a sailboat drifts by. A day passes in a couple of minutes, mostly in sunshine: the light falls across the parquet, the sun sets into the sea, then come the moon, the stars and the lighthouse beam. Inside are a low orange corduroy sofa on a shag rug facing the view, a teak coffee table, a mustard swivel chair, a mushroom lamp that switches on at dusk, a wood console television playing psychedelic animations with a lava lamp on top, a teak credenza with a silver cassette deck, two floor speakers, a sunburst mirror and a macram\u00e9 plant hanger. Cassette tapes lie about. Drag a tape onto the deck and it loads, the reels turn and the deck plays an original loop. Drag the loaded tape out to eject it, or tap a tape to play it.",

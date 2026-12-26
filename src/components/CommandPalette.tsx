@@ -1,6 +1,6 @@
 /**
  * Command palette: every route, sub-route, theme and keyboard action in one
- * list, on black.
+ * list. Styled as a survey-sheet panel to match the help sheet.
  *
  * Getting around without chords:
  * - Type any part of a name. Matching is on word starts ("sc", "kotr").
@@ -12,14 +12,14 @@
  * Actions owned by other components (help sheet, terminal, hero scenes) are
  * reached by pressing their key, so each keeps a single source of truth.
  */
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Command } from "cmdk";
 import { useMarkdownPosts } from "@/hooks/useMarkdownPosts";
 import { useShowcase } from "@/lib/showcase";
 import { SHEETS } from "@/hero/sheets";
-import { INK_HEX, setTheme, useTheme, type Theme } from "@/theme/ink";
+import { FAMILIES, familyAccents, setAccent, useAccent } from "@/theme/accent";
 import { CHORDS, PAGES, readRecent, scrollToId } from "@/theme/keymap";
 import { score } from "@/theme/match";
 
@@ -96,7 +96,7 @@ export default function CommandPalette({
 }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const theme = useTheme();
+  const accent = useAccent();
   const { posts, clusters } = useMarkdownPosts();
   const showcase = useShowcase();
   const [query, setQuery] = useState("");
@@ -148,7 +148,6 @@ export default function CommandPalette({
       value: `scenes/${s.id}`,
       label: s.name,
       keywords: [s.id],
-      swatch: INK_HEX[s.ink],
       run: () => navigate(`/?scene=${s.id}`),
     }));
     const software: Entry[] = (showcase.data?.repos ?? []).map((r) => ({
@@ -194,13 +193,17 @@ export default function CommandPalette({
     })
     .slice(0, 4);
 
-  const themes: Entry[] = (["day", "night"] as Theme[]).map((t, i) => ({
-    value: `theme ${t}`,
-    label: t === "day" ? "Day" : "Night",
-    keywords: ["theme", t === "day" ? "light" : "dark", "colour", "color"],
-    run: () => setTheme(t),
-    keys: [String(i + 1)],
-    meta: t === theme ? "on" : undefined,
+  const themeGroups = FAMILIES.map((f, fi) => ({
+    heading: `Theme · ${f.name}`,
+    entries: familyAccents(f.id).map(({ a, i }): Entry => ({
+      value: `theme ${a.id}`,
+      label: a.name,
+      keywords: [f.name, "theme", "accent", "colour", "color", "palette"],
+      run: () => setAccent(i),
+      swatch: a.hex,
+      keys: [String(fi + 1)],
+      meta: i === accent ? "on" : undefined,
+    })),
   }));
   const pageActions: Entry[] = [
     { value: "page next", label: "Next page", keywords: ["page"], run: () => step(1), keys: ["n"] },
@@ -294,7 +297,7 @@ export default function CommandPalette({
       <>
         {group("Recent", recentEntries)}
         {group("Go to", routes)}
-        {group("Theme", themes)}
+        {themeGroups.map((g) => <Fragment key={g.heading}>{group(g.heading, g.entries)}</Fragment>)}
         {group("Page", pageActions)}
         {group("Open", opens)}
       </>
@@ -306,7 +309,7 @@ export default function CommandPalette({
         {group("Writings", children.writings)}
         {group("Scenes", children.scenes)}
         {group("Software", children.software)}
-        {group("Theme", themes)}
+        {themeGroups.map((g) => <Fragment key={g.heading}>{group(g.heading, g.entries)}</Fragment>)}
         {group("Page", pageActions)}
         {group("Open", opens)}
       </>

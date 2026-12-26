@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
   buildEdges,
@@ -13,7 +13,6 @@ import {
 } from "../../content/meaning-map";
 import type { PostSummary } from "../../content/posts";
 import type { Cluster } from "../hooks/useMarkdownPosts";
-import { clusterInk } from "../theme/ink";
 
 interface MeaningMapProps {
   posts: PostSummary[];
@@ -21,11 +20,6 @@ interface MeaningMapProps {
   /** Shown at the top of the side panel, above the clusters. */
   header?: ReactNode;
 }
-
-/** A node is half this many px wide: longer reads are bigger, hubs bigger still. */
-const halfOf = (minutes: number) => (minutes >= 10 ? 13 : minutes >= 5 ? 10 : 7);
-const HUB = 18;
-const CENTRE = 21;
 
 type Focus =
   | { kind: "post"; slug: string }
@@ -99,12 +93,28 @@ const MeaningMap = ({ posts, clusters, header }: MeaningMapProps) => {
     return bySlug.get(edge.a)?.cluster === focus.id && bySlug.get(edge.b)?.cluster === focus.id;
   };
 
-  // Each cluster owns an ink, by its place in the index.
-  const inkOf = (id: string | undefined) => clusterInk(clusters.findIndex((cluster) => cluster.id === id));
+  // Lit edges are ranked shortest first, so the nearest links draw before the far ones.
+  const edgeOrder = (() => {
+    const length = (edge: (typeof edges)[number]) => {
+      const from = points.get(edge.a);
+      const to = points.get(edge.b);
+      return from && to ? Math.hypot(to.x - from.x, to.y - from.y) : 0;
+    };
+    const litEdges = edges.filter(edgeLit).sort((x, y) => length(x) - length(y));
+    const rank = new Map(litEdges.map((edge, index) => [edge, index]));
+    // An essay lights up when the first line to reach it arrives.
+    const nodeRank = new Map<string, number>();
+    litEdges.forEach((edge, index) => {
+      if (!nodeRank.has(edge.a)) nodeRank.set(edge.a, index);
+      if (!nodeRank.has(edge.b)) nodeRank.set(edge.b, index);
+    });
+    return { lines: edges.map((edge) => ({ edge, rank: rank.get(edge) ?? -1 })), nodeRank };
+  })();
 
   const toggle = (next: Exclude<Focus, null>) =>
     setPinned((current) => (JSON.stringify(current) === JSON.stringify(next) ? null : next));
   const isPinned = (candidate: Exclude<Focus, null>) => JSON.stringify(pinned) === JSON.stringify(candidate);
+
 
   return (
     <section className="mmap" aria-label="Map of the writings">
@@ -115,7 +125,7 @@ const MeaningMap = ({ posts, clusters, header }: MeaningMapProps) => {
           {clusters.map((cluster) => {
             const self = { kind: "cluster", id: cluster.id } as const;
             return (
-              <li key={cluster.id} data-ink={inkOf(cluster.id)}>
+              <li key={cluster.id}>
                 <button
                   type="button"
                   className="mmap__chip mmap__chip--cluster"
@@ -183,7 +193,7 @@ const MeaningMap = ({ posts, clusters, header }: MeaningMapProps) => {
                 <line
                   key={`${link.a}|${link.b}`}
                   className={link.kind === "bridge" ? "mmap__bridge" : "mmap__spoke"}
-                  strokeWidth={link.kind === "bridge" ? 2 + (link.weight / maxBridge) * 2 : 2}
+                  strokeWidth={link.kind === "bridge" ? 1.25 + (link.weight / maxBridge) * 2.25 : 1}
                   x1={from.x}
                   y1={from.y}
                   x2={to.x}
@@ -193,25 +203,28 @@ const MeaningMap = ({ posts, clusters, header }: MeaningMapProps) => {
             })}
           </g>
 
-          {/* On focus: every topic link of what is focused, each half in the ink of the essay it reaches.
-              All stay in the DOM: removing nodes on blur makes the dialog take focus back. */}
+          {/* On focus: every topic link of what is focused. All are drawn, hidden at rest,
+              so they can fade and grow out of the focused essay, and fade away again. */}
           <g className="mmap__edges" aria-hidden="true">
-            {edges.map((edge) => {
-              const from = points.get(edge.a);
-              const to = points.get(edge.b);
+            {edgeOrder.lines.map(({ edge, rank }) => {
+              let from = points.get(edge.a);
+              let to = points.get(edge.b);
               if (!from || !to) return null;
-              const mid = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+              // Draw from the focused essay outwards.
+              if (focus?.kind === "post" && edge.b === focus.slug) [from, to] = [to, from];
               return (
-                <g
+                <line
                   key={`${edge.a}|${edge.b}`}
                   className="mmap__edge"
-                  data-lit={edgeLit(edge) ? "" : undefined}
-                  strokeWidth={edge.topics.length > 1 ? 5 : 4}
-                >
-                  {([[from, edge.a], [to, edge.b]] as const).map(([end, slug]) => (
-                    <line key={slug} data-ink={inkOf(bySlug.get(slug)?.cluster)} x1={end.x} y1={end.y} x2={mid.x} y2={mid.y} />
-                  ))}
-                </g>
+                  data-strong={edge.topics.length > 1 ? "" : undefined}
+                  data-lit={rank >= 0 ? "" : undefined}
+                  style={rank >= 0 ? ({ "--i": rank } as CSSProperties) : undefined}
+                  pathLength={1}
+                  x1={from.x}
+                  y1={from.y}
+                  x2={to.x}
+                  y2={to.y}
+                />
               );
             })}
           </g>
@@ -222,16 +235,13 @@ const MeaningMap = ({ posts, clusters, header }: MeaningMapProps) => {
             const self = { kind: "post", slug: post.slug } as const;
             const isHub = hubSlugs.has(post.slug);
             const isCentre = post.slug === centreHub;
-            const half = isCentre ? CENTRE : isHub ? HUB : halfOf(post.readTime);
-            // Room for the label: the layout's estimate, with slack for wide letters.
-            const room = labelWidth(post.title) + 60;
             return (
               <Link
                 key={post.slug}
                 to={`/writings/${post.slug}`}
                 className="mmap__node"
-                data-ink={inkOf(post.cluster)}
                 data-lit={lit?.has(post.slug) ? "" : undefined}
+                style={lit?.has(post.slug) ? ({ "--i": edgeOrder.nodeRank.get(post.slug) ?? 0 } as CSSProperties) : undefined}
                 data-source={focus?.kind === "post" && focus.slug === post.slug ? "" : undefined}
                 data-hub={isHub ? "" : undefined}
                 data-centre={isCentre ? "" : undefined}
@@ -240,25 +250,18 @@ const MeaningMap = ({ posts, clusters, header }: MeaningMapProps) => {
                 onFocus={() => setHover(self)}
                 onBlur={() => setHover(null)}
               >
-                {/* The target covers the node and the label, so the whole entry is easy to hit. */}
+                {/* The target covers the dot and the label, so the whole entry is easy to hit. */}
                 <rect
                   className="mmap__hit"
                   x={point.x - Math.max(44, labelWidth(post.title) / 2)}
                   y={point.y - 22}
                   width={Math.max(88, labelWidth(post.title))}
-                  height={78}
+                  height={70}
+                  rx={10}
                 />
-                <rect className="mmap__dot" x={point.x - half} y={point.y - half} width={half * 2} height={half * 2} />
-                {isHub && (
-                  <text className="mmap__numeral" x={point.x} y={point.y} textAnchor="middle" dominantBaseline="central" aria-hidden="true">
-                    {clusters.find((cluster) => cluster.id === post.cluster)?.numeral}
-                  </text>
-                )}
-                <foreignObject className="mmap__label" x={point.x - room / 2} y={point.y + half + 2} width={room} height={40}>
-                  <span className="mmap__mark">{post.mark}</span>
-                  <span className="mmap__title">{post.title}</span>
-                </foreignObject>
-                <rect className="mmap__ring" x={point.x - half - 4} y={point.y - half - 4} width={half * 2 + 8} height={half * 2 + 8} />
+                <circle className="mmap__dot" cx={point.x} cy={point.y} r={isCentre ? 12 : isHub ? 10 : 7} />
+                <text className="mmap__mark" x={point.x} y={point.y + 25} textAnchor="middle">{post.mark}</text>
+                <text className="mmap__title" x={point.x} y={point.y + 42} textAnchor="middle">{post.title}</text>
               </Link>
             );
           })}
