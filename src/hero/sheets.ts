@@ -8,6 +8,8 @@ export interface PrintTone {
   auto?: number;
   /** Local contrast. */
   local?: number;
+  /** How far noise moves the brightness, 0 to 1: it breaks the dots up. */
+  noise?: number;
   /** Light lines on a dark ground print as dark lines on the bare colour. */
   invert?: boolean;
 }
@@ -15,7 +17,7 @@ export interface PrintTone {
 /** Hero scene metadata. Kept free of three.js so the tabs can render
  *  before (or without) the lazily loaded engine. */
 export interface SheetMeta {
-  id: "ocean" | "sea" | "astral" | "ruins" | "drift" | "dunes" | "rift" | "frost" | "field" | "matrix" | "beach" | "cliff" | "orb" | "cipher" | "room" | "cruise";
+  id: "ocean" | "sea" | "astral" | "ruins" | "drift" | "dunes" | "rift" | "frost" | "field" | "matrix" | "beach" | "cliff" | "orb" | "cipher" | "room" | "sortie";
   name: string;
   aria: string;
   print?: PrintTone;
@@ -90,7 +92,7 @@ const ALL_SHEETS: SheetMeta[] = [
   },
   {
     id: "field",
-    print: { invert: true, auto: 0, lo: 0.45, hi: 0.6 },
+    print: { invert: true, auto: 0, lo: 0.45, hi: 0.6, noise: 0 },
     res: 1.6,
     eggs: 1,
     name: "Field",
@@ -131,10 +133,11 @@ const ALL_SHEETS: SheetMeta[] = [
     hint: "DRAG A TAPE ONTO THE DECK \u00b7 DRAG TO LOOK",
   },
   {
-    id: "cruise",
-    eggs: 3,
-    name: "Cruise",
-    aria: "Animated low-poly space scene: a small, worn single-seat fighter, sharp-edged and faceted, with forward-swept wings, canted fins, guns and missiles, cruises on two engines low over the rings of a huge banded planet. Ice streams past beneath it, the rings' shadow lies across the planet's face, and an ore barge with blinking lights and a small moon keep it company.",
+    id: "sortie",
+    print: { auto: 0, lo: 0.2, hi: 0.5 },
+    eggs: 2,
+    name: "Sortie",
+    aria: "Interactive low-poly scene: a small, worn, sharp-edged fighter with forward-swept wings tilted up to a point, canted fins, guns and missiles cruises through open space on two engines, seen from above on a diagonal, banking slowly while dust streams past below it. Drag to bring the camera down beside the ship or round it.",
   },
 ];
 

@@ -1,0 +1,532 @@
+/** Sheet · Sortie: a single-seat fighter cruising through open space, seen from high on its
+ *  quarter. Drag to come down alongside it, or round it, and look at the detail.
+ *
+ *  The ship is our own: a faceted dart cut from flat panels with a hard edge between every
+ *  two. A needle nose with canards, blade wings swept forward past the cockpit and tilted up,
+ *  raked intakes on the shoulders feeding two engines too big for it, canted fins, guns and
+ *  missiles. The palette's accent is its paint, with pale and dark markings.
+ *
+ *  Tap the cockpit for a roll, the engines for the afterburner.
+ *
+ *  Ship space: +x forward, +y up, +z starboard. */
+import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { burst, type PsxKit, type SceneDef } from "./psx";
+
+/** Hull panels under one hard key and a weak fill in the palette's deep colour from the other side.
+ *  Magenta in the paint is a mask: it comes out in the palette's accent, darker where the mask is. */
+const HULL_V = `
+uniform vec2 uSnap; varying vec2 vUv; varying vec3 vN; varying vec3 vWP;
+void main(){
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vUv = uv; vWP = wp.xyz; vN = mat3(modelMatrix) * normal;
+  vec4 p = projectionMatrix * viewMatrix * wp;
+  p.xy = floor(p.xy / p.w * uSnap + 0.5) / uSnap * p.w;
+  gl_Position = p;
+}`;
+const HULL_F = `
+uniform sampler2D uMap; uniform vec3 uTint; uniform float uGloss; uniform vec3 uKey; uniform vec3 uFill; uniform vec3 uAccent; uniform vec3 uAccent2; uniform float uHeat; uniform float uSolid; uniform float uInk;
+varying vec2 vUv; varying vec3 vN; varying vec3 vWP;
+void main(){
+  vec3 n = normalize(vN), v = normalize(cameraPosition - vWP);
+  if (!gl_FrontFacing) n = -n;
+  vec3 c = texture2D(uMap, vUv).rgb;
+  float flash = clamp(min(c.r, c.b) - c.g, 0.0, 1.0);
+  c = (c - vec3(flash, 0.0, flash) + uAccent * flash) * uTint;
+  float key = max(dot(n, uKey), 0.0), fill = max(dot(n, uFill), 0.0);
+  // A little light comes from the viewer, so the flanks and belly read when the camera goes round there.
+  float lit = 0.2 + 0.92 * key + 0.25 * fill + 0.36 * max(dot(n, v), 0.0);
+  vec3 o = c * lit + uAccent2 * fill * 0.16;
+  o += vec3(1.0, 0.95, 0.86) * pow(max(dot(reflect(-uKey, n), v), 0.0), 20.0) * uGloss;
+  o += uAccent * uHeat * smoothstep(0.7, 1.0, vUv.x);
+  // The halftone print has two tones, so there the light alone draws the ship: panels that face the
+  // key come out bare, the rest in dots, and only the darkest parts stay black.
+  float tone = lit * mix(0.45, 1.0, smoothstep(0.02, 0.3, dot(texture2D(uMap, vUv).rgb * uTint, vec3(0.33))));
+  o = mix(o, vec3(smoothstep(0.12, 1.25, tone)), uInk);
+  gl_FragColor = vec4(o, mix(clamp(0.12 + dot(o, vec3(0.32)), 0.0, 1.0), 1.0, uSolid));
+}`;
+
+/** A corner of a cross-section: height, distance out, and how far it is raked ahead of the rest. */
+type Corner = [y: number, z: number, dx?: number];
+interface Cut { x: number; at: Corner[] }
+
+/** Flat panels between a row of cross-sections, nose first, closed at both ends. Each side of the
+ *  section gets its own strip of the paint: u runs nose to tail, v is (strip + across) / sides. */
+function panels(cuts: Cut[], mirror = false) {
+  const n = cuts[0].at.length, x0 = cuts[0].x, span = x0 - cuts[cuts.length - 1].x;
+  const pt = (c: Cut, j: number) => { const [y, z, dx = 0] = c.at[j % n]; return new THREE.Vector3(c.x + dx, y, mirror ? -z : z); };
+  const tri: [THREE.Vector3, number, number][] = [];
+  const u = (c: Cut) => (x0 - c.x) / span;
+  for (let i = 0; i < cuts.length - 1; i++) for (let j = 0; j < n; j++) {
+    const a = cuts[i], b = cuts[i + 1], v0 = (j + 0.02) / n, v1 = (j + 0.98) / n;
+    tri.push([pt(a, j), u(a), v0], [pt(b, j), u(b), v0], [pt(a, j + 1), u(a), v1], [pt(b, j), u(b), v0], [pt(b, j + 1), u(b), v1], [pt(a, j + 1), u(a), v1]);
+  }
+  for (const c of [cuts[0], cuts[cuts.length - 1]]) for (let j = 1; j < n - 1; j++) for (const q of [0, j, j + 1]) tri.push([pt(c, q), u(c), 0.5 / n]);
+  return faceted(tri);
+}
+
+/** A blade: a thin diamond section from root to tip. u runs leading to trailing edge, v root to tip. */
+interface Rib { lead: number; trail: number; y: number; z: number; thick: number }
+function blade(ribs: Rib[], up: [number, number] = [1, 0]) {
+  const tri: [THREE.Vector3, number, number][] = [];
+  const row = (r: Rib) => [[0, 0], [0.32, 1], [1, 0], [0.32, -1], [0, 0]].map(([c, t]) =>
+    [new THREE.Vector3(r.lead + (r.trail - r.lead) * c, r.y + t * r.thick * up[0], r.z + t * r.thick * up[1]), c] as const);
+  ribs.slice(1).forEach((r, i) => {
+    const a = row(ribs[i]), b = row(r), va = i / (ribs.length - 1), vb = (i + 1) / (ribs.length - 1);
+    for (let j = 0; j < 4; j++) for (const [q, v] of [[a[j], va], [b[j], vb], [a[j + 1], va], [b[j], vb], [b[j + 1], vb], [a[j + 1], va]] as const) tri.push([q[0], q[1], v]);
+  });
+  return faceted(tri);
+}
+
+/** Flat-shaded triangles, each turned to face away from the middle of its piece. */
+function faceted(tri: [THREE.Vector3, number, number][]) {
+  const mid = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), c = new THREE.Vector3();
+  tri.forEach(([p]) => mid.add(p));
+  mid.divideScalar(tri.length);
+  const pos: number[] = [], uv: number[] = [];
+  for (let i = 0; i < tri.length; i += 3) {
+    const a = tri[i];
+    let b = tri[i + 1], d = tri[i + 2];
+    const n = e1.subVectors(b[0], a[0]).cross(e2.subVectors(d[0], a[0]));
+    if (n.lengthSq() < 1e-10) continue;
+    // Long pieces: measure from the middle at this triangle's own station, not from the far centre.
+    c.copy(a[0]).add(b[0]).add(d[0]).divideScalar(3).sub(mid);
+    c.x *= 0.15;
+    if (n.dot(c) < 0) [b, d] = [d, b];
+    for (const [p, u, v] of [a, b, d]) { pos.push(p.x, p.y, p.z); uv.push(u, v); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.computeVertexNormals();
+  return g;
+}
+
+/** Paint. FLASH and SHADE are the accent, full and darkened; TRIM is a light edge of it. */
+const PALE = "#ddd8cc", DARK = "#2b2d33", INK = "#121317", FLASH = "#ff00ff", SHADE = "#980098", TRIM = "#ff78ff";
+
+const STAR_V = `
+uniform float uTime; uniform float uInk; attribute float lum; varying float vL;
+void main(){
+  vL = (0.35 + 0.65 * lum) * (0.85 + 0.15 * sin(uTime * 1.6 + lum * 90.0));
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_PointSize = uInk > 0.5 ? (lum > 0.72 ? 3.6 + 7.0 * (lum - 0.72) : 0.0) : (lum > 0.95 ? 2.0 : 1.0);
+  if (uInk > 0.5) { vL = 1.0; if (lum <= 0.72) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }
+}`;
+const STAR_F = `varying float vL; void main(){ gl_FragColor = vec4(vec3(0.95, 0.92, 0.86) * vL, 1.0); }`;
+
+/* Streaks are ribbons widened on screen, never thinner than a pixel (about four, in the print). */
+const DUST_V = `
+uniform float uTravel; uniform vec2 uPort; uniform float uInk; uniform float uBurn; attribute vec3 end; varying float vL;
+void main(){
+  float x = fract(position.x - uTravel / 150.0) * 150.0 - 75.0;
+  float fade = smoothstep(75.0, 55.0, abs(x));
+  vec4 a = projectionMatrix * viewMatrix * vec4(x, position.yz, 1.0);
+  vec4 b = projectionMatrix * viewMatrix * vec4(x + max(end.x, 0.0) * (1.0 + uBurn * 2.5) + 1e-3, position.yz, 1.0);
+  vec4 h = projectionMatrix * viewMatrix * vec4(x + 1.0, position.yz, 1.0);
+  vL = end.z * fade;
+  if (a.w < 1.0 || b.w < 1.0 || h.w < 1.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+  vec2 d = normalize((h.xy / h.w - a.xy / a.w) * uPort + 1e-5);
+  vec4 p = end.x > 0.0 ? b : a;
+  float px = max(abs(end.y) * projectionMatrix[1][1] / p.w * uPort.y, uInk > 0.5 ? 3.8 : 1.0) * mix(1.0, fade, uInk);
+  p.xy += vec2(-d.y, d.x) * sign(end.y) * px / uPort * p.w;
+  gl_Position = p;
+}`;
+const DUST_F = `
+uniform vec3 uAccent; uniform float uInk; varying float vL;
+void main(){
+  vec3 c = mix(uAccent, vec3(0.95, 0.91, 0.83), 0.7);
+  gl_FragColor = vec4(c, uInk > 0.5 ? smoothstep(0.1, 0.36, vL) : vL);
+}`;
+
+const FLAME_V = `
+uniform float uTime; uniform float uBurn; varying float vT;
+void main(){
+  vT = -position.x / 10.0;
+  vec3 p = position;
+  p.x *= 1.0 + 0.06 * sin(uTime * 31.0) + 0.04 * sin(uTime * 47.0) + uBurn * 0.7;
+  p.yz *= 1.0 + uBurn * 0.35;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+}`;
+const FLAME_F = `
+uniform vec3 uAccent; uniform float uBurn; uniform float uInk; varying float vT;
+// In the print the flame stays a field of dots, so the diamonds stand out of it.
+void main(){ gl_FragColor = vec4(mix(uAccent, vec3(1.0, 0.93, 0.82), 0.35 * (1.0 - vT)), (0.7 + 0.3 * uBurn) * pow(1.0 - vT, 1.5) * mix(1.0, 0.42, uInk)); }`;
+const SHOCK_V = `
+uniform float uTime; uniform float uBurn; attribute float idx; varying float vK;
+void main(){
+  vec3 p = position;
+  float c = -0.35 - idx * 1.18, s = 1.0 + 0.12 * sin(uTime * 38.0 + idx * 2.1) + uBurn * 0.45;
+  p = vec3(c * (1.0 + uBurn * 0.55) + (p.x - c) * s, p.yz * s);
+  vK = idx / 5.0;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+}`;
+const SHOCK_F = `
+uniform vec3 uAccent; varying float vK;
+void main(){ gl_FragColor = vec4(mix(vec3(1.0, 0.97, 0.9), uAccent, vK * 0.75), 1.0); }`;
+
+const SKY_V = `varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+/* Open space: near-black, one long bank of dust across the frame, stars. */
+const SKY_F = `
+uniform vec3 uFogColor; uniform vec3 uAccent2; uniform vec3 uZen; uniform float uTime; varying vec3 vDir;
+float h3(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float fbm(vec3 p){ return vn(p) * 0.5 + vn(p * 2.1 + 7.0) * 0.27 + vn(p * 4.3 + 3.0) * 0.15 + vn(p * 8.7) * 0.08; }
+void main(){
+  vec3 d = normalize(vDir);
+  d.x += (uTime - 18.0) * 0.004;
+  float f = fbm(d * 3.2 + fbm(d * 2.4) * 1.3);
+  float bank = smoothstep(0.42, 0.78, f);
+  vec3 c = uZen * 0.55;
+  c = mix(c, uFogColor * 0.75, bank * 0.75);
+  c += uAccent2 * smoothstep(0.62, 0.86, f) * 0.3;
+  gl_FragColor = vec4(c, 1.0);
+}`;
+
+export function buildSortie(k: PsxKit): SceneDef {
+  const { U, rnd, view } = k;
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(46, 16 / 9, 0.5, 500);
+  const PIVOT = new THREE.Vector3(0, 0, 0);
+
+  const sky = new THREE.Mesh(
+    new THREE.SphereGeometry(300, 32, 24),
+    new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { uFogColor: U.uFogColor, uAccent2: U.uAccent2, uZen: U.uZen, uTime: U.uTime }, vertexShader: SKY_V, fragmentShader: SKY_F }),
+  );
+  sky.renderOrder = -1;
+  scene.add(sky);
+
+  /* Stars: hard square points sized in pixels of whatever target is being drawn. The print smooths
+     anything under about three pixels away, so there the brightest ones are drawn larger. */
+  const starPos: number[] = [], starLum: number[] = [];
+  for (let i = 0; i < 1400; i++) {
+    const y = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = Math.sqrt(1 - y * y);
+    starPos.push(Math.cos(a) * r * 280, y * 280, Math.sin(a) * r * 280);
+    starLum.push(rnd());
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute("position", new THREE.Float32BufferAttribute(starPos, 3));
+  starGeo.setAttribute("lum", new THREE.Float32BufferAttribute(starLum, 1));
+  const stars = new THREE.Points(starGeo, new THREE.ShaderMaterial({
+    depthWrite: false, uniforms: { uTime: U.uTime, uInk: U.uInk }, vertexShader: STAR_V, fragmentShader: STAR_F,
+  }));
+  stars.frustumCulled = false;
+  scene.add(stars);
+
+  /* ---- paint ---- */
+  const canvas = (w: number, h: number, paint: (g: CanvasRenderingContext2D) => void) => {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const g = c.getContext("2d")!;
+    paint(g);
+    const t = new THREE.CanvasTexture(c);
+    t.flipY = false;
+    t.magFilter = THREE.NearestFilter;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.anisotropy = 4;
+    return t;
+  };
+  /** Years of use: faint blotches, bare metal along the edges given, dark streaks blown aft. */
+  const wear = (g: CanvasRenderingContext2D, w: number, h: number, chips: number, streaks: number) => {
+    for (let i = 0; i < 120; i++) {
+      g.fillStyle = rnd() > 0.5 ? "rgba(60,44,30,.07)" : "rgba(255,246,222,.07)";
+      g.fillRect(rnd() * w, rnd() * h, 6 + rnd() * 40, 2 + rnd() * 7);
+    }
+    for (let i = 0; i < streaks; i++) {
+      const x = rnd() * w * 0.8, y = rnd() * h, l = 24 + rnd() * 90;
+      const s = g.createLinearGradient(x, 0, x + l, 0);
+      s.addColorStop(0, "rgba(40,28,20,.42)");
+      s.addColorStop(1, "rgba(40,28,20,0)");
+      g.fillStyle = s;
+      g.fillRect(x, y, l, 1 + rnd() * 3);
+    }
+    g.fillStyle = "#c9c4b8";
+    for (let i = 0; i < chips; i++) g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 4, 1 + rnd() * 2);
+  };
+
+  /** Light caught along the edge between two panels, broken where the paint has gone. */
+  const edges = (g: CanvasRenderingContext2D, w: number, h: number, n: number) => {
+    for (let j = 0; j <= n; j++) for (let x = 0; x < w; x += 6) {
+      g.fillStyle = rnd() > 0.25 ? TRIM : SHADE;
+      g.fillRect(x, (j * h) / n - 1, 6, 2);
+    }
+  };
+  const poly = (g: CanvasRenderingContext2D, colour: string, pts: [number, number][]) => {
+    g.fillStyle = colour;
+    g.beginPath();
+    pts.forEach(([x, y]) => g.lineTo(x, y));
+    g.fill();
+  };
+  // Six strips, one a panel: upper and lower starboard, belly, lower and upper port, spine.
+  const W = 512, S = 40;
+  const hullMap = canvas(W, S * 6, (g) => {
+    [FLASH, SHADE, DARK, SHADE, FLASH, FLASH].forEach((c, j) => { g.fillStyle = c; g.fillRect(0, j * S, W, S); });
+    // A dark tip, a pale band round the needle, and an anti-glare panel ahead of the glass.
+    g.fillStyle = DARK;
+    g.fillRect(0, 0, 26, 6 * S);
+    g.fillStyle = PALE;
+    g.fillRect(64, 0, 26, 6 * S);
+    g.fillStyle = INK;
+    g.fillRect(90, 5 * S, 100, S);
+    g.fillStyle = "rgba(12,13,16,.55)";
+    for (const x of [214, 268, 330, 402, 460]) g.fillRect(x, 0, 2, S * 6);
+    wear(g, W, S * 6, 22, 26);
+    edges(g, W, S * 6, 6);
+  });
+  const podMap = canvas(256, 192, (g) => {
+    [FLASH, FLASH, SHADE, DARK, SHADE, FLASH].forEach((c, j) => { g.fillStyle = c; g.fillRect(0, j * 32, 256, 32); });
+    g.fillStyle = DARK;
+    g.fillRect(176, 0, 80, 192);
+    g.fillStyle = PALE;
+    g.fillRect(160, 0, 10, 192);
+    g.fillStyle = "rgba(12,13,16,.55)";
+    for (const x of [44, 96, 204, 230]) g.fillRect(x, 0, 2, 192);
+    wear(g, 256, 192, 16, 22);
+    edges(g, 256, 192, 6);
+  });
+  /** u leading to trailing edge, v root to tip. */
+  const wingMap = canvas(128, 256, (g) => {
+    g.fillStyle = FLASH;
+    g.fillRect(0, 0, 128, 256);
+    poly(g, SHADE, [[41, 0], [128, 0], [128, 256], [41, 256]]);
+    poly(g, DARK, [[84, 0], [128, 0], [128, 128], [84, 96]]);
+    poly(g, PALE, [[0, 196], [128, 170], [128, 256], [0, 256]]);
+    g.fillStyle = "rgba(12,13,16,.55)";
+    g.fillRect(82, 10, 2, 160);
+    for (const y of [44, 100]) g.fillRect(0, y, 128, 2);
+    wear(g, 128, 256, 14, 8);
+    g.fillStyle = TRIM;
+    g.fillRect(0, 0, 4, 190);
+    g.fillRect(40, 0, 2, 188);
+  });
+  const finMap = canvas(64, 128, (g) => {
+    g.fillStyle = FLASH;
+    g.fillRect(0, 0, 64, 128);
+    poly(g, SHADE, [[21, 0], [64, 0], [64, 128], [21, 128]]);
+    poly(g, PALE, [[0, 92], [64, 78], [64, 128], [0, 128]]);
+    g.fillStyle = "rgba(12,13,16,.55)";
+    g.fillRect(46, 0, 2, 78);
+    wear(g, 64, 128, 6, 5);
+  });
+  const metalMap = canvas(64, 64, (g) => {
+    g.fillStyle = "#cfd0d0";
+    g.fillRect(0, 0, 64, 64);
+    g.fillStyle = "rgba(20,18,16,.45)";
+    for (const x of [14, 32, 50]) g.fillRect(x, 0, 2, 64);
+    wear(g, 64, 64, 14, 20);
+  });
+
+  const uKey = { value: new THREE.Vector3(0.25, 0.72, -0.65).normalize() };
+  const uFill = { value: new THREE.Vector3(-0.5, 0.25, 0.85).normalize() };
+  const skin = (map: THREE.Texture, tint: string, gloss: number, heat = 0, side: THREE.Side = THREE.FrontSide) =>
+    new THREE.ShaderMaterial({
+      vertexShader: HULL_V, fragmentShader: HULL_F, side,
+      uniforms: { uSnap: U.uSnap, uMap: { value: map }, uTint: { value: new THREE.Color(tint) }, uGloss: { value: gloss }, uHeat: { value: heat }, uSolid: { value: 1 }, uInk: U.uInk, uKey, uFill, uAccent: U.uAccent, uAccent2: U.uAccent2 },
+    });
+  const mHull = skin(hullMap, "#ffffff", 0.35);
+  const mPod = skin(podMap, "#ffffff", 0.35);
+  const mWing = skin(wingMap, "#ffffff", 0.3);
+  const mFin = skin(finMap, "#ffffff", 0.3);
+  const mSteel = skin(metalMap, "#7d8289", 0.5);
+  const mPale = skin(metalMap, PALE, 0.3);
+  const mDark = skin(metalMap, "#2f333a", 0.25);
+  const mSoot = skin(metalMap, "#0d0e11", 0);
+  const mBell = skin(metalMap, "#4a4b50", 0.4, 0.8, THREE.DoubleSide);
+  const mHot = new THREE.MeshBasicMaterial({ color: "#fff1dc" });
+  const mGlass = skin(k.tex.tPlain, "#4c7f96", 1.8);
+  mGlass.uniforms.uSolid.value = 0;
+  mGlass.transparent = true;
+  mGlass.depthWrite = false;
+  const mSuit = skin(metalMap, "#e0a04a", 0.1);
+
+  /* ---- the ship: nose along +x, fifteen metres long ---- */
+  const ship = new THREE.Group();
+  scene.add(ship);
+  const parts = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  const part = (g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0) => {
+    const f = g.index ? g.toNonIndexed() : g;
+    f.translate(x, y, z);
+    parts.set(m, [...(parts.get(m) ?? []), f]);
+  };
+  /** A six-sided section: flat top `t` wide at `top`, widest `w` at `chine`, flat belly `b` wide at `low`. */
+  const hex = (x: number, top: number, t: number, chine: number, w: number, low: number, b: number): Cut =>
+    ({ x, at: [[top, t], [chine, w], [low, b], [low, -b], [chine, -w], [top, -t]] });
+
+  part(panels([
+    hex(8.6, -0.16, 0.01, -0.17, 0.02, -0.18, 0.01),
+    hex(6.4, 0.1, 0.07, -0.14, 0.36, -0.28, 0.12),
+    hex(4.3, 0.34, 0.2, -0.1, 0.68, -0.46, 0.26),
+    hex(1.8, 0.6, 0.34, -0.04, 1.0, -0.6, 0.44),
+    hex(-1.4, 0.72, 0.42, 0, 1.12, -0.66, 0.55),
+    hex(-4.9, 0.5, 0.4, 0, 0.95, -0.5, 0.5),
+  ]), mHull);
+  // Spine: a ridge from the back of the cockpit down between the engines.
+  part(panels([
+    { x: 1.0, at: [[1.22, 0], [0.5, 0.34], [0.5, -0.34]] },
+    { x: -1.6, at: [[1.16, 0], [0.6, 0.36], [0.6, -0.36]] },
+    { x: -5.2, at: [[0.62, 0], [0.4, 0.2], [0.4, -0.2]] },
+  ]), mDark);
+
+  // Cockpit: a cut-glass wedge with the pilot under it.
+  part(new THREE.SphereGeometry(0.21, 8, 6), mSuit, 2.35, 0.86, 0);
+  part(new THREE.BoxGeometry(0.1, 0.12, 0.28), mSoot, 2.54, 0.88, 0);
+  part(new THREE.BoxGeometry(0.5, 0.4, 0.5), mDark, 2.2, 0.55, 0);
+  part(new THREE.BoxGeometry(0.16, 0.8, 0.4), mDark, 1.86, 0.78, 0);
+  const pane = (x: number, top: number, t: number, base: number, w: number): Cut => ({ x, at: [[top, t], [base, w], [base, -w], [top, -t]] });
+  const glass = new THREE.Mesh(panels([pane(4.5, 0.34, 0.04, 0.3, 0.12), pane(3.1, 0.98, 0.16, 0.4, 0.38), pane(2.0, 1.24, 0.17, 0.5, 0.44), pane(0.9, 1.2, 0.06, 0.6, 0.36)]), mGlass);
+  glass.renderOrder = 3;
+  ship.add(glass);
+  for (const [x, top, t, base, w] of [[3.1, 0.98, 0.16, 0.4, 0.38], [2.0, 1.24, 0.17, 0.5, 0.44]])
+    part(panels([pane(x + 0.05, top + 0.03, t + 0.02, base, w + 0.03), pane(x - 0.05, top + 0.03, t + 0.02, base, w + 0.03)]), mDark);
+
+  for (const m of [false, true]) {
+    const s = m ? -1 : 1;
+    // Shoulder: a raked intake running back into an engine bigger round than the fuselage.
+    const pod = (x: number, top: number, low: number, inn: number, out: number, rake = 0): Cut => {
+      const mid = (top + low) / 2, c = 0.26 * (out - inn);
+      return { x, at: [[top, out - c, rake], [mid + 0.06, out, rake * 0.4], [low, out - c * 1.3, -rake], [low, inn + c, -rake], [mid, inn, rake * 0.2], [top, inn + c * 0.6, rake]] };
+    };
+    part(panels([pod(1.5, 0.46, -0.56, 0.84, 1.92, 0.5), pod(-0.6, 0.62, -0.74, 0.7, 2.14), pod(-3.2, 0.74, -0.8, 0.5, 2.2), pod(-5.1, 0.6, -0.64, 0.62, 2.0)], m), mPod);
+    part(panels([pod(1.56, 0.36, -0.46, 0.94, 1.8, 0.45), pod(1.2, 0.36, -0.46, 0.94, 1.8, 0.45)], m), mSoot);
+    // Six-sided bell, scorched to the lip.
+    const bell = (x: number, q: number): Cut => ({ x, at: [0, 1, 2, 3, 4, 5].map((i): Corner => [-0.02 + Math.cos((i / 6) * Math.PI * 2) * q, 1.31 + Math.sin((i / 6) * Math.PI * 2) * q]) });
+    part(panels([bell(-5.0, 0.56), bell(-5.5, 0.52), bell(-6.5, 0.76)], m), mBell);
+    part(panels([bell(-6.51, 0.6), bell(-6.53, 0.6)], m), mHot);
+
+    // Wing: a blade swept forward past the intakes and tilted up, all the way out to a point.
+    part(blade([
+      { lead: 0.1, trail: -4.6, y: 0.02, z: s * 1.8, thick: 0.17 },
+      { lead: 0.5, trail: -2.9, y: 0.46, z: s * 3.6, thick: 0.11 },
+      { lead: 2.0, trail: 0.0, y: 1.12, z: s * 5.9, thick: 0.06 },
+      { lead: 3.7, trail: 3.3, y: 1.68, z: s * 7.5, thick: 0.015 },
+    ]), mWing);
+    // Canards.
+    part(blade([{ lead: 5.0, trail: 3.5, y: -0.06, z: s * 0.55, thick: 0.05 }, { lead: 3.7, trail: 3.05, y: 0.12, z: s * 2.25, thick: 0.015 }]), mFin);
+    // Fins canted out, and a pair of strakes under the engines.
+    part(blade([{ lead: -2.3, trail: -5.3, y: 0.55, z: s * 1.55, thick: 0.09 }, { lead: -4.3, trail: -6.0, y: 1.9, z: s * 2.15, thick: 0.06 }, { lead: -5.7, trail: -6.5, y: 2.95, z: s * 2.6, thick: 0.02 }], [-s * 0.41 * s, s * 0.91]), mFin);
+    part(blade([{ lead: -3.0, trail: -5.2, y: -0.6, z: s * 1.7, thick: 0.05 }, { lead: -4.6, trail: -5.6, y: -1.4, z: s * 2.2, thick: 0.015 }], [0.5, s * 0.86]), mDark);
+
+    // A long gun under each shoulder, and two missiles on each wing.
+    const bar = (x: number, h: number, w: number): Cut => ({ x, at: [[h, w], [-h, w], [-h, -w], [h, -w]] });
+    part(panels([bar(1.5, 0.05, 0.05), bar(1.3, 0.17, 0.14), bar(-1.4, 0.2, 0.17), bar(-1.9, 0.05, 0.08)]), mDark, 1.2, -0.78, s * 1.32);
+    part(panels([bar(1.5, 0.055, 0.055), bar(0, 0.055, 0.055)]), mSteel, 4.1, -0.78, s * 1.32);
+    part(panels([bar(0.2, 0.1, 0.1), bar(-0.25, 0.1, 0.1)]), mSoot, 5.5, -0.78, s * 1.32);
+    for (const [x, y, z] of [[0.1, 0.0, 3.3], [1.1, 0.4, 4.7]]) {
+      part(panels([bar(1.75, 0.01, 0.01), bar(1.2, 0.12, 0.12), bar(-1.1, 0.12, 0.12), bar(-1.3, 0.06, 0.06)]), mPod, x, y, s * z);
+      part(blade([{ lead: -0.6, trail: -1.25, y: 0, z: -0.42, thick: 0.02 }, { lead: -0.5, trail: -1.25, y: 0, z: 0.42, thick: 0.02 }]), mDark, x, y, s * z);
+      part(new THREE.BoxGeometry(0.9, 0.3, 0.06), mDark, x - 0.2, y + 0.2, s * z);
+    }
+  }
+  for (const [m, list] of parts) ship.add(new THREE.Mesh(mergeGeometries(list)!, m));
+
+  /* Exhaust: from each engine a tapering flame with a chain of hard shock diamonds burning down the middle of it. */
+  const burn = { value: 0 };
+  const flameU = { uAccent: U.uAccent, uTime: U.uTime, uBurn: burn, uInk: U.uInk };
+  const flame = new THREE.LatheGeometry([[0.5, 0], [0.56, 0.6], [0.34, 2.4], [0.14, 5.4], [0, 10]].map(([r, l]) => new THREE.Vector2(r, l)), 6)
+    .rotateZ(Math.PI / 2).scale(1, 0.6, 1);
+  const flameMesh = new THREE.Mesh(flame, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: flameU, vertexShader: FLAME_V, fragmentShader: FLAME_F,
+  }));
+  const shocks = new THREE.BufferGeometry();
+  const shockPos: number[] = [], shockI: number[] = [];
+  for (let i = 0; i < 6; i++) {
+    const oct = new THREE.OctahedronGeometry(1, 0).scale(0.62 - i * 0.05, 0.27 - i * 0.034, 0.42 - i * 0.055).translate(-0.35 - i * 1.18, 0, 0);
+    shockPos.push(...oct.attributes.position.array);
+    for (let v = 0; v < oct.attributes.position.count; v++) shockI.push(i);
+    oct.dispose();
+  }
+  shocks.setAttribute("position", new THREE.Float32BufferAttribute(shockPos, 3));
+  shocks.setAttribute("idx", new THREE.Float32BufferAttribute(shockI, 1));
+  const shockMesh = new THREE.Mesh(shocks, new THREE.ShaderMaterial({ uniforms: flameU, vertexShader: SHOCK_V, fragmentShader: SHOCK_F }));
+  for (const z of [-1.31, 1.31]) for (const m of [flameMesh.clone(), shockMesh.clone()]) {
+    m.position.set(-6.5, -0.02, z);
+    m.scale.set(0.85, 1.25, 0.8);
+    m.frustumCulled = false;
+    ship.add(m);
+  }
+
+  /* Dust going by in three layers. All of it moves at one speed, so depth alone sets how fast each
+     layer crosses the frame. The near layer passes between the ship and the lens, clear of the hull. */
+  const travel = { value: 0 }, port = { value: new THREE.Vector2(320, 180) };
+  const dBase: number[] = [], dEnd: number[] = [], dIdx: number[] = [];
+  const streak = (y: number, z: number, len: number, w: number, lum: number) => {
+    const x = rnd(), n = dBase.length / 3;
+    for (const [e, side] of [[0, -1], [0, 1], [1, 1], [1, -1]]) {
+      dBase.push(x, y, z);
+      dEnd.push(e * len, side * w, lum);
+    }
+    dIdx.push(n, n + 1, n + 2, n, n + 2, n + 3);
+  };
+  for (let i = 0; i < 110; i++) streak(-70 + rnd() * 38, (rnd() - 0.5) * 130, 1.5 + rnd() * 3, 0.05, 0.28 + rnd() * 0.25);
+  for (let i = 0; i < 70; i++) streak(-28 + rnd() * 22, (rnd() - 0.5) * 80, 1.4 + rnd() * 2.6, 0.045, 0.5 + rnd() * 0.35);
+  for (let i = 0; i < 9; i++) streak(7 + rnd() * 5, i % 2 ? 9 + rnd() * 6 : -3 - rnd() * 10, 1.6 + rnd() * 1.4, 0.03, 0.9);
+  // And a little out to the sides, for when the camera comes down level with the ship.
+  for (let i = 0; i < 70; i++) streak(-6 + rnd() * 56, (i % 2 ? 1 : -1) * (34 + rnd() * 50), 1.4 + rnd() * 2.6, 0.05, 0.35 + rnd() * 0.35);
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute("position", new THREE.Float32BufferAttribute(dBase, 3));
+  dustGeo.setAttribute("end", new THREE.Float32BufferAttribute(dEnd, 3));
+  dustGeo.setIndex(dIdx);
+  const dust = new THREE.Mesh(dustGeo, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: { uTravel: travel, uPort: port, uInk: U.uInk, uAccent: U.uAccent, uBurn: burn }, vertexShader: DUST_V, fragmentShader: DUST_F,
+  }));
+  dust.frustumCulled = false;
+  const vp = new THREE.Vector4();
+  dust.onBeforeRender = (r) => {
+    r.getCurrentViewport(vp);
+    port.value.set(vp.z, vp.w);
+    dust.material.uniformsNeedUpdate = true;
+  };
+  scene.add(dust);
+
+  const D = Math.PI / 180;
+  let tRoll = -99, tBurn = -99;
+  /** Extra distance flown on earlier burns, so a second one carries on from where the dust is. */
+  let flown = 0;
+  const surge = (e: number) => burst(e, 42, 3.2);
+
+  return {
+    scene, cam, fog: [80, 300], fov: [46, 60], limits: { pitch: [-1.2, 0.55], zoom: [0.6, 2.6] },
+    labels: [{ name: "Sortie", sub: "single seat", at: (v) => { v.set(0, 2.4, 0); ship.localToWorld(v); } }],
+    eggs: [
+      { id: "sortie-roll", r: 46, at: (v) => { v.set(2, 0.9, 0); ship.localToWorld(v); }, fire: (t) => { if (t - tRoll > 1.7) tRoll = t; } },
+      { id: "sortie-burn", r: 66, at: (v) => { v.set(-6.5, 0, 0); ship.localToWorld(v); }, fire: (t) => { flown += surge(t - tBurn); tBurn = t; } },
+    ],
+    update(t) {
+      // The clock starts at 18 and stands there under reduced motion, so that instant is the composed frame.
+      const c = t - 18, sway = Math.sin(c * 0.33);
+      const er = Math.min(1, Math.max(0, (t - tRoll) / 1.7)), roll = er * er * (3 - 2 * er) * Math.PI * 2;
+      const eb = t - tBurn;
+      burn.value = eb > 0 && eb < 3.2 ? Math.min(1, eb * 5) * (1 - THREE.MathUtils.smoothstep(eb, 1.6, 3.2)) : 0;
+      travel.value = (c * 11 + flown + surge(eb)) % 150;
+
+      // Cruise: a slow bank from side to side, the nose following it round a little.
+      ship.rotation.set((18 + 10 * sway) * D + roll, -0.07 * Math.sin(c * 0.33 - 0.5) - 0.034, 0.035 * Math.sin(c * 0.47));
+      ship.position.set(0.5 * Math.sin(c * 0.21) + burn.value * 1.6, 0.35 * Math.sin(c * 0.6), 0.5 * sway);
+
+      // Camera: high on the port quarter, drifting round it a few degrees either way.
+      const az = (142 + 7 * Math.sin(c * 0.08) + view.px * 9) * D + view.yaw;
+      const el = (52 + 4 * Math.sin(c * 0.057) - view.py * 6) * D, r = 25.5 + 1.2 * Math.sin(c * 0.071);
+      cam.position.set(Math.cos(az) * Math.cos(el) * r, Math.sin(el) * r, Math.sin(az) * Math.cos(el) * r);
+      cam.lookAt(PIVOT);
+      k.orbit(cam, PIVOT);
+      // Off-centre, clear of the slanted cut and the name; in portrait it sits centred under the cut.
+      // Closer in, the shift shrinks with the distance; lower down, the ship comes to mid-frame.
+      const tall = cam.aspect < 1, level = Math.min(1, Math.max(0, -view.pitch));
+      cam.translateX((tall ? 0 : -2.4) / view.zoom);
+      cam.translateY((tall ? -1 : -2.6 + level * 1.4) / view.zoom);
+      sky.position.copy(cam.position);
+      stars.position.copy(cam.position);
+    },
+    readout: () => [
+      ["Hdg", `${k.pad(Math.round(k.bearing(cam)), 3)}°`],
+      ["Bank", `${Math.round((ship.rotation.x / D) % 360)}°`],
+      ["Burn", burn.value > 0 ? "max" : "cruise"],
+      ["Crew", "1"],
+      ["Sector", "open"],
+    ],
+  };
+}

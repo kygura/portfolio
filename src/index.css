@@ -229,21 +229,25 @@
   left: var(--page-gutter);
   bottom: 0.03em;
   margin: 0;
-  font: 900 18.6vw/0.8 var(--f-body);
+  font: 900 15.8vw/0.8 var(--f-body);
   letter-spacing: -0.055em;
   white-space: nowrap;
   pointer-events: none;
 }
 .hero__pic .hero__name { color: var(--ink); }
+/* The intro fills the block, its lines running up to the cut. */
+.hero__intro { position: absolute; inset: 0; }
+/* An empty float the shape of the cut, for the lines to stop short of. */
+.hero__cut {
+  --pad: calc(var(--slit) + 18px);
+  float: right; width: 100%; height: 100%;
+  shape-outside: polygon(calc(var(--x) + var(--lean) - var(--pad)) 0, 100% 0, 100% 100%, calc(var(--x) - var(--pad)) 100%);
+}
 .hero__tagline {
-  position: absolute;
-  left: var(--page-gutter);
-  top: clamp(24px, 5svh, 56px);
-  width: min(27vw, 25rem);
-  font-size: clamp(1.1rem, 1.75vw, 1.6rem);
-  font-weight: 600;
-  line-height: 1.3;
-  text-wrap: pretty;
+  padding: clamp(20px, 4svh, 44px) 0 0 var(--page-gutter);
+  /* Six and a half lines have to fit over the name. */
+  font: 400 max(17px, min(5.2vw, (95svh - 14.2vw - 170px) / 6.6))/1.06 var(--f-body);
+  letter-spacing: -0.03em;
   animation: cartoFadeUp 0.9s ease 0.55s backwards;
 }
 .hero__mark {
@@ -278,15 +282,15 @@
   .hero__pic { clip-path: polygon(0 calc(var(--top) + var(--drop)), 100% var(--top), 100% 100%, 0 100%); }
   .hero__slit { clip-path: polygon(0 calc(var(--top) + var(--drop) - var(--slit)), 100% calc(var(--top) - var(--slit)), 100% 100%, 0 100%); }
   .hero__stage { inset: 36% 0 0; }
-  .hero__tagline { width: auto; right: var(--page-gutter); top: 24px; font-size: 1.35rem; }
+  .hero__cut { display: none; }
+  .hero__tagline { padding: 18px var(--page-gutter) 0; font-size: min(9.4vw, 5svh); }
   .hero__mark { top: calc(var(--top) + 28px); font-size: 3.4rem; }
-  .hero__name { font-size: 19.4vw; left: 14px; }
+  .hero__name { font-size: 16.5vw; left: 16px; }
 }
 /* Landscape phones: the name gives way to the line above it. */
 @media (max-height: 620px) and (min-width: 640px) {
   .hero { min-height: 340px; }
-  .hero__name { font-size: 15vw; }
-  .hero__tagline { font-size: 1rem; }
+  .hero__name { font-size: 12.8vw; }
 }
 
 /* ─────────────────────────────────────────────
@@ -2580,7 +2584,6 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
 @keyframes sceneLabelL { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
 .hero__scene-no { color: var(--ink-2); }
 .hero__scene-name { color: var(--ink); }
-.hero__scene-hint { margin-left: 6px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* The scene's still, over the canvas until its first live frame. */
 .hero__still {
@@ -2621,7 +2624,6 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
 .hero--no-gl .hero__still { opacity: 1; }
 .hero__cue { color: var(--ink-2); }
 .hero__cue i { display: inline-block; font-style: normal; margin-left: 4px; animation: cartoCueBob 1.8s ease-in-out infinite; }
-@media (max-width: 1023px) { .hero__scene-hint { display: none; } }
 @media (max-width: 639px) { .hero__cue { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .hero__scene-now[data-dir], .hero__still[data-dir]:not(.is-gone), .hero__loading.is-on, .hero__progress.is-on::before { animation: none; }
@@ -2846,18 +2848,29 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
 .deck__keys button:not(:disabled):hover { color: var(--ink); border-color: var(--ink-2); }
 .deck__keys button:not(:disabled):active { transform: translateY(1px); }
 .deck__keys button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
-.deck__vol { display: flex; justify-content: center; align-items: center; gap: 0.6rem; margin-top: 0.35rem; color: var(--ink-3); }
-/* Volume: a wedge that climbs from quiet to loud, lit up to the level. The box
-   is 44px tall, so a finger has room; vertical swipes still scroll the panel. */
-.deck__wedge { position: relative; width: 10rem; height: 44px; cursor: ew-resize; touch-action: pan-y; }
-.deck__wedge input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
-.deck__wedge i {
+/* Volume: ten bars that climb from quiet to loud. The whole 44px-tall row takes the pointer,
+   gaps included, so nothing has to be aimed at; vertical swipes still scroll the panel. */
+.deck__vol { display: flex; align-items: stretch; gap: 0.7rem; height: 44px; margin-top: 0.5rem; color: var(--ink-3); }
+.deck__mute { flex: none; width: 2.2rem; text-align: left; color: var(--ink-3); transition: color 0.2s; }
+.deck__mute:hover { color: var(--ink); }
+.deck__vol[data-muted] .deck__mute { color: var(--accent); text-decoration: line-through; }
+.deck__bars { flex: 1; display: flex; cursor: ew-resize; touch-action: pan-y; user-select: none; outline: none; }
+.deck__bars i { position: relative; flex: 1; }
+.deck__bars i::before {
+  content: "";
   position: absolute;
-  inset: 8px 0;
-  clip-path: polygon(0 100%, 100% 0, 100% 100%);
-  background: linear-gradient(90deg, var(--accent) calc(var(--v) * 100%), var(--rule-2) 0);
+  inset: auto 2px 7px;
+  height: calc(6px + 24px * var(--h));
+  background: var(--rule-2);
+  transform-origin: bottom;
+  transition: background-color 0.12s, transform 0.12s;
 }
-.deck__wedge:has(input:focus-visible) { outline: 1px solid var(--ink-3); outline-offset: 2px; }
+.deck__bars i[data-on]::before { background: var(--accent); }
+.deck__bars:hover i::before { transform: scaleY(1.08); }
+/* The bar under the pointer stands up. */
+.deck__bars i:hover::before { background: var(--ink); transform: scaleY(1.18); }
+.deck__bars:focus-visible { outline: 1px solid var(--ink-3); outline-offset: 2px; }
+.deck__level { flex: none; align-self: center; width: 1.4rem; text-align: right; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
 /* Ellipses that arrive one dot at a time. */
 .deck__dots::after { content: ""; animation: deckDots 1.8s steps(1, end) infinite; }
@@ -2885,6 +2898,7 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
   .deck[data-live] .deck__road[data-live-stream] span,
   .deck__dots::after { animation: none; }
   .deck__dots::after { content: "..."; }
+  .deck__bars i::before { transition: none; }
   .deck__panel, .deck[data-open] .deck__panel { transition: none; }
 }
 @media print {

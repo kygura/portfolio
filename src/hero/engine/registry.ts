@@ -24,7 +24,7 @@ const LOADERS: Record<SheetMeta["id"], () => Promise<SceneBuilder>> = {
   cliff: () => import("./cliff").then((m) => m.buildCliff),
   orb: () => import("./orb").then((m) => m.buildOrb),
   room: () => import("./room").then((m) => m.buildRoom),
-  cruise: () => import("./cruise").then((m) => m.buildCruise),
+  sortie: () => import("./sortie").then((m) => m.buildSortie),
 };
 
 const cache = new Map<SheetMeta["id"], Promise<SceneBuilder>>();

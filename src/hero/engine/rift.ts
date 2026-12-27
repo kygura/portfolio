@@ -339,6 +339,7 @@ export function buildRift(kit: PsxKit): SceneDef {
     fog,
     fov: [54, 70],
     limits: { pitch: [-0.3, 0.5], zoom: [0.8, 2.8], yaw: 0.7 },
+    standing: true,
     labels: [
       { name: "Wedge", sub: "WALL TO WALL", at: (v) => { v.set(0, WY + 14, WZ); } },
       { name: "River", sub: "GLASS, IN A CLEARING", at: (v) => { v.set(0, 4, -90); } },

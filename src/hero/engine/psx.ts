@@ -63,6 +63,9 @@ export interface SceneDef {
   fov: [number, number];
   /** Manual camera range: pitch in radians (+ = camera up / look up), zoom factor (+ = closer), yaw ± radians (omit = free). */
   limits: { pitch: [number, number]; zoom: [number, number]; yaw?: number };
+  /** The camera stands still and turns its head (`kit.look`) instead of orbiting a pivot. A drag then
+   *  moves the view exactly with the cursor; the orbit speed would fling it past several times over. */
+  standing?: boolean;
   labels: LabelDef[];
   eggs?: EggDef[];
   moteMat?: THREE.PointsMaterial;

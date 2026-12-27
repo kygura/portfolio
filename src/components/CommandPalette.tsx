@@ -19,6 +19,7 @@ import { Command } from "cmdk";
 import { useMarkdownPosts } from "@/hooks/useMarkdownPosts";
 import { useShowcase } from "@/lib/showcase";
 import { SHEETS } from "@/hero/sheets";
+import { SCENE_WORDS } from "@/hero/picker/words";
 import { ACCENTS, FAMILIES, setAccent, toggleHalftone, useAccent, useHalftone } from "@/theme/accent";
 import { CHORDS, PAGES, readRecent, scrollToId } from "@/theme/keymap";
 import { score } from "@/theme/match";
@@ -148,7 +149,7 @@ export default function CommandPalette({
     const scenes: Entry[] = SHEETS.map((s) => ({
       value: `scenes/${s.id}`,
       label: s.name,
-      keywords: [s.id],
+      keywords: [s.id, ...(SCENE_WORDS[s.id] ?? [])],
       run: () => navigate(`/?scene=${s.id}`),
     }));
     const software: Entry[] = (showcase.data?.repos ?? []).map((r) => ({
