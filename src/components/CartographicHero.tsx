@@ -6,6 +6,8 @@ import { pickHomeScene, sheetIndex, SHEETS, stillUrl } from "@/hero/sheets";
 import { readStored, useHalftone, writeStored } from "@/theme/accent";
 import { useHeroStage } from "@/hero/useHeroStage";
 import { preloadScene } from "@/hero/preload";
+import SceneReel from "@/hero/picker/SceneReel";
+import "@/hero/picker/picker.css";
 
 /**
  * Home hero: a flat block of the theme colour and a live scene, parted by one
@@ -13,7 +15,8 @@ import { preloadScene } from "@/hero/preload";
  * (see useHeroStage), or its print with the halftone filter on. Each page load
  * shows a random scene (never the previous visit's); the arrows in the strip
  * (or ← / → while it is on screen) step through them, and /?scene=<id> lands
- * on a given one. The scene's still covers the stage until its first live
+ * on a given one. The strip's stills (src/hero/picker) try a scene on
+ * when pointed at and go to it when pressed. The scene's still covers the stage until its first live
  * frame is drawn, and stays for good without WebGL.
  */
 
@@ -31,7 +34,6 @@ const homeSceneForVisit = () => {
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const DEFAULT_HINT = "Drag to look";
 
 const CartographicHero = () => {
   const [params, setParams] = useSearchParams();
@@ -66,7 +68,6 @@ const CartographicHero = () => {
   const firstStill = useRef(stillKey);
   const [stillIn, setStillIn] = useState("");
   const stillUp = !live && cover && (stillIn === stillKey || firstStill.current === stillKey);
-  covered.current = stillUp && !cipherOn;
   const loading = !live && !noGl && cover;
 
   const go = useCallback((to: number) => {
@@ -75,8 +76,11 @@ const CartographicHero = () => {
     writeStored(HOME_SCENE_KEY, SHEETS[next].id);
     setSheet(next);
   }, []);
+  /** Scene being tried on in the picker: its still shows until it is chosen or the pointer leaves. */
+  const [active, setActive] = useState<number | null>(null);
   const step = useCallback(
     (d: 1 | -1) => {
+      setActive(null);
       setDir(d);
       go((homeScene ?? 0) + d);
     },
@@ -92,8 +96,33 @@ const CartographicHero = () => {
       setDir(0);
       go(i);
     }
-    setParams({}, { replace: true });
+    setParams((p) => (p.delete("scene"), p), { replace: true });
   }, [asked, go, setParams]);
+
+  /** The hero fills most of the window, so its keys apply. */
+  const onScreen = useCallback(() => {
+    const r = stageRef.current?.getBoundingClientRect();
+    return Boolean(r && r.bottom >= window.innerHeight * 0.4 && r.top <= window.innerHeight * 0.6);
+  }, [stageRef]);
+  /** Scene just chosen in the picker: its still holds until the live one is drawn. */
+  const [picked, setPicked] = useState<number | null>(null);
+  const pick = (i: number) => {
+    setActive(null);
+    if (i === sheet) return;
+    setPicked(i);
+    setDir(i > sheet ? 1 : -1);
+    go(i);
+  };
+  const tried = active ?? (picked === sheet && !live ? picked : null);
+  const preview = tried !== null && (tried !== sheet || !live) ? SHEETS[tried] : null;
+  covered.current = (stillUp || preview !== null) && !cipherOn;
+  // Resting on a scene in the picker fetches the rest of it.
+  useEffect(() => {
+    if (active === null) return;
+    const t = window.setTimeout(() => preloadScene(SHEETS[active].id, halftone), 160);
+    return () => window.clearTimeout(t);
+  }, [active, halftone]);
+  const label = tried ?? sheet;
 
   // Reaching for an arrow starts fetching the scene behind it.
   const warm = (d: 1 | -1) => preloadScene(SHEETS[(sheet + d + SHEETS.length) % SHEETS.length].id, halftone);
@@ -105,10 +134,9 @@ const CartographicHero = () => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || isTyping(e.target)) return;
       const stage = stageRef.current;
-      const r = stage?.getBoundingClientRect();
-      if (!stage || !r || r.bottom < window.innerHeight * 0.4 || r.top > window.innerHeight * 0.6) return;
-      // Plain arrows belong to whatever has focus (nav, player, familiar) unless that is the page or the stage.
-      const free = document.activeElement === document.body || stage.contains(document.activeElement);
+      if (!stage || !onScreen()) return;
+      // Plain arrows belong to whatever has focus (nav, player, familiar) unless that is the page or the hero.
+      const free = document.activeElement === document.body || Boolean(document.activeElement?.closest(".hero"));
       if (!e.shiftKey && free && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
         e.preventDefault();
         step(e.key === "ArrowRight" ? 1 : -1);
@@ -129,16 +157,19 @@ const CartographicHero = () => {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [engineRef, stageRef, step]);
+  }, [engineRef, stageRef, step, onScreen]);
 
   return (
     <div className={`hero${noGl ? " hero--no-gl" : ""}`}>
       <div className="hero__frame">
         <div className="hero__field">
           <h1 className="hero__name">{NAME}</h1>
-          <p className="hero__tagline">
-            Software ventures &amp; craft: agentic systems, markets and the open web.
-          </p>
+          <div className="hero__intro">
+            <span className="hero__cut" aria-hidden="true" />
+            <p className="hero__tagline">
+              Software ventures &amp; craft: agentic systems, markets and the open&nbsp;web.
+            </p>
+          </div>
         </div>
 
         <div className="hero__slit" />
@@ -164,11 +195,24 @@ const CartographicHero = () => {
                 decoding="async"
               />
             )}
+            {preview && (
+              <img
+                key={preview.id}
+                className="hero__still hero__preview"
+                src={stillUrl(preview.id, halftone)}
+                alt=""
+                aria-hidden="true"
+              />
+            )}
             <div className={`hero__loading${loading ? " is-on" : ""}`} aria-hidden="true" />
           </div>
           {/* The name again, in paper, where it crosses the picture. */}
           <p className="hero__name" aria-hidden="true">{NAME}</p>
           <p className="hero__mark" aria-hidden="true">C.A</p>
+          {/* What to do in a scene that needs saying, for a few seconds once it is live. */}
+          {live && !egg && !preview && cur.hint && (
+            <p key={cur.id} className="hero__hint">{cur.hint}</p>
+          )}
           <div className="hero__egg" role="status" aria-live="polite">
             {egg && (
               <p key={egg.key} className={egg.fresh ? "is-new" : undefined}>
@@ -196,11 +240,11 @@ const CartographicHero = () => {
           >
             <ChevronLeft size={14} aria-hidden="true" />
           </button>
-          <span key={cur.id} className="hero__scene-now" data-dir={dir} aria-live="polite">
+          <span key={SHEETS[label].id} className="hero__scene-now" data-dir={dir} aria-live="polite">
             <span className="hero__scene-no">
-              {pad(sheet + 1)}/{pad(SHEETS.length)}
+              {pad(label + 1)}/{pad(SHEETS.length)}
             </span>
-            <span className="hero__scene-name">{cur.name}</span>
+            <span className="hero__scene-name">{SHEETS[label].name}</span>
           </span>
           <button
             type="button"
@@ -213,8 +257,8 @@ const CartographicHero = () => {
           >
             <ChevronRight size={14} aria-hidden="true" />
           </button>
-          <span className="hero__scene-hint">{noGl ? "Still frame · WebGL unavailable" : (cur.hint ?? DEFAULT_HINT)}</span>
         </nav>
+        <SceneReel sheet={sheet} active={active} halftone={halftone} onTry={setActive} onPick={pick} />
         <span className="hero__cue" aria-hidden="true">
           Scroll <i>&darr;</i>
         </span>
