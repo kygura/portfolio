@@ -15,7 +15,7 @@ export interface PrintTone {
 /** Hero scene metadata. Kept free of three.js so the tabs can render
  *  before (or without) the lazily loaded engine. */
 export interface SheetMeta {
-  id: "ocean" | "sea" | "astral" | "ruins" | "drift" | "dunes" | "rift" | "frost" | "field" | "matrix" | "beach" | "cliff" | "orb" | "cipher" | "room";
+  id: "ocean" | "sea" | "astral" | "ruins" | "drift" | "dunes" | "rift" | "frost" | "field" | "matrix" | "beach" | "cliff" | "orb" | "cipher" | "room" | "cruise";
   name: string;
   aria: string;
   print?: PrintTone;
@@ -129,6 +129,12 @@ const ALL_SHEETS: SheetMeta[] = [
     name: "Room",
     aria: "Interactive low-poly scene: a 1970s living room with wood-panelled walls and a wall of sliding glass doors onto a sunny balcony with an iron railing and a striped awning. Beyond it the sea runs to the horizon, waves roll onto a beach dotted with umbrellas, a headland with a lighthouse closes the bay and a sailboat drifts by. A day passes in a couple of minutes, mostly in sunshine: the light falls across the parquet, the sun sets into the sea, then come the moon, the stars and the lighthouse beam. Inside are a low orange corduroy sofa on a shag rug facing the view, a teak coffee table, a mustard swivel chair, a mushroom lamp that switches on at dusk, a wood console television playing psychedelic animations with a lava lamp on top, a teak credenza with a silver cassette deck, two floor speakers, a sunburst mirror and a macram\u00e9 plant hanger. Cassette tapes lie about. Drag a tape onto the deck and it loads, the reels turn and the deck plays an original loop. Drag the loaded tape out to eject it, or tap a tape to play it.",
     hint: "DRAG A TAPE ONTO THE DECK \u00b7 DRAG TO LOOK",
+  },
+  {
+    id: "cruise",
+    eggs: 3,
+    name: "Cruise",
+    aria: "Animated low-poly space scene: a small one-seat racing ship, barrel-nosed and worn, in scalloped cream and petrol paint with the number 5 on its cowl, cruises low over the rings of a huge banded planet. Ice streams past beneath it, the rings' shadow lies across the planet's face, and an ore barge with blinking lights and a small moon keep it company.",
   },
 ];
 
