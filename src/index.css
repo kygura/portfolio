@@ -246,8 +246,8 @@
 .hero__tagline {
   padding: clamp(20px, 4svh, 44px) 0 0 var(--page-gutter);
   /* Six and a half lines have to fit over the name. */
-  font: 900 max(17px, min(4.45vw, (95svh - 14.2vw - 170px) / 6.5))/1.02 var(--f-body);
-  letter-spacing: -0.045em;
+  font: 400 max(17px, min(5.2vw, (95svh - 14.2vw - 170px) / 6.6))/1.06 var(--f-body);
+  letter-spacing: -0.03em;
   animation: cartoFadeUp 0.9s ease 0.55s backwards;
 }
 .hero__mark {

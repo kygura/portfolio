@@ -84,7 +84,7 @@ A flat block of the theme colour and the live scene, parted by one slanted cut w
 
 The home hero shows one random scene per page load. Its bottom strip is a filmstrip (`src/hero/picker/`): a slanted still per scene with its name below, beside the previous / next arrows and a counter, opposite a scroll cue. Pointing at a still opens it out and shows that scene in the picture; a press goes there, and ← / → step. Under 1024px the stills take a row of their own, and on phones that row slides. Scenes answer to keywords ("sunset", "train") in the command palette (`words.ts`). The small stills come from `scripts/scene-thumbs.ts`, which crops and lifts the ones too dark to read. A scene with its own instructions shows them over the picture for a few seconds, from 1024px.
 
-The intro line fills the colour block in Literata 900, its lines running up to the slanted cut (`shape-outside` on an empty float), sized so it always clears the name.
+The intro line fills the colour block in regular Literata, so the black name stays the one heavy thing, its lines running up to the slanted cut (`shape-outside` on an empty float), sized so it always clears the name.
 
 Easter eggs: every scene hides one to four tap targets (`SceneDef.eggs` in `psx.ts`: a world position, a screen-pixel radius and a `fire` that starts a one-shot reaction and returns a caption). A tap (under 8px of travel) on or near one fires the nearest; drags, orbit and the Field's pulse are untouched, and a hit on the Field's benchmark suppresses that tap's pulse. The caption shows as a hairline readout above the strip (`FOUND 03/15` the first time, `AGAIN` after). Found ids persist in `localStorage["nca-eggs"]`. Nothing marks the targets.
 

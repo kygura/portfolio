@@ -167,7 +167,7 @@ const CartographicHero = () => {
           <div className="hero__intro">
             <span className="hero__cut" aria-hidden="true" />
             <p className="hero__tagline">
-              Software ventures &amp; craft: agentic systems, markets and the open web.
+              Software ventures &amp; craft: agentic systems, markets and the open&nbsp;web.
             </p>
           </div>
         </div>
