@@ -3,12 +3,10 @@ import { PagePrint, type PageId } from "./Print";
 
 /**
  * The head every index page shares. Home is cut on the slant; these are square:
- * the title set wall to wall on a slab of the theme colour, over a row of
- * three ruled cells with the page's number, its text and its own place.
+ * the title set wall to wall on a slab of the theme colour, over one low strip
+ * with the page's text and its own place.
  */
 interface PageHeadProps {
-  no: string;
-  label: string;
   title: string;
   lede?: ReactNode;
   children?: ReactNode;
@@ -19,20 +17,16 @@ interface PageHeadProps {
   emNarrow?: number;
 }
 
-const PageHead = ({ no, label, title, lede, children, page, em, emNarrow }: PageHeadProps) => (
+const PageHead = ({ title, lede, children, page, em, emNarrow }: PageHeadProps) => (
   <header className="page-head">
     <h1 className="slab" data-narrow={emNarrow ? "" : undefined} style={{ "--em": em, "--em-narrow": emNarrow } as CSSProperties}>
       {title}
     </h1>
-    <span className="page-head__no" aria-hidden="true">{no}</span>
     <div className="page-head__text">
-      <p className="page-head__eyebrow" aria-hidden="true">
-        ( {no} — {label} )
-      </p>
       {lede && <p className="page-head__lede">{lede}</p>}
       {children}
     </div>
-    <PagePrint page={page} />
+    <PagePrint page={page} strip />
   </header>
 );
 

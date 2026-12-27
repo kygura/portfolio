@@ -159,53 +159,40 @@ function paint() {
 }
 if (typeof document !== "undefined") paint();
 
-type Point = { x: number; y: number };
-
 /**
- * Runs a page-wide colour change. The new look opens as a circle over the old
- * one (vtReveal in index.css), from the control that was clicked or the middle
- * of the screen. One composited snapshot, so it costs no more than the swap
- * itself. Without view transitions, or under reduced motion, it swaps at once.
+ * Runs a page-wide colour change: the new look wipes over the old one in two
+ * hard steps (vtWipe in index.css). Without view transitions, or under reduced
+ * motion, it swaps at once.
  */
-function reveal(apply: () => void, from?: Point) {
+function reveal(apply: () => void) {
   const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
   const still = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (doc.startViewTransition && !still) {
-    const root = document.documentElement.style;
-    root.setProperty("--vt-x", from ? `${Math.round(from.x)}px` : "50%");
-    root.setProperty("--vt-y", from ? `${Math.round(from.y)}px` : "50%");
-    doc.startViewTransition(apply);
-  } else apply();
+  if (doc.startViewTransition && !still) doc.startViewTransition(apply);
+  else apply();
 }
-
-/** Middle of a control, for `from`. */
-export const centreOf = (el: Element): Point => {
-  const r = el.getBoundingClientRect();
-  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-};
 
 const update = () => {
   paint();
   listeners.forEach((l) => l());
 };
 
-export function setAccent(i: number, from?: Point) {
+export function setAccent(i: number) {
   const n = ((i % ACCENTS.length) + ACCENTS.length) % ACCENTS.length;
   if (n === current) return;
   current = n;
   const a = ACCENTS[n];
   writeStored(ACCENT_KEY, a.id);
-  reveal(update, from);
+  reveal(update);
   playAccentSfx(a.id);
 }
 
-export function setHalftone(on: boolean, from?: Point) {
+export function setHalftone(on: boolean) {
   if (on === halftone) return;
   halftone = on;
   writeStored(HALFTONE_KEY, on ? "on" : "off");
-  reveal(update, from);
+  reveal(update);
 }
-export const toggleHalftone = (from?: Point) => setHalftone(!halftone, from);
+export const toggleHalftone = () => setHalftone(!halftone);
 
 const subscribe = (l: () => void) => {
   listeners.add(l);

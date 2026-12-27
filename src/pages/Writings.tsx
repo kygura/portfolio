@@ -1,3 +1,4 @@
+import { useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, X } from "lucide-react";
@@ -5,6 +6,8 @@ import PageHead from "../components/PageHead";
 import MeaningMap from "../components/MeaningMap";
 import { useMarkdownPosts } from "../hooks/useMarkdownPosts";
 import { useIsMobile } from "../hooks/use-mobile";
+import { usePageTitle } from "../hooks/usePageTitle";
+import { cameFrom } from "../lib/trail";
 
 // The map opens over the page at /writings#map, so Back closes it and the link can be shared.
 const MAP_HASH = "#map";
@@ -15,12 +18,15 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 
 const Writings = () => {
+  usePageTitle("Writings");
   const { posts, clusters, loading, error } = useMarkdownPosts();
   const bySlug = new Map(posts.map((post) => [post.slug, post]));
   const totalMinutes = posts.reduce((sum, post) => sum + post.readTime, 0);
 
   const location = useLocation();
   const navigate = useNavigate();
+  // Coming from an essay, its row carries a bar for a moment.
+  const [justRead] = useState(() => cameFrom("/writings")?.match(/^\/writings\/(.+)$/)?.[1]);
   const mapOpen = location.hash === MAP_HASH;
   const openMap = () => navigate({ hash: MAP_HASH });
   const closeMap = () => {
@@ -32,11 +38,9 @@ const Writings = () => {
   const isMobile = useIsMobile();
   const linked = !isMobile && posts.some((post) => post.topics.length > 0 || post.tags.length > 0);
 
-  let row = 0;
-
   return (
-    <div className="page-shell page-shell--wide animate-fade-in">
-      <PageHead em={5.14} page="writings" no="01" label="Writings" title="Writings" lede="Thoughts on philosophy, the arts, and engineering.">
+    <div className="page-shell page-shell--wide">
+      <PageHead em={5.14} page="writings" title="Writings" lede="Thoughts on philosophy, the arts, and engineering.">
         {posts.length > 0 && (
           <p className="page-head__facts">
             <span>{pad(posts.length)} entries</span>
@@ -118,31 +122,33 @@ const Writings = () => {
                 {cluster.thesis && <p className="ledger__cluster-thesis">{cluster.thesis}</p>}
               </header>
 
-              {entries.map((post) => {
-                const ticks = Math.min(post.readTime, MAX_TICKS);
-                return (
-                  <article key={post.slug} className="ledger__row" style={{ animationDelay: `${row++ * 60}ms` }}>
-                    <Link to={`/writings/${post.slug}`} className="ledger__link">
-                      <div className="ledger__body">
-                        {post.slug === cluster.index && <p className="ledger__index">Index of the cluster</p>}
-                        <h3 className="ledger__title">{post.title}</h3>
-                        {post.excerpt && <p className="ledger__excerpt">{post.excerpt}</p>}
-                      </div>
-
-                      <div className="ledger__meta">
-                        <span className="ledger__ticks" aria-label={`${post.readTime} minute read`}>
-                          {Array.from({ length: ticks }, (_, i) => (
-                            <i key={i} style={{ transitionDelay: `${i * 25}ms` }} />
-                          ))}
-                          <span>{post.readTime}′</span>
-                        </span>
-                      </div>
-
-                      <ArrowRight className="ledger__arrow" aria-hidden="true" />
-                    </Link>
-                  </article>
-                );
-              })}
+              <div className="ledger__rows">
+                {entries.map((post) => {
+                  const ticks = Math.min(post.readTime, MAX_TICKS);
+                  return (
+                    <article key={post.slug} className="ledger__row" data-read={post.slug === justRead || undefined}>
+                      <Link to={`/writings/${post.slug}`} className="ledger__link">
+                        <div className="ledger__body">
+                          {post.slug === cluster.index && <p className="ledger__index">Index of the cluster</p>}
+                          <h3 className="ledger__title">{post.title}</h3>
+                          {post.excerpt && <p className="ledger__excerpt">{post.excerpt}</p>}
+                        </div>
+  
+                        <div className="ledger__meta">
+                          <span className="ledger__ticks" aria-label={`${post.readTime} minute read`}>
+                            {Array.from({ length: ticks }, (_, i) => (
+                              <i key={i} style={{ transitionDelay: `${i * 25}ms` }} />
+                            ))}
+                            <span>{post.readTime}′</span>
+                          </span>
+                        </div>
+  
+                        <ArrowRight className="ledger__arrow" aria-hidden="true" />
+                      </Link>
+                    </article>
+                  );
+                })}
+              </div>
             </section>
           );
         })}

@@ -3,7 +3,7 @@ import { QUOTES_ARRAY } from "../lib/consts";
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { isTyping } from "@/theme/keymap";
-import { cv } from "../../content/cv";
+import { EMAIL, GITHUB } from "../../content/contact";
 
 function initQuote(list: string[]) {
   const r = Math.floor(Math.random() * list.length);
@@ -169,10 +169,10 @@ const Footer = () => {
           <b>{String(currentQuote.index + 1).padStart(2, "0")}</b>/{QUOTES_ARRAY.length}
         </p>
         <p className="colophon__links">
-          <a href={`https://${cv.contact.github}`} target="_blank" rel="noopener noreferrer">
+          <a href={`https://${GITHUB}`} target="_blank" rel="noopener noreferrer">
             GitHub
           </a>
-          <a href={`mailto:${cv.contact.email}`}>Email</a>
+          <a href={`mailto:${EMAIL}`}>Email</a>
           <Link to="/cv">CV</Link>
         </p>
       </div>

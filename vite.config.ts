@@ -99,6 +99,8 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
+    // Fonts stay files: inlined, every visitor would download alphabets their page never shows.
+    assetsInlineLimit: (file) => (file.endsWith(".woff2") ? false : undefined),
     rollupOptions: {
       output: {
         // No "radix" bucket: grouping every primitive into one chunk meant

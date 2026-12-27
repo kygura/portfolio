@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Download } from "lucide-react";
 import PageHead from "../components/PageHead";
+import { usePageTitle } from "../hooks/usePageTitle";
 import { cv } from "../../content/cv";
 
 /**
@@ -20,14 +21,13 @@ const Section = ({ no, label, children }: { no: string; label: string; children:
 );
 
 const CV = () => {
+  usePageTitle("CV");
   const { contact, summary, experience, education, projects, languages, skills } = cv;
 
   return (
     <div className="page-shell page-shell--wide animate-fade-in">
       <PageHead
-        no="04"
         page="cv"
-        label="CV"
         title="Curriculum Vitae"
         em={9.73}
         emNarrow={6.6}

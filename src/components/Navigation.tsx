@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { Link } from "react-router-dom";
 import { NavLink } from "@/components/NavLink";
-import { ACCENTS, FAMILIES, centreOf, familyAccents, setAccent, toggleHalftone, useAccent, useHalftone } from "@/theme/accent";
+import { ACCENTS, FAMILIES, familyAccents, setAccent, toggleHalftone, useAccent, useHalftone } from "@/theme/accent";
 import { CHORD_FOR, FLYOUT_FOR_PATH, openCommands } from "@/theme/keymap";
 import { NavFlyout } from "@/components/NavFlyout";
 
@@ -67,7 +67,7 @@ function DotsButton() {
       aria-label={FILTER_LABEL}
       aria-keyshortcuts="f"
       title={`${FILTER_LABEL}: ${on ? "on" : "off"} (f)`}
-      onClick={(e) => toggleHalftone(centreOf(e.currentTarget))}
+      onClick={() => toggleHalftone()}
     />
   );
 }
@@ -83,7 +83,7 @@ function ThemePicker() {
       <Popover.Trigger className="theme-trigger sw" style={colour(current.hex)} aria-label={`Theme: ${current.name}`} title={`Theme: ${current.name} (1–4, t)`} />
       <Popover.Portal>
         <Popover.Content className="theme-panel" align="end" sideOffset={10} collisionPadding={12} aria-label="Theme">
-          <button type="button" className="theme-panel__dots" role="switch" aria-checked={on} aria-label={FILTER_LABEL} onClick={(e) => toggleHalftone(centreOf(e.currentTarget))}>
+          <button type="button" className="theme-panel__dots" role="switch" aria-checked={on} aria-label={FILTER_LABEL} onClick={() => toggleHalftone()}>
             {FILTER_LABEL}
             <span className="theme-panel__state" aria-hidden="true">
               <i data-on={!on || undefined}>Off</i>
@@ -98,7 +98,7 @@ function ThemePicker() {
                   className="sw"
                   style={colour(a.hex)}
                   type="button"
-                  onClick={(e) => setAccent(i, centreOf(e.currentTarget))}
+                  onClick={() => setAccent(i)}
                   aria-pressed={i === accent}
                   aria-label={a.name}
                   title={a.name}

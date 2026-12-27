@@ -11,15 +11,7 @@ import Keys from "./theme/Keys";
 import LofiPlayer from "./components/player/LofiPlayer";
 import FamiliarHost from "./components/familiar/FamiliarHost";
 import { isGate } from "./components/familiar/gate";
-
-// Toast viewports render nothing until something fires a toast, and only
-// two lazily-routed pages ever do — no reason to ship them up front.
-const Toaster = lazy(() =>
-  import("@/components/ui/toaster").then((m) => ({ default: m.Toaster }))
-);
-const Sonner = lazy(() =>
-  import("@/components/ui/sonner").then((m) => ({ default: m.Toaster }))
-);
+import { usePrefetchEssays } from "./hooks/usePrefetchEssays";
 
 const Writings = lazy(() => import("./pages/Writings"));
 const Post = lazy(() => import("./pages/Post"));
@@ -45,85 +37,84 @@ const OldScene = () => {
 
 const queryClient = new QueryClient();
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <Suspense fallback={null}>
-      <Toaster />
-      <Sonner />
-    </Suspense>
-    <BrowserRouter>
-      <SmoothScroll>
-        <ScrollProgress />
-        <TerminalHost />
-        <CommandHost />
-        <Keys />
-        <LofiPlayer />
-        <FamiliarHost />
-        <Suspense fallback={null}>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route
-              path="/writings"
-              element={
-                <Layout>
-                  <Writings />
-                </Layout>
-              }
-            />
-            <Route
-              path="/writings/:slug"
-              element={
-                <Layout>
-                  <Post />
-                </Layout>
-              }
-            />
-            <Route
-              path="/artifacts"
-              element={
-                <Layout>
-                  <Artifacts />
-                </Layout>
-              }
-            />
-            <Route
-              path="/projects"
-              element={
-                <Layout>
-                  <Projects />
-                </Layout>
-              }
-            />
-            <Route
-              path="/projects/:name"
-              element={
-                <Layout>
-                  <Codebase />
-                </Layout>
-              }
-            />
-            <Route path="/scenes/:id?" element={<OldScene />} />
-            <Route
-              path="/cv"
-              element={
-                <Layout>
-                  <CV />
-                </Layout>
-              }
-            />
-            <Route
-              path="*"
-              element={
-                <Layout>
-                  <Fallthrough />
-                </Layout>
-              }
-            />
-          </Routes>
-        </Suspense>
-      </SmoothScroll>
-    </BrowserRouter>
-  </QueryClientProvider>
-);
+const App = () => {
+  usePrefetchEssays();
+  return (
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <SmoothScroll>
+          <ScrollProgress />
+          <TerminalHost />
+          <CommandHost />
+          <Keys />
+          <LofiPlayer />
+          <FamiliarHost />
+          <Suspense fallback={null}>
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route
+                path="/writings"
+                element={
+                  <Layout>
+                    <Writings />
+                  </Layout>
+                }
+              />
+              <Route
+                path="/writings/:slug"
+                element={
+                  <Layout>
+                    <Post />
+                  </Layout>
+                }
+              />
+              <Route
+                path="/artifacts"
+                element={
+                  <Layout>
+                    <Artifacts />
+                  </Layout>
+                }
+              />
+              <Route
+                path="/projects"
+                element={
+                  <Layout>
+                    <Projects />
+                  </Layout>
+                }
+              />
+              <Route
+                path="/projects/:name"
+                element={
+                  <Layout>
+                    <Codebase />
+                  </Layout>
+                }
+              />
+              <Route path="/scenes/:id?" element={<OldScene />} />
+              <Route
+                path="/cv"
+                element={
+                  <Layout>
+                    <CV />
+                  </Layout>
+                }
+              />
+              <Route
+                path="*"
+                element={
+                  <Layout>
+                    <Fallthrough />
+                  </Layout>
+                }
+              />
+            </Routes>
+          </Suspense>
+        </SmoothScroll>
+      </BrowserRouter>
+    </QueryClientProvider>
+  );
+};
 
 export default App;

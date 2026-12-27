@@ -40,7 +40,9 @@ const CartographicHero = () => {
     if (asked >= 0) homeScene = asked;
     return homeSceneForVisit();
   });
-  const { canvasRef, cipherCanvasRef, stageRef, engineRef, noGl, egg, cipherOn, shown } = useHeroStage(sheet);
+  /** Whether the still hides the canvas, so the engine can skip its dissolve behind it. */
+  const covered = useRef(false);
+  const { canvasRef, cipherCanvasRef, stageRef, engineRef, noGl, egg, cipherOn, shown } = useHeroStage(sheet, covered);
   const halftone = useHalftone();
   const cur = SHEETS[sheet];
   // The still stays up until the live scene is on the canvas (or for good, without WebGL).
@@ -58,6 +60,13 @@ const CartographicHero = () => {
     const t = window.setTimeout(() => setCover(true), 140);
     return () => window.clearTimeout(t);
   }, [sheet]);
+  // Until its picture is in, a new still would be a blank sheet of the theme
+  // colour, so the old scene stays. The first one has no old scene to keep.
+  const stillKey = `${cur.id}${halftone}`;
+  const firstStill = useRef(stillKey);
+  const [stillIn, setStillIn] = useState("");
+  const stillUp = !live && cover && (stillIn === stillKey || firstStill.current === stillKey);
+  covered.current = stillUp && !cipherOn;
   const loading = !live && !noGl && cover;
 
   const go = useCallback((to: number) => {
@@ -86,14 +95,8 @@ const CartographicHero = () => {
     setParams({}, { replace: true });
   }, [asked, go, setParams]);
 
-  // Warm the neighbours so stepping either way starts loading straight away.
-  useEffect(() => {
-    const t = window.setTimeout(() => {
-      preloadScene(SHEETS[(sheet + 1) % SHEETS.length].id);
-      preloadScene(SHEETS[(sheet + SHEETS.length - 1) % SHEETS.length].id);
-    }, 2500);
-    return () => window.clearTimeout(t);
-  }, [sheet]);
+  // Reaching for an arrow starts fetching the scene behind it.
+  const warm = (d: 1 | -1) => preloadScene(SHEETS[(sheet + d + SHEETS.length) % SHEETS.length].id, halftone);
 
   // ← / → step between scenes; Shift+arrows orbit, + / - dolly, 0 resets the
   // camera (while the stage is on screen).
@@ -151,10 +154,11 @@ const CartographicHero = () => {
             />
             {!cipherOn && (
               <img
-                key={`${cur.id}${halftone}`}
-                className={`hero__still${live || !cover ? " is-gone" : ""}`}
+                key={stillKey}
+                className={`hero__still${stillUp ? "" : " is-gone"}`}
                 data-dir={dir}
                 src={stillUrl(cur.id, halftone)}
+                onLoad={() => setStillIn(stillKey)}
                 alt=""
                 aria-hidden="true"
                 decoding="async"
@@ -185,7 +189,8 @@ const CartographicHero = () => {
             type="button"
             className="hero__scene-btn"
             onClick={() => step(-1)}
-            onPointerEnter={() => preloadScene(SHEETS[(sheet + SHEETS.length - 1) % SHEETS.length].id)}
+            onPointerEnter={() => warm(-1)}
+            onFocus={() => warm(-1)}
             aria-label="Previous scene"
             title="Previous scene (←)"
           >
@@ -201,7 +206,8 @@ const CartographicHero = () => {
             type="button"
             className="hero__scene-btn"
             onClick={() => step(1)}
-            onPointerEnter={() => preloadScene(SHEETS[(sheet + 1) % SHEETS.length].id)}
+            onPointerEnter={() => warm(1)}
+            onFocus={() => warm(1)}
             aria-label="Next scene"
             title="Next scene (→)"
           >

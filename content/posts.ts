@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export { createExcerpt, estimateReadTime, markdownToPlainText, normalizeSlug } from "./post-text.ts";
+
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export const notionPostMetadataSchema = z.object({
@@ -45,44 +47,3 @@ export type PostSummary = z.infer<typeof postSummarySchema>;
 export type Post = z.infer<typeof postSchema>;
 export type PostFrontmatter = z.infer<typeof postFrontmatterSchema>;
 export type PostsManifest = z.infer<typeof postsManifestSchema>;
-
-export function normalizeSlug(input: string): string {
-  return String(input)
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-export function estimateReadTime(markdown: string): number {
-  const words = String(markdown)
-    .replace(/[`*_>#-]/g, " ")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean).length;
-
-  return Math.max(1, Math.ceil(words / 200));
-}
-
-export function markdownToPlainText(markdown: string): string {
-  return String(markdown)
-    .replace(/!\[[^\]]*]\([^)]*\)/g, " ")
-    .replace(/\[[^\]]*]\([^)]*\)/g, " ")
-    .replace(/[`*_>#~-]/g, " ")
-    .replace(/\n+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-export function createExcerpt(markdown: string, maxLength = 220): string {
-  const plainText = markdownToPlainText(markdown);
-
-  if (plainText.length <= maxLength) {
-    return plainText;
-  }
-
-  return `${plainText.slice(0, maxLength).trimEnd()}...`;
-}
-

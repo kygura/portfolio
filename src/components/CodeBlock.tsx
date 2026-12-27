@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
-import { toast } from "sonner";
+import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { SyntaxHighlighter, tokenTheme } from "@/lib/highlight";
 
@@ -17,10 +17,10 @@ const CodeBlock = ({ language, value, className }: CodeBlockProps) => {
     try {
       await navigator.clipboard.writeText(value);
       setIsCopied(true);
-      toast.success("Code copied to clipboard");
+      notify("success", "Code copied to clipboard");
       setTimeout(() => setIsCopied(false), 2000);
     } catch (err) {
-      toast.error("Failed to copy code");
+      notify("error", "Failed to copy code");
     }
   };
 

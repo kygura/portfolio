@@ -14,8 +14,9 @@ const Layout = ({ children }: LayoutProps) => {
       <Navigation />
       <main id="main" tabIndex={-1} className="flex-grow outline-none">
         {/* Only page content suspends — Navigation + Footer stay mounted
-            when navigating to a lazily-loaded route. */}
-        <Suspense fallback={<div className="min-h-[60vh]" />}>
+            when navigating to a lazily-loaded route. The placeholder is a
+            full screen tall, so the footer does not jump when the page lands. */}
+        <Suspense fallback={<div className="min-h-screen" />}>
           <PageTransition>{children}</PageTransition>
         </Suspense>
       </main>
