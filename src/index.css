@@ -3599,7 +3599,7 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
   html, body { background: #fff !important; }
   article :is(p, li, h2, h3, h4, blockquote, td, th, strong, em) { color: var(--ink) !important; }
   .nav-bar, .skip-link, footer, .post-toc, .print, .cv-download-btn, .post-translate__trigger, .post-steps { display: none !important; }
-  .page-head { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0 0 1.5rem; }
+  .page-head { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0 0 1.5rem; background: none; }
   .page-head__text { grid-area: auto; min-height: 0; padding: 1rem 0; }
   .slab.slab { padding-inline: 0; background: none; color: var(--ink); }
   .slab.slab { font-size: 3.5rem; line-height: 0.9; }
