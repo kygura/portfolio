@@ -71,7 +71,7 @@ const Loading = () => {
     return () => window.clearTimeout(timer);
   }, []);
   return (
-    <div className="page-shell page-shell--narrow min-h-screen" role="status">
+    <div className="essay page-shell page-shell--narrow min-h-screen" role="status">
       {late && <div className="notice">Loading post...</div>}
     </div>
   );
@@ -139,7 +139,7 @@ const Post = () => {
   const dir = translated && lang && isRtl(lang) ? "rtl" : undefined;
 
   return (
-    <div className="page-shell page-shell--narrow">
+    <div className="essay page-shell page-shell--narrow">
       <header className="post-head">
         <div className="post-head__bar">
           <Link to="/writings" className="post-head__back">
@@ -186,7 +186,7 @@ const Post = () => {
         contentKey={translation.status === "streaming" ? `${lang}:streaming` : content}
       />
 
-      <article ref={articleRef} lang={contentLang} dir={dir} className="prose-minimal text-lg leading-relaxed text-foreground">
+      <article ref={articleRef} lang={contentLang} dir={dir} className="prose-minimal">
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           components={{

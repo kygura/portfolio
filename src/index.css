@@ -161,6 +161,29 @@
   --accent: #6680ff; --accent-deep: #2a3ec2; --accent-h: 230 100% 70%;
 }
 
+/* An essay is read on a slightly lighter ground, tinted by its theme's colour, in
+   softer ink, with thin rules. The mixes are made on :root and put in place on
+   <body>, since a property can't be mixed from itself. */
+:root {
+  --essay-bg: color-mix(in srgb, color-mix(in srgb, var(--accent) 23%, var(--ink)) 5.2%, var(--bg));
+  --essay-bg-2: color-mix(in srgb, color-mix(in srgb, var(--accent) 23%, var(--ink)) 5.2%, var(--bg-2));
+  --essay-ink: color-mix(in srgb, var(--ink) 94%, var(--bg));
+  --essay-ink-3: color-mix(in srgb, var(--ink-3) 88%, var(--ink));
+}
+/* The themes on plain black share one warm ink. */
+:root:is(:not([data-accent]), [data-accent="vermilion"], [data-accent="mono"], [data-accent="sodium"]) { --essay-ink: #e4dccc; }
+@media screen {
+  html:has(.essay) { background: var(--essay-bg); }
+  body:has(.essay) {
+    --bg: var(--essay-bg); --bg-2: var(--essay-bg-2); --ink: var(--essay-ink); --ink-3: var(--essay-ink-3);
+    --line: 1px;
+  }
+  body:has(.essay) .nav-bar { border-color: var(--rule-2); }
+  body:has(.essay) .footer-rule { background: var(--rule-2); }
+  body:has(.essay) :is(footer, .deck__fab) { background: var(--bg); }
+}
+.page-shell.essay { padding-top: clamp(1rem, 2.2vw, 1.75rem); }
+
 /* ─────────────────────────────────────────────
    CARTOGRAPHIC HERO
    ───────────────────────────────────────────── */
@@ -1254,7 +1277,8 @@
 
   /* markdown prose */
   .prose-minimal {
-    @apply max-w-none text-foreground;
+    @apply max-w-none;
+    color: var(--ink);
   }
   .prose-minimal h1 {
     @apply text-4xl md:text-5xl lg:text-6xl mb-6 uppercase tracking-wider;
@@ -1277,20 +1301,20 @@
     overflow-wrap: break-word;
     scroll-margin-top: 6rem;
   }
-  /* Reading column: Literata 22px / 1.6 (19px on phones), 40rem wide: about 57 characters a line. */
+  /* Reading column: Literata 19px / 1.68 (17px on phones), 40rem wide: about 66 characters a line. */
   .prose-minimal p,
   .prose-minimal ul li,
   .prose-minimal ol li {
-    font-size: 1.375rem;
-    line-height: 1.6;
+    font-size: 1.1875rem;
+    line-height: 1.68;
     max-width: 40rem;
     overflow-wrap: break-word;
   }
-  .prose-minimal p { @apply mb-6 text-foreground; }
+  .prose-minimal p { @apply mb-6; }
   @media (max-width: 560px) {
     .prose-minimal p,
     .prose-minimal ul li,
-    .prose-minimal ol li { font-size: 1.1875rem; }
+    .prose-minimal ol li { font-size: 1.0625rem; }
   }
   .prose-minimal ul {
     @apply mb-6 ml-6 list-none;
@@ -1311,7 +1335,7 @@
     @apply relative pl-6 py-1 my-8;
     font-family: var(--f-body);
     color: var(--ink);
-    border-left: 8px solid var(--accent);
+    border-left: 1px solid var(--accent);
     font-size: 1.1rem;
     background: transparent;
   }
@@ -1333,14 +1357,13 @@
   /* A table wider than the phone scrolls by itself, not the page. */
   .prose-minimal table { display: block; max-width: 100%; margin-bottom: 1.5rem; overflow-x: auto; }
   .prose-minimal a {
-    @apply underline decoration-2 underline-offset-[0.18em] transition-colors;
+    @apply underline decoration-1 underline-offset-[0.18em] transition-colors;
     text-decoration-color: var(--accent);
   }
   .prose-minimal a:hover { color: var(--accent); }
   .prose-minimal hr {
-    @apply my-12 border-none w-20 h-3;
-    background: var(--accent);
-    clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+    @apply my-12 border-none h-px;
+    background: var(--rule-2);
   }
 }
 
@@ -1499,7 +1522,7 @@
 /* Home is cut on the slant; every page under it is square: the title as a slab
    of the colour set wall to wall, standing on the rule, over a row of ruled
    cells. The rules are the paper-coloured ground showing between the cells. */
-.page-head, .post-head, .lost {
+.page-head, .lost {
   display: grid;
   gap: var(--line);
   margin: calc(var(--page-block) * -1) calc(50% - 50vw) clamp(2.5rem, 6vw, 5rem);
@@ -1507,7 +1530,7 @@
   background: var(--ink);
 }
 .page-head { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); }
-.page-head > *, .post-head > *, .lost > * { background: var(--bg); }
+.page-head > *, .lost > * { background: var(--bg); }
 /* --em is how many ems wide the word sets, so dividing by it fills the line exactly.
    The bottom padding puts the baseline on the rule. */
 .slab.slab {
@@ -1582,31 +1605,18 @@
 /* ─────────────────────────────────────────────
    POST HEAD + the older / newer pair at the foot
    ───────────────────────────────────────────── */
-/* A bar of three ruled cells over the title on its slab. */
-/* Stands over the reading rail (z 30), which slides out from under it. */
-.post-head { position: relative; z-index: 31; grid-template-columns: auto minmax(0, 1fr) auto; margin-bottom: clamp(3rem, 6vw, 5rem); }
-.post-head > .post-head__bar { display: contents; }
-.post-head__bar > *, .post-head__eyebrow { min-height: 3.5rem; background: var(--bg); }
-.post-head__back { grid-area: 1 / 1; }
-.post-head__eyebrow { grid-area: 1 / 2; }
-.post-head .post-translate__trigger { grid-area: 1 / 3; }
-.post-head > .post-head__title, .post-head > .post-translate__status { grid-column: 1 / -1; background: var(--accent); color: var(--on-accent); }
-.post-head > .post-head__title { padding: clamp(3rem, 9vw, 8.5rem) var(--page-gutter) clamp(1.5rem, 3vw, 2.75rem); }
-.post-head > .post-translate__status { margin: calc(var(--line) * -1) 0 0; padding: 0 var(--page-gutter) 1.5rem; }
-@media (min-width: 1280px) { .post-head > .post-head__title { padding-right: 19rem; } }
-@media (max-width: 640px) {
-  .post-head { grid-template-columns: minmax(0, 1fr) auto; }
-  .post-head__eyebrow { grid-area: 2 / 1 / auto / -1; min-height: 3rem; }
-  .post-head .post-translate__trigger { grid-area: 1 / 2; }
-}
+/* An essay is one quiet column: two plain links, the section and reading time,
+   the title in ink, a short bar of the colour, then the text. */
+.post-head { margin-bottom: 2rem; }
+.post-head::after { content: ""; display: block; width: 75px; height: 4px; margin-top: 1.4rem; background: var(--accent); }
+.post-head__bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .post-head__back {
-  display: inline-flex; align-items: center; gap: 0.5rem;
-  padding-inline: var(--page-gutter) 1.75rem;
+  display: inline-flex; align-items: center; gap: 0.5rem; padding-block: 0.5rem;
   font-family: var(--f-mono); font-size: var(--t-label); letter-spacing: 0.16em; text-transform: uppercase;
-  color: inherit; text-decoration: none;
+  color: var(--ink-2); text-decoration: none;
 }
 .post-head__back svg { transition: transform 0.2s; }
-.post-head__back:hover { background: var(--accent); color: var(--on-accent); }
+.post-head__back:is(:hover, :focus-visible) { color: var(--accent); }
 .post-head__back:hover svg { transform: translateX(-3px); }
 
 /* Translate: the picker in the post head and the status line under the title */
@@ -1624,9 +1634,9 @@
   background: color-mix(in srgb, var(--accent) 8%, transparent); outline: none;
 }
 .post-translate__trigger:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
-.post-head .post-translate__trigger { border: 0; border-radius: 0; padding: 0 var(--page-gutter) 0 1.75rem; background: var(--bg); color: var(--ink); }
-.post-head .post-translate__trigger:is(:hover, :focus-visible, [data-state="open"]) { background: var(--accent); color: var(--on-accent); }
-.post-head .post-translate__trigger:is(:hover, :focus-visible, [data-state="open"]) svg { color: inherit; }
+.post-head .post-translate__trigger { border: 0; border-radius: 0; padding: 0.5rem 0; }
+.post-head .post-translate__trigger svg { color: inherit; }
+.post-head .post-translate__trigger:is(:hover, :focus-visible, [data-state="open"]) { background: none; }
 .post-translate__menu.post-translate__menu {
   width: 16rem; padding: 0.35rem;
   background: var(--bg); color: var(--ink); border: 1px solid var(--rule-2); border-radius: 2px;
@@ -1671,25 +1681,28 @@
 }
 .post-translate__status {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1rem; margin-top: 1.1rem;
-  font-family: var(--f-mono); font-size: var(--t-label); letter-spacing: 0.12em; text-transform: uppercase;
+  font-family: var(--f-mono); font-size: var(--t-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2);
 }
-.post-translate__status.is-error { font-weight: 700; }
+.post-translate__status.is-error { color: var(--danger); }
 .post-translate__status button {
   background: none; border: 0; padding: 0; font: inherit; letter-spacing: inherit; text-transform: inherit;
   color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
-.post-translate__status button:hover { background: var(--on-accent); color: var(--accent); }
-.post-head__eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0; padding: 0.5rem 1.75rem; font: var(--t-ui)/1.5 var(--f-mono); }
-.post-head__eyebrow > * + *::before { content: "/"; margin-inline: 0.8em; }
+.post-translate__status button:hover { color: var(--accent); }
+.post-head__eyebrow { display: flex; flex-wrap: wrap; align-items: center; margin-top: 1.6rem; font: var(--t-ui)/1.5 var(--f-mono); color: var(--ink-2); }
+.post-head__eyebrow > * + *::before { content: "/"; margin-inline: 0.8em; color: var(--ink-3); }
+.post-head__cluster { color: var(--accent); }
+.post-head__cluster:hover { text-decoration: underline; text-underline-offset: 3px; }
 .post-head__title {
-  font: 900 clamp(2.9rem, 9.6vw, 9.5rem)/0.88 var(--f-body);
-  letter-spacing: -0.05em;
+  margin-top: 0.7rem;
+  font: 900 clamp(2.6rem, 4.75vw, 4.25rem)/0.98 var(--f-body);
+  letter-spacing: -0.045em;
   text-wrap: balance;
   overflow-wrap: break-word;
 }
-/* Long titles step down so they fill the slab in two or three lines. */
-.post-head__title[data-length="medium"] { font-size: clamp(2.6rem, 7.6vw, 7.25rem); line-height: 0.92; }
-.post-head__title[data-length="long"] { font-size: clamp(2.2rem, 5.6vw, 5.25rem); line-height: 0.96; letter-spacing: -0.04em; }
+/* Longer titles step down, to stay at two or three lines. */
+.post-head__title[data-length="medium"] { font-size: clamp(2.3rem, 3.9vw, 3.4rem); line-height: 1; }
+.post-head__title[data-length="long"] { font-size: clamp(2rem, 3.2vw, 2.8rem); line-height: 1.04; letter-spacing: -0.035em; }
 
 /* ─────────────────────────────────────────────
    CV — a ledger: label in the margin, content beside it
@@ -3521,8 +3534,8 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
 }
 
 /* Under a post: the essays it shares a topic with. */
-.post-links { margin-top: 5rem; padding-top: 1.5rem; border-top: var(--line) solid var(--ink); }
-.post-links__title { margin: 0; font-size: clamp(1.9rem, 4vw, 3rem); font-weight: 900; line-height: 1; letter-spacing: -0.04em; }
+.post-links { margin-top: 5rem; padding-top: 1.5rem; border-top: 1px solid var(--rule-2); }
+.post-links__title { margin: 0; font-size: clamp(1.5rem, 2.4vw, 1.9rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.025em; }
 .post-links__note {
   margin: 0.5rem 0 1rem;
   font-family: var(--f-mono);
@@ -3553,7 +3566,7 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
 }
 
 /* The essays either side of this one. Pointing at the next one fills its row with the colour. */
-.post-steps { margin-top: 4rem; border-top: var(--line) solid var(--ink); }
+.post-steps { margin-top: 4rem; border-top: 1px solid var(--rule-2); }
 .post-step { display: grid; gap: 0.35rem; margin-inline: -1rem; padding: 1.1rem 1rem 1.4rem; color: var(--ink); text-decoration: none; }
 .post-step + .post-step { border-top: 1px dashed var(--rule-2); }
 .post-step__label { font: var(--t-label)/1.5 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); }
@@ -3575,11 +3588,6 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
   :is(.prose-minimal, .notice) a:active { position: relative; top: 1px; }
 }
 
-.post-head__cluster { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
-.post-head__cluster:hover { background: var(--accent); color: var(--on-accent); }
-
-/* The cluster's reading path, under the title: a row of marks, the current one lit */
-
 /* ─────────────────────────────────────────────
    PRINT — black on white, no chrome. The CV is the page people print.
    ───────────────────────────────────────────── */
@@ -3600,9 +3608,9 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
   html, body { background: #fff !important; }
   article :is(p, li, h2, h3, h4, blockquote, td, th, strong, em) { color: var(--ink) !important; }
   .nav-bar, .skip-link, footer, .post-toc, .print, .page-head__no, .page-head__eyebrow, .cv-download-btn, .post-translate__trigger, .post-steps { display: none !important; }
-  .page-head, .post-head { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0 0 1.5rem; }
+  .page-head { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0 0 1.5rem; }
   .page-head__text { grid-area: auto; min-height: 0; padding: 1rem 0; }
-  .slab.slab, .post-head > .post-head__title { padding-inline: 0; background: none; color: var(--ink); }
+  .slab.slab { padding-inline: 0; background: none; color: var(--ink); }
   .slab.slab { font-size: 3.5rem; line-height: 0.9; }
   .cv-sec__label, .cv-item__title { break-after: avoid; }
   .cv-item, .cv-item--dated { break-inside: avoid; }
