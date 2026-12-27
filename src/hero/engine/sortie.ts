@@ -1,125 +1,181 @@
 /** Sheet · Sortie: a single-seat fighter cruising through open space, seen from
  *  high on its quarter. Drag to come down beside it, or round it.
  *
- *  An original ship: a faceted dart cut from flat panels with a hard edge between
- *  every two. A needle nose with canards, broad wings blended into the body, swept forward to the cockpit
- *  and drooping to a point, raked shoulder intakes feeding two engines too big for it,
- *  canted fins, guns and missiles.
+ *  An original ship: an overlong needle nose with a knife edge down each side,
+ *  small canards, the pilot far back under a faceted canopy, blade wings that curve
+ *  forward and droop to a point, one long gun slung off-centre to starboard and a
+ *  single big engine on a neck behind.
  *
- *  Tap the cockpit for a roll, the engines for the afterburner.
+ *  Tap the cockpit for a roll, the engine for the afterburner.
  *
  *  Ship space: +x forward, +y up, +z starboard. */
 import * as THREE from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { burst, type PsxKit, type SceneDef } from "./psx";
 
-/** Hull panels under one hard key, and a weak fill in the palette's deep colour from the other side.
- *  Magenta in the paint is a mask: it comes out in the palette's accent, darker where the mask is. */
+type P3 = [number, number, number];
+/** Paint slots, resolved to palette colours in the hull shader. */
+const HULL = 0, PALE = 1, DARK = 2, GLASS = 3, GLOW = 4, DEEP = 5;
+
+/** Flat-shaded triangles with one paint slot each, gathered into a single mesh. */
+function shell() {
+  const pos: number[] = [], nor: number[] = [], paint: number[] = [];
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
+  const tri = (p: P3, q: P3, r: P3, slot: number) => {
+    n.crossVectors(b.set(...q).sub(a.set(...p)), c.set(...r).sub(a));
+    if (n.lengthSq() < 1e-10) return;
+    n.normalize();
+    for (const v of [p, q, r]) {
+      pos.push(...v);
+      nor.push(n.x, n.y, n.z);
+      paint.push(slot);
+    }
+  };
+  const quad = (p: P3, q: P3, r: P3, s: P3, slot: number) => {
+    tri(p, q, r, slot);
+    tri(p, r, s, slot);
+  };
+  /** Skin over rings of equal length, closed at both ends. Rings run front to back, each clockwise seen from the front. */
+  const loft = (rings: P3[][], slot: (seg: number, side: number) => number, capSlot = DARK) => {
+    const m = rings[0].length;
+    for (let i = 0; i < rings.length - 1; i++)
+      for (let j = 0; j < m; j++) {
+        const k = (j + 1) % m;
+        quad(rings[i + 1][j], rings[i + 1][k], rings[i][k], rings[i][j], slot(i, j));
+      }
+    const first = rings[0], last = rings[rings.length - 1];
+    for (let j = 1; j < m - 1; j++) {
+      tri(first[0], first[j], first[j + 1], capSlot);
+      tri(last[0], last[j + 1], last[j], capSlot);
+    }
+  };
+  /** A thin blade between two chords, each [leading edge, trailing edge]: sharp edges, a ridge between them. */
+  const blade = (root: [P3, P3], tip: [P3, P3], thick: [number, number], up: P3, slots: [number, number], ridge = 0.42) => {
+    const mid = (c2: [P3, P3], t: number, s: number): P3 =>
+      [0, 1, 2].map((i) => c2[0][i] + (c2[1][i] - c2[0][i]) * ridge + up[i] * t * s) as P3;
+    for (const s of [1, -1]) {
+      const r = mid(root, thick[0], s), t = mid(tip, thick[1], s);
+      const front: [P3, P3, P3, P3] = [root[0], tip[0], t, r], back: [P3, P3, P3, P3] = [r, t, tip[1], root[1]];
+      for (const [f, slot] of [[front, slots[0]], [back, slots[1]]] as const) {
+        // Wind each face to look along its own side of the blade.
+        n.crossVectors(b.set(...f[1]).sub(a.set(...f[0])), c.set(...f[2]).sub(a));
+        if (n.x * up[0] + n.y * up[1] + n.z * up[2] > 0 === s > 0) quad(...f, slot);
+        else quad(f[3], f[2], f[1], f[0], slot);
+      }
+    }
+  };
+  const geometry = () => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+    g.setAttribute("paint", new THREE.Float32BufferAttribute(paint, 1));
+    return g;
+  };
+  return { loft, blade, geometry };
+}
+
+function buildShip() {
+  const S = shell();
+
+  /* Eight-sided hull section: ridge, shoulders, a sharp chine at the widest point, flat belly. */
+  const ring = (x: number, w: number, top: number, bot: number, y = 0): P3[] => [
+    [x, y + top, 0], [x, y + top * 0.72, w * 0.5], [x, y, w], [x, y - bot * 0.8, w * 0.55],
+    [x, y - bot, 0], [x, y - bot * 0.8, -w * 0.55], [x, y, -w], [x, y + top * 0.72, -w * 0.5],
+  ];
+  S.loft(
+    [
+      ring(9.4, 0.05, 0.03, 0.03, -0.16),
+      ring(6.2, 0.34, 0.2, 0.14, -0.12),
+      ring(5.6, 0.39, 0.23, 0.16, -0.11),
+      ring(1.4, 0.76, 0.42, 0.3, -0.03),
+      ring(-1.2, 1.02, 0.56, 0.42),
+      ring(-3.6, 1.18, 0.66, 0.46),
+      ring(-5.2, 0.72, 0.5, 0.36),
+    ],
+    // A pale band round the needle, a dark belly.
+    (i, j) => (i === 1 ? PALE : j >= 3 && j <= 4 ? DARK : HULL),
+  );
+
+  /* Canopy: a faceted wedge, far back, running into a spine. */
+  const hood = (x: number, w: number, base: number, top: number): P3[] => [
+    [x, top, w * 0.34], [x, base, w], [x, base - 0.2, 0], [x, base, -w], [x, top, -w * 0.34],
+  ];
+  S.loft(
+    [hood(0.9, 0.12, 0.38, 0.42), hood(-0.55, 0.56, 0.44, 1.12), hood(-1.95, 0.62, 0.5, 1.34), hood(-2.25, 0.62, 0.5, 1.34), hood(-3.5, 0.48, 0.5, 1.08), hood(-5.3, 0.18, 0.42, 0.62)],
+    (i) => (i < 2 ? GLASS : i === 2 ? PALE : HULL),
+  );
+
+  for (const s of [1, -1]) {
+    /* Intake cheeks: a raked wedge each side of the cockpit, open and dark in front. */
+    const cheek = (x: number, z0: number, z1: number, y0: number, y1: number): P3[] => {
+      const r: P3[] = [[x, y1, s * z0], [x - 0.35, y1 - 0.08, s * z1], [x - 0.5, y0, s * z1], [x - 0.15, y0, s * z0]];
+      return s > 0 ? r : r.reverse();
+    };
+    S.loft([cheek(-0.7, 0.62, 1.3, 0, 0.5), cheek(-3.4, 0.55, 1.42, -0.05, 0.62), cheek(-5, 0.4, 0.8, 0, 0.42)], () => HULL);
+
+    /* Wing: one blade growing out of the hull, its leading edge curving forward as it droops to a point. */
+    const up: P3 = [0, 1, 0];
+    const rib = (lead: number, trail: number, y: number, z: number): [P3, P3] => [[lead, y, s * z], [trail, y, s * z]];
+    const root = rib(-1.6, -5.1, 0.08, 0.9), inner = rib(-1.25, -3.75, -0.12, 3.2), outer = rib(0.2, -1.15, -0.5, 5.4), tip = rib(3.0, 2.85, -0.95, 7.7);
+    S.blade(root, inner, [0.18, 0.12], up, [HULL, HULL], 0.32);
+    S.blade(inner, outer, [0.12, 0.07], up, [HULL, DEEP], 0.32);
+    S.blade(outer, tip, [0.07, 0.015], up, [PALE, PALE], 0.32);
+
+    /* Canards: small swept blades on the needle. */
+    S.blade([[4.9, -0.06, s * 0.35], [3.5, -0.06, s * 0.5]], [[3.6, 0.1, s * 2.0], [3.1, 0.1, s * 2.0]], [0.05, 0.015], up, [HULL, HULL]);
+
+    /* Tail fins, canted out on the engine block. */
+    S.blade([[-6.1, 0.35, s * 0.8], [-7.9, 0.35, s * 0.85]], [[-9.2, 2.0, s * 2.0], [-9.5, 2.0, s * 2.02]], [0.1, 0.015], [0, 0.85, -0.5 * s], [HULL, DEEP]);
+  }
+
+  /* Gun: a slab housing under the starboard root and a long barrel, alone on that side. */
+  const box = (x: number, z: number, y: number, w: number, h: number): P3[] => [
+    [x, y + h, z - w], [x, y + h, z + w], [x, y - h, z + w], [x, y - h, z - w],
+  ];
+  S.loft([box(1.5, 1.55, -0.2, 0.12, 0.1), box(0.6, 1.55, -0.18, 0.27, 0.24), box(-3.2, 1.5, -0.18, 0.3, 0.27), box(-4.2, 1.3, -0.1, 0.1, 0.1)], (i) => (i === 1 ? PALE : HULL));
+  S.loft([box(6.3, 1.55, -0.2, 0.1, 0.1), box(0.9, 1.55, -0.2, 0.13, 0.12)], () => PALE);
+  S.loft([box(6.8, 1.55, -0.2, 0.16, 0.14), box(5.9, 1.55, -0.2, 0.17, 0.15)], () => HULL);
+
+  /* Engine: a dark neck, then a six-sided block wider than the hull, with a raked mouth. */
+  const hex = (x: number, w: number, h: number, rake = 0): P3[] => [
+    [x + rake, h, w * 0.55], [x, 0, w], [x + rake * 0.4, -h * 0.8, w * 0.55],
+    [x + rake * 0.4, -h * 0.8, -w * 0.55], [x, 0, -w], [x + rake, h, -w * 0.55],
+  ];
+  S.loft([hex(-4.9, 0.55, 0.38), hex(-5.8, 0.6, 0.4)], () => DARK);
+  S.loft([hex(-5.45, 0.66, 0.42, 0.2), hex(-6.0, 1.0, 0.62, 0.1), hex(-7.6, 1.06, 0.62), hex(-8.4, 0.8, 0.48, -0.35)], (i) => (i === 0 ? DARK : i === 2 ? DARK : HULL));
+  S.loft([hex(-8.35, 0.66, 0.38, -0.35), hex(-8.5, 0.6, 0.34, -0.35)], () => GLOW, GLOW);
+  return S.geometry();
+}
+
 const HULL_V = `
-uniform vec2 uSnap; varying vec2 vUv; varying vec3 vN; varying vec3 vWP;
+uniform vec2 uSnap; attribute float paint; varying vec3 vN; varying vec3 vWP; varying float vPaint;
 void main(){
   vec4 wp = modelMatrix * vec4(position, 1.0);
-  vUv = uv; vWP = wp.xyz; vN = mat3(modelMatrix) * normal;
+  vN = normalize(mat3(modelMatrix) * normal); vWP = wp.xyz; vPaint = paint;
   vec4 p = projectionMatrix * viewMatrix * wp;
   p.xy = floor(p.xy / p.w * uSnap + 0.5) / uSnap * p.w;
   gl_Position = p;
 }`;
+/* One hard key, a weak fill in the palette's deep colour from the other side, a tight glint. */
 const HULL_F = `
-uniform sampler2D uMap; uniform vec3 uTint; uniform float uGloss; uniform vec3 uKey; uniform vec3 uFill; uniform vec3 uAccent; uniform vec3 uAccent2; uniform float uLow; uniform float uHeat; uniform float uSolid; uniform float uInk;
-varying vec2 vUv; varying vec3 vN; varying vec3 vWP;
+uniform vec3 uAccent; uniform vec3 uAccent2; uniform vec3 uFogColor; uniform vec3 uZen; uniform vec3 uKey; uniform vec3 uFill; uniform float uLow; uniform float uInk;
+varying vec3 vN; varying vec3 vWP; varying float vPaint;
 void main(){
   vec3 n = normalize(vN), v = normalize(cameraPosition - vWP);
-  if (!gl_FrontFacing) n = -n;
-  vec3 c = texture2D(uMap, vUv, -2.0).rgb;
-  float flash = clamp(min(c.r, c.b) - c.g, 0.0, 1.0);
-  c = (c - vec3(flash, 0.0, flash) + uAccent * flash) * uTint;
   float key = max(dot(n, uKey), 0.0), fill = max(dot(n, uFill), 0.0);
+  vec3 r = reflect(-v, n);
+  float glint = pow(max(dot(r, uKey), 0.0), 18.0);
+  vec3 base = uAccent; float gloss = 0.25;
+  if (vPaint > 4.5) { base = mix(uAccent2, uAccent, 0.25); }
+  else if (vPaint > 3.5) { gl_FragColor = vec4(mix(uAccent, vec3(1.0, 0.97, 0.9), 0.75), 1.0); return; }
+  else if (vPaint > 2.5) { base = mix(uZen, vec3(0.75, 0.85, 0.9), 0.22 + 0.5 * pow(1.0 - max(dot(n, v), 0.0), 2.0)); gloss = 1.2; }
+  else if (vPaint > 1.5) { base = mix(uFogColor, vec3(0.2), 0.5) * 0.75; gloss = 0.2;
+    // In the print the dark parts stay a field of dots, or the neck would vanish and leave the engine adrift.
+    base = mix(base, vec3(0.55), uInk); }
+  else if (vPaint > 0.5) { base = vec3(0.9, 0.87, 0.8); }
   // Brought down beside the ship, the camera carries a light, or the flanks would sit in the dark.
-  float lit = 0.3 + 0.92 * key + 0.2 * fill + uLow * (0.1 + 0.5 * max(dot(n, v), 0.0));
-  vec3 o = c * lit + uAccent2 * fill * 0.15;
-  o += vec3(1.0, 0.95, 0.86) * pow(max(dot(reflect(-uKey, n), v), 0.0), 20.0) * uGloss;
-  o += uAccent * uHeat * smoothstep(0.7, 1.0, vUv.x);
-  // The halftone print has two tones, so each face there is one of two things: bare where it meets
-  // the light, dots where it turns away. Only painted lines go black, so nothing cuts the ship apart.
-  float face = smoothstep(0.66 + 0.36 * uLow, 0.84 + 0.4 * uLow, lit + 0.2 * fill);
-  float tone = mix(0.43, 0.85, face) * smoothstep(0.05, 0.17, dot(texture2D(uMap, vUv, -2.0).rgb * uTint, vec3(0.33)));
-  o = mix(o, vec3(tone), uInk);
-  gl_FragColor = vec4(o, mix(clamp(0.12 + dot(o, vec3(0.32)), 0.0, 1.0), 1.0, uSolid));
+  vec3 c = base * (0.24 + 0.92 * key + uLow * (0.1 + 0.5 * max(dot(n, v), 0.0))) + mix(base, uAccent2, 0.6) * fill * 0.35 + vec3(1.0, 0.95, 0.86) * glint * gloss;
+  gl_FragColor = vec4(c, 1.0);
 }`;
-
-/** A corner of a cross-section: height, distance out, and how far it is raked ahead of the rest. */
-type Corner = [y: number, z: number, dx?: number];
-interface Cut { x: number; at: Corner[] }
-
-/** Flat panels between a row of cross-sections, nose first, closed at both ends. Each side of the
- *  section gets its own strip of the paint: u runs nose to tail, v is (strip + across) / sides. */
-function panels(cuts: Cut[], mirror = false) {
-  const n = cuts[0].at.length, x0 = cuts[0].x, span = x0 - cuts[cuts.length - 1].x;
-  const pt = (c: Cut, j: number) => { const [y, z, dx = 0] = c.at[j % n]; return new THREE.Vector3(c.x + dx, y, mirror ? -z : z); };
-  const tri: [THREE.Vector3, number, number][] = [];
-  const u = (c: Cut) => (x0 - c.x) / span;
-  for (let i = 0; i < cuts.length - 1; i++) for (let j = 0; j < n; j++) {
-    const a = cuts[i], b = cuts[i + 1], v0 = (j + 0.02) / n, v1 = (j + 0.98) / n;
-    tri.push([pt(a, j), u(a), v0], [pt(b, j), u(b), v0], [pt(a, j + 1), u(a), v1], [pt(b, j), u(b), v0], [pt(b, j + 1), u(b), v1], [pt(a, j + 1), u(a), v1]);
-  }
-  for (const c of [cuts[0], cuts[cuts.length - 1]]) for (let j = 1; j < n - 1; j++) for (const q of [0, j, j + 1]) tri.push([pt(c, q), u(c), 0.5 / n]);
-  return faceted(tri);
-}
-
-/** A blade: a thin diamond section from root to tip. u runs leading to trailing edge, v root to tip. */
-interface Rib { lead: number; trail: number; y: number; z: number; thick: number }
-function blade(ribs: Rib[], up: [number, number] = [1, 0]) {
-  const tri: [THREE.Vector3, number, number][] = [];
-  const row = (r: Rib) => [[0, 0], [0.32, 1], [1, 0], [0.32, -1], [0, 0]].map(([c, t]) =>
-    [new THREE.Vector3(r.lead + (r.trail - r.lead) * c, r.y + t * r.thick * up[0], r.z + t * r.thick * up[1]), c] as const);
-  ribs.slice(1).forEach((r, i) => {
-    const a = row(ribs[i]), b = row(r), va = i / (ribs.length - 1), vb = (i + 1) / (ribs.length - 1);
-    for (let j = 0; j < 4; j++) for (const [q, v] of [[a[j], va], [b[j], vb], [a[j + 1], va], [b[j], vb], [b[j + 1], vb], [a[j + 1], va]] as const) tri.push([q[0], q[1], v]);
-  });
-  return faceted(tri);
-}
-
-/** Flat-shaded triangles, each turned to face away from the middle of its piece. */
-function faceted(tri: [THREE.Vector3, number, number][]) {
-  const mid = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), c = new THREE.Vector3();
-  tri.forEach(([p]) => mid.add(p));
-  mid.divideScalar(tri.length);
-  const pos: number[] = [], uv: number[] = [];
-  for (let i = 0; i < tri.length; i += 3) {
-    const a = tri[i];
-    let b = tri[i + 1], d = tri[i + 2];
-    const n = e1.subVectors(b[0], a[0]).cross(e2.subVectors(d[0], a[0]));
-    if (n.lengthSq() < 1e-10) continue;
-    // Long pieces: measure from the middle at this triangle's own station, not from the far centre.
-    c.copy(a[0]).add(b[0]).add(d[0]).divideScalar(3).sub(mid);
-    c.x *= 0.15;
-    if (n.dot(c) < 0) [b, d] = [d, b];
-    for (const [p, u, v] of [a, b, d]) { pos.push(p.x, p.y, p.z); uv.push(u, v); }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-  g.computeVertexNormals();
-  return g;
-}
-
-/** How much of its width the body keeps, engines and all, and how far the needle is drawn out. */
-const LEAN = 0.84, NEEDLE = 1.3;
-const BODY = 2.2, SPAN = 8.4;
-/** Narrow a piece across: the body draws in and the wings stretch to meet it, so the span and the whole side view stay. */
-function lean(g: THREE.BufferGeometry) {
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), z = p.getZ(i), a = Math.abs(z);
-    p.setZ(i, Math.sign(z) * (a < BODY ? a * LEAN : BODY * LEAN + ((a - BODY) * (SPAN - BODY * LEAN)) / (SPAN - BODY)));
-    if (x > 5) p.setX(i, 5 + (x - 5) * NEEDLE);
-  }
-  g.computeVertexNormals();
-  return g;
-}
-
-/** Paint. HULL and SHADE are the accent, full and darkened, and TRIM a light edge of it; MARK is the pale of the markings. */
-const HULL = "#ff00ff", SHADE = "#980098", TRIM = "#ff60ff", MARK = "#ddd8cc", DARK = "#33383f", INK = "#15171b";
 
 const STAR_V = `
 uniform float uTime; uniform float uInk; attribute float lum; varying float vL;
@@ -159,15 +215,14 @@ void main(){
    way back, widened on screen so none is ever thinner than a pixel. They redraw on the site's 80 ms beat. */
 const TRAIL_V = `
 uniform float uTime; uniform float uBurn; uniform float uInk; uniform vec2 uPort;
-attribute vec4 line; attribute vec2 lane; varying float vS; varying float vSeed;
-vec3 path(float s, float len){ return vec3(-lane.y - s * len, line.xy * (1.0 + 7.0 * s * s)); }
+attribute vec4 line; attribute float from; varying float vS; varying float vSeed;
+vec3 path(float s, float len){ return vec3(-from - s * len, line.xy * (1.0 + 7.0 * s * s)); }
 void main(){
-  // position: how far along the line, which side of it, and its seed. line: offset, length, width. lane: engine, start.
+  // position: how far along the line, which side of it, and its seed. line: offset, length, width. from: where it starts.
   float s = position.x, seed = position.z, beat = floor(uTime * 12.5);
   float len = line.z * (0.86 + 0.28 * fract(sin(beat * 12.98 + seed * 78.2) * 437.5)) * (1.0 + uBurn * 0.7);
   mat4 m = projectionMatrix * modelViewMatrix;
-  vec3 at = vec3(0.0, 0.0, lane.x);
-  vec4 p = m * vec4(path(s, len) + at, 1.0), q = m * vec4(path(s + 0.03, len) + at, 1.0);
+  vec4 p = m * vec4(path(s, len), 1.0), q = m * vec4(path(s + 0.03, len), 1.0);
   vec2 d = normalize((q.xy / q.w - p.xy / p.w) * uPort + 1e-5);
   float w = line.w * (1.0 + uBurn * 0.6) * pow(1.0 - s, 1.2) * smoothstep(-0.05, 0.04, s);
   float px = max(w * projectionMatrix[1][1] / p.w * uPort.y, uInk > 0.5 ? 2.6 : 1.0);
@@ -235,225 +290,50 @@ export function buildSortie(k: PsxKit): SceneDef {
   stars.frustumCulled = false;
   scene.add(stars);
 
-  /* ---- paint ---- */
-  const canvas = (w: number, h: number, paint: (g: CanvasRenderingContext2D) => void) => {
-    const c = document.createElement("canvas");
-    c.width = w;
-    c.height = h;
-    const g = c.getContext("2d")!;
-    paint(g);
-    const t = new THREE.CanvasTexture(c);
-    t.flipY = false;
-    t.magFilter = THREE.NearestFilter;
-    t.minFilter = THREE.LinearMipmapLinearFilter;
-    t.anisotropy = 4;
-    return t;
-  };
-  /** Light caught along the edge between two panels. */
-  const edges = (g: CanvasRenderingContext2D, w: number, h: number, n: number) => {
-    g.fillStyle = TRIM;
-    for (let j = 0; j <= n; j++) g.fillRect(0, (j * h) / n - 1.5, w, 3);
-  };
-  const poly = (g: CanvasRenderingContext2D, colour: string, pts: [number, number][]) => {
-    g.fillStyle = colour;
-    g.beginPath();
-    pts.forEach(([x, y]) => g.lineTo(x, y));
-    g.fill();
-  };
-  /** Hard one-tone marks, each [colour, x, y, width, height]. */
-  const marks = (g: CanvasRenderingContext2D, list: [string, number, number, number, number][]) => {
-    for (const [c, x, y, w, h] of list) { g.fillStyle = c; g.fillRect(x, y, w, h); }
-  };
-  // Six strips, one a panel: upper and lower starboard, belly, lower and upper port, spine.
-  const W = 512, S = 40;
-  const hullMap = canvas(W, S * 6, (g) => {
-    [HULL, SHADE, DARK, SHADE, HULL, HULL].forEach((c, j) => marks(g, [[c, 0, j * S, W, S]]));
-    edges(g, W, S * 6, 6);
-    // A pale tip and band on the needle, an anti-glare panel ahead of the glass, two raked flashes behind it.
-    marks(g, [[MARK, 0, 0, 20, S * 6], [MARK, 84, 0, 18, S * 6], [INK, 102, 5 * S, 88, S]]);
-    for (const j of [0, 1, 3, 4]) for (const [x, w] of [[132, 22], [164, 10]]) {
-      const d = j === 0 || j === 3 ? 26 : -26, x1 = j === 0 || j === 3 ? x : x + 26;
-      poly(g, MARK, [[x1, j * S], [x1 + w, j * S], [x1 + w + d, (j + 1) * S], [x1 + d, (j + 1) * S]]);
-    }
-    for (const x of [220, 300, 396]) marks(g, [[INK, x, 0, 5, S * 6]]);
-  });
-  const podMap = canvas(256, 192, (g) => {
-    [HULL, HULL, SHADE, DARK, SHADE, HULL].forEach((c, j) => marks(g, [[c, 0, j * 32, 256, 32]]));
-    edges(g, 256, 192, 6);
-    // A pale lip on the intake, panel lines, louvres on top, and a dark collar behind a pale band.
-    marks(g, [[MARK, 0, 0, 9, 192], [INK, 62, 0, 4, 192], [INK, 124, 0, 4, 192], [MARK, 172, 0, 9, 192], [DARK, 184, 0, 72, 192]]);
-    for (const x of [82, 94, 106]) marks(g, [[INK, x, 164, 5, 24]]);
-  });
-  /** u leading to trailing edge, v root to tip. The ridge runs down u = 41. */
-  const wingMap = canvas(128, 256, (g) => {
-    marks(g, [[HULL, 0, 0, 41, 256], [SHADE, 41, 0, 87, 256]]);
-    poly(g, MARK, [[0, 160], [128, 128], [128, 146], [0, 178]]);
-    poly(g, MARK, [[0, 192], [128, 160], [128, 256], [0, 256]]);
-    // Panel lines, the flap, a pale leading edge and a small square mark.
-    marks(g, [[INK, 84, 70, 44, 6], [INK, 84, 70, 6, 66], [INK, 0, 108, 84, 5], [MARK, 0, 0, 7, 256], [MARK, 56, 76, 20, 12]]);
-  });
-  /** The deck over the shoulders, strip by strip: beside the spine, over the engine, down to the wing, then the unseen underside. */
-  const deckMap = canvas(256, 160, (g) => {
-    [HULL, HULL, HULL, SHADE, SHADE].forEach((c, j) => marks(g, [[c, 0, j * 32, 256, 32]]));
-    marks(g, [[TRIM, 0, 31, 256, 2], [INK, 146, 0, 7, 64], [MARK, 226, 0, 10, 64]]);
-    for (const x of [72, 90, 108]) marks(g, [[INK, x, 8, 8, 18]]);
-  });
-  const finMap = canvas(64, 128, (g) => {
-    marks(g, [[HULL, 0, 0, 21, 128], [SHADE, 21, 0, 43, 128]]);
-    poly(g, MARK, [[0, 72], [64, 56], [64, 96], [0, 112]]);
-    marks(g, [[INK, 44, 0, 4, 56], [MARK, 0, 0, 4, 128]]);
-  });
-  const metalMap = canvas(64, 64, (g) => {
-    g.fillStyle = "#cfd0d0";
-    g.fillRect(0, 0, 64, 64);
-    g.fillStyle = "rgba(20,18,16,.45)";
-    for (const x of [14, 32, 50]) g.fillRect(x, 0, 2, 64);
-  });
-
-  const accentMap = canvas(4, 4, (g) => { g.fillStyle = HULL; g.fillRect(0, 0, 4, 4); });
-
-  const uKey = { value: new THREE.Vector3(0.25, 0.72, -0.65).normalize() };
-  const uFill = { value: new THREE.Vector3(-0.5, 0.25, 0.85).normalize() };
   /** 0 from above, 1 once dragged down level with the ship. */
   const low = { value: 0 };
-  const skin = (map: THREE.Texture, tint: string, gloss: number, heat = 0, side: THREE.Side = THREE.FrontSide) =>
-    new THREE.ShaderMaterial({
-      vertexShader: HULL_V, fragmentShader: HULL_F, side,
-      uniforms: { uSnap: U.uSnap, uMap: { value: map }, uTint: { value: new THREE.Color(tint) }, uGloss: { value: gloss }, uHeat: { value: heat }, uSolid: { value: 1 }, uInk: U.uInk, uKey, uFill, uLow: low, uAccent: U.uAccent, uAccent2: U.uAccent2 },
-    });
-  const mHull = skin(hullMap, "#ffffff", 0.35);
-  const mPod = skin(podMap, "#ffffff", 0.35);
-  const mWing = skin(wingMap, "#ffffff", 0.3);
-  const mDeck = skin(deckMap, "#ffffff", 0.3, 0, THREE.DoubleSide);
-  const mFin = skin(finMap, "#ffffff", 0.3);
-  const mSteel = skin(metalMap, "#7d8289", 0.5);
-  const mPale = skin(accentMap, "#ffffff", 0.3);
-  const mDark = skin(metalMap, "#2f333a", 0.25);
-  const mSoot = skin(metalMap, "#0d0e11", 0);
-  const mBell = skin(metalMap, "#4a4b50", 0.4, 0.8, THREE.DoubleSide);
-  const mHot = new THREE.MeshBasicMaterial({ color: "#fff1dc" });
-  const mGlass = skin(k.tex.tPlain, "#4c7f96", 1.8);
-  mGlass.uniforms.uSolid.value = 0;
-  mGlass.transparent = true;
-  mGlass.depthWrite = false;
-  const mSuit = skin(metalMap, "#e0a04a", 0.1);
-
-  /* ---- the ship: nose along +x, fifteen metres long ---- */
+  const hull = new THREE.ShaderMaterial({
+    vertexShader: HULL_V, fragmentShader: HULL_F,
+    uniforms: {
+      uSnap: U.uSnap, uAccent: U.uAccent, uAccent2: U.uAccent2, uFogColor: U.uFogColor, uZen: U.uZen,
+      uKey: { value: new THREE.Vector3(0.25, 0.72, -0.65).normalize() },
+      uFill: { value: new THREE.Vector3(-0.5, 0.25, 0.85).normalize() },
+      uLow: low, uInk: U.uInk,
+    },
+  });
   const ship = new THREE.Group();
+  ship.add(new THREE.Mesh(buildShip(), hull));
   scene.add(ship);
-  const body = new THREE.Group();
-  body.position.x = -1.4;
-  ship.add(body);
-  const parts = new Map<THREE.Material, THREE.BufferGeometry[]>();
-  const part = (g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0) => {
-    const f = g.index ? g.toNonIndexed() : g;
-    f.translate(x, y, z);
-    parts.set(m, [...(parts.get(m) ?? []), lean(f)]);
-  };
-  /** A six-sided section: flat top `t` wide at `top`, widest `w` at `chine`, flat belly `b` wide at `low`. */
-  const hex = (x: number, top: number, t: number, chine: number, w: number, low: number, b: number): Cut =>
-    ({ x, at: [[top, t], [chine, w], [low, b], [low, -b], [chine, -w], [top, -t]] });
 
-  part(panels([
-    hex(8.6, -0.16, 0.01, -0.17, 0.02, -0.18, 0.01),
-    hex(6.4, 0.1, 0.07, -0.14, 0.36, -0.28, 0.12),
-    hex(4.3, 0.34, 0.2, -0.1, 0.68, -0.46, 0.26),
-    hex(1.8, 0.6, 0.34, -0.04, 1.0, -0.6, 0.44),
-    hex(-1.4, 0.72, 0.42, 0, 1.12, -0.66, 0.55),
-    hex(-4.9, 0.5, 0.4, 0, 0.95, -0.5, 0.5),
-  ]), mHull);
-  // Spine: a ridge from the back of the cockpit down between the engines.
-  part(panels([
-    { x: 1.0, at: [[1.22, 0], [0.5, 0.34], [0.5, -0.34]] },
-    { x: -1.6, at: [[1.16, 0], [0.6, 0.36], [0.6, -0.36]] },
-    { x: -5.2, at: [[0.62, 0], [0.4, 0.2], [0.4, -0.2]] },
-  ]), mPale);
-
-  // Cockpit: a cut-glass wedge with the pilot under it.
-  part(new THREE.SphereGeometry(0.21, 8, 6), mSuit, 2.35, 0.86, 0);
-  part(new THREE.BoxGeometry(0.1, 0.12, 0.28), mSoot, 2.54, 0.88, 0);
-  part(new THREE.BoxGeometry(0.5, 0.4, 0.5), mDark, 2.2, 0.55, 0);
-  part(new THREE.BoxGeometry(0.16, 0.8, 0.4), mDark, 1.86, 0.78, 0);
-  const pane = (x: number, top: number, t: number, base: number, w: number): Cut => ({ x, at: [[top, t], [base, w], [base, -w], [top, -t]] });
-  const glass = new THREE.Mesh(lean(panels([pane(4.5, 0.34, 0.04, 0.3, 0.12), pane(3.1, 0.98, 0.16, 0.4, 0.38), pane(2.0, 1.24, 0.17, 0.5, 0.44), pane(0.9, 1.2, 0.06, 0.6, 0.36)])), mGlass);
-  glass.renderOrder = 3;
-  body.add(glass);
-  for (const [x, top, t, base, w] of [[3.1, 0.98, 0.16, 0.4, 0.38], [2.0, 1.24, 0.17, 0.5, 0.44]])
-    part(panels([pane(x + 0.05, top + 0.03, t + 0.02, base, w + 0.03), pane(x - 0.05, top + 0.03, t + 0.02, base, w + 0.03)]), mDark);
-
-  for (const m of [false, true]) {
-    const s = m ? -1 : 1;
-    // Shoulder: a raked intake running back into an engine bigger round than the fuselage.
-    const pod = (x: number, top: number, low: number, inn: number, out: number, rake = 0): Cut => {
-      const mid = (top + low) / 2, c = 0.26 * (out - inn);
-      return { x, at: [[top, out - c, rake], [mid + 0.06, out, rake * 0.4], [low, out - c * 1.3, -rake], [low, inn + c, -rake], [mid, inn, rake * 0.2], [top, inn + c * 0.6, rake]] };
-    };
-    part(panels([pod(1.5, 0.46, -0.56, 0.84, 1.92, 0.5), pod(-0.6, 0.62, -0.74, 0.7, 2.14), pod(-3.2, 0.74, -0.8, 0.5, 2.2), pod(-5.1, 0.6, -0.64, 0.62, 2.0)], m), mPod);
-    part(panels([pod(1.56, 0.36, -0.46, 0.94, 1.8, 0.45), pod(1.2, 0.36, -0.46, 0.94, 1.8, 0.45)], m), mSoot);
-    // Six-sided bell, scorched to the lip.
-    const bell = (x: number, q: number): Cut => ({ x, at: [0, 1, 2, 3, 4, 5].map((i): Corner => [-0.02 + Math.cos((i / 6) * Math.PI * 2) * q, 1.31 + Math.sin((i / 6) * Math.PI * 2) * q]) });
-    part(panels([bell(-5.0, 0.56), bell(-5.5, 0.52), bell(-6.5, 0.76)], m), mBell);
-    part(panels([bell(-6.51, 0.6), bell(-6.53, 0.6)], m), mHot);
-
-    // Deck: one skin from the spine over the engine and down onto the wing, so body and wings read as a single piece.
-    const deck = (x: number, top: number, crown: number, wing: number, z: number, dx: number): Cut =>
-      ({ x, at: [[top, 0.2], [top + 0.02, crown], [wing + 0.42, 2.3, dx * 0.4], [wing, z, dx], [wing - 0.12, 0.2]] });
-    part(panels([deck(0.75, 0.62, 1.3, 0.0, 3.3, 0.1), deck(-0.9, 0.82, 1.35, 0.02, 3.7, 0.1), deck(-3.2, 0.84, 1.35, 0.0, 3.3, 0.5), deck(-4.9, 0.68, 1.3, 0.05, 2.3, 0.5)], m), mDeck);
-
-    // Wing: a broad blade swept forward to draw level with the cockpit, drooping to a point.
-    part(blade([
-      { lead: 1.3, trail: -4.7, y: -0.02, z: s * 1.8, thick: 0.17 },
-      { lead: 1.2, trail: -3.1, y: -0.2, z: s * 3.7, thick: 0.11 },
-      { lead: 2.7, trail: 0.0, y: -0.58, z: s * 6.3, thick: 0.06 },
-      { lead: 4.9, trail: 4.4, y: -0.92, z: s * 8.4, thick: 0.015 },
-    ]), mWing);
-    // Canards; the port one in the hull colour, the other bare metal.
-    part(blade([{ lead: 5.0, trail: 3.5, y: -0.06, z: s * 0.55, thick: 0.05 }, { lead: 3.7, trail: 3.05, y: 0.12, z: s * 2.25, thick: 0.015 }]), m ? mPale : mSteel);
-    // Fins canted out, and a pair of strakes under the engines.
-    part(blade([{ lead: -2.3, trail: -5.3, y: 0.55, z: s * 1.55, thick: 0.09 }, { lead: -4.3, trail: -6.0, y: 1.9, z: s * 2.15, thick: 0.06 }, { lead: -5.7, trail: -6.5, y: 2.95, z: s * 2.6, thick: 0.02 }], [-s * 0.41 * s, s * 0.91]), mFin);
-    part(blade([{ lead: -3.0, trail: -5.2, y: -0.6, z: s * 1.7, thick: 0.05 }, { lead: -4.6, trail: -5.6, y: -1.4, z: s * 2.2, thick: 0.015 }], [0.5, s * 0.86]), mDark);
-
-    // A long gun under each shoulder, and two missiles on each wing.
-    const bar = (x: number, h: number, w: number): Cut => ({ x, at: [[h, w], [-h, w], [-h, -w], [h, -w]] });
-    part(panels([bar(1.5, 0.05, 0.05), bar(1.3, 0.17, 0.14), bar(-1.4, 0.2, 0.17), bar(-1.9, 0.05, 0.08)]), mDark, 1.2, -0.78, s * 1.32);
-    part(panels([bar(1.5, 0.055, 0.055), bar(0, 0.055, 0.055)]), mSteel, 4.1, -0.78, s * 1.32);
-    part(panels([bar(0.2, 0.1, 0.1), bar(-0.25, 0.1, 0.1)]), mSoot, 5.5, -0.78, s * 1.32);
-    for (const [x, y, z] of [[0.95, -0.52, 3.6], [1.75, -0.74, 5.1]]) {
-      part(panels([bar(1.75, 0.01, 0.01), bar(1.2, 0.12, 0.12), bar(-1.1, 0.12, 0.12), bar(-1.3, 0.06, 0.06)]), mPod, x, y, s * z);
-      part(blade([{ lead: -0.6, trail: -1.25, y: 0, z: -0.42, thick: 0.02 }, { lead: -0.5, trail: -1.25, y: 0, z: 0.42, thick: 0.02 }]), mDark, x, y, s * z);
-      part(new THREE.BoxGeometry(0.9, 0.3, 0.06), mDark, x - 0.2, y + 0.2, s * z);
-    }
-  }
-  for (const [m, list] of parts) body.add(new THREE.Mesh(mergeGeometries(list)!, m));
-
-  /* Exhaust: a sheaf of drawn lines behind each engine. Each line is [height, side, length, width, start]. */
+  /* Exhaust: a sheaf of drawn lines behind the engine, mirrored left and right. Each line is [height, side, length, width, start]. */
   const burn = { value: 0 }, port = { value: new THREE.Vector2(320, 180) };
   const LINES = [
     [0, 0, 30, 0.09, 0], [0.2, 0.22, 26, 0.055, 0], [-0.21, 0.42, 21, 0.055, 0], [0.4, 0.62, 16, 0.05, 0], [-0.42, -0.22, 18, 0.05, 0.5],
   ];
-  const tPos: number[] = [], tLine: number[] = [], tLane: number[] = [], tIdx: number[] = [];
+  const tPos: number[] = [], tLine: number[] = [], tFrom: number[] = [], tIdx: number[] = [];
   const STEPS = 20;
   for (const e of [-1, 1]) LINES.forEach(([y, z, len, w, from], i) => {
+    if (e < 0 && z === 0) return;
     const n = tPos.length / 3, seed = (i * 0.37 + (e > 0 ? 0.19 : 0)) % 1;
     for (let k = 0; k <= STEPS; k++) for (const side of [-1, 1]) {
       tPos.push(k / STEPS, side, seed);
       tLine.push(y, z * e, len, w);
-      tLane.push(e * 1.31 * LEAN, from);
+      tFrom.push(from);
       if (k < STEPS && side < 0) tIdx.push(n + k * 2, n + k * 2 + 1, n + k * 2 + 2, n + k * 2 + 1, n + k * 2 + 3, n + k * 2 + 2);
     }
   });
   const trailGeo = new THREE.BufferGeometry();
   trailGeo.setAttribute("position", new THREE.Float32BufferAttribute(tPos, 3));
   trailGeo.setAttribute("line", new THREE.Float32BufferAttribute(tLine, 4));
-  trailGeo.setAttribute("lane", new THREE.Float32BufferAttribute(tLane, 2));
+  trailGeo.setAttribute("from", new THREE.Float32BufferAttribute(tFrom, 1));
   trailGeo.setIndex(tIdx);
   const trail = new THREE.Mesh(trailGeo, new THREE.ShaderMaterial({
     side: THREE.DoubleSide, uniforms: { uAccent: U.uAccent, uTime: U.uTime, uBurn: burn, uInk: U.uInk, uPort: port },
     vertexShader: TRAIL_V, fragmentShader: TRAIL_F,
   }));
-  trail.position.set(-6.5, -0.02, 0);
+  trail.position.set(-8.6, -0.02, 0);
   trail.frustumCulled = false;
-  body.add(trail);
+  ship.add(trail);
 
   /* Dust going by in three layers. All of it moves at one speed, so depth alone sets how fast each
      layer crosses the frame. The near layer passes between the ship and the lens, clear of the hull. */
@@ -495,10 +375,10 @@ export function buildSortie(k: PsxKit): SceneDef {
 
   return {
     scene, cam, fog: [80, 300], fov: [46, 60], limits: { pitch: [-1.2, 0.55], zoom: [0.6, 2.6] },
-    labels: [{ name: "Sortie", sub: "single seat", at: (v) => { v.set(-1.5, 2, 0); body.localToWorld(v); } }],
+    labels: [{ name: "Sortie", sub: "single seat", at: (v) => { v.set(-1.5, 2, 0); ship.localToWorld(v); } }],
     eggs: [
-      { id: "sortie-roll", r: 46, at: (v) => { v.set(2.4, 0.9, 0); body.localToWorld(v); }, fire: (t) => { if (t - tRoll > 1.7) tRoll = t; } },
-      { id: "sortie-burn", r: 66, at: (v) => { v.set(-6.4, 0, 0); body.localToWorld(v); }, fire: (t) => { flown += surge(t - tBurn); tBurn = t; } },
+      { id: "sortie-roll", r: 46, at: (v) => { v.set(-1, 0.8, 0); ship.localToWorld(v); }, fire: (t) => { if (t - tRoll > 1.7) tRoll = t; } },
+      { id: "sortie-burn", r: 40, at: (v) => { v.set(-8, 0, 0); ship.localToWorld(v); }, fire: (t) => { flown += surge(t - tBurn); tBurn = t; } },
     ],
     update(t) {
       // The clock starts at 18 and stands there under reduced motion, so that instant is the composed frame.
@@ -514,7 +394,7 @@ export function buildSortie(k: PsxKit): SceneDef {
 
       // Camera: high on the port quarter, drifting round it a few degrees either way.
       const az = (142 + 7 * Math.sin(c * 0.08) + view.px * 9) * D + view.yaw;
-      const el = (52 + 4 * Math.sin(c * 0.057) - view.py * 6) * D, r = 24.4 + 1.2 * Math.sin(c * 0.071);
+      const el = (52 + 4 * Math.sin(c * 0.057) - view.py * 6) * D, r = 23 + 1.2 * Math.sin(c * 0.071);
       cam.position.set(Math.cos(az) * Math.cos(el) * r, Math.sin(el) * r, Math.sin(az) * Math.cos(el) * r);
       cam.lookAt(PIVOT);
       k.orbit(cam, PIVOT);
