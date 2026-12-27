@@ -3,6 +3,7 @@ import { ArrowUpRight, GitBranch, MessageSquare, Star } from "lucide-react";
 import RepoPreview from "@/components/RepoPreview";
 import { timeAgo, useShowcase, type ShowcaseRepo } from "@/lib/showcase";
 import PageHead from "../components/PageHead";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 const RepoMeta = ({ repo }: { repo: ShowcaseRepo }) => (
   <p className="repo-card__meta">
@@ -52,7 +53,6 @@ const RepoCard = ({ repo, index, featured }: RepoCardProps) => (
   <article
     id={`repo-${repo.name}`}
     className={`repo-card${featured ? " repo-card--featured" : ""}`}
-    style={{ animationDelay: `${index * 80}ms` }}
   >
     <div className="repo-card__preview">
       <RepoPreview repo={repo} />
@@ -76,11 +76,12 @@ const RepoCard = ({ repo, index, featured }: RepoCardProps) => (
 );
 
 const Projects = () => {
+  usePageTitle("Software");
   const { data, isPending, error } = useShowcase();
   const [lead, ...rest] = data?.repos ?? [];
 
   return (
-    <div className="page-shell page-shell--wide animate-fade-in">
+    <div className="page-shell page-shell--wide">
       <PageHead
         no="02"
         page="software"

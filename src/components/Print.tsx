@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { stillUrl, type SheetMeta } from "@/hero/sheets";
 import { useHalftone } from "@/theme/accent";
 
@@ -15,15 +15,25 @@ const PLACES: Record<PageId, string> = { software: "yard", writings: "stacks", a
  * A page's own place (src/hero/places), photographed into public/prints/pages (dots) and
  * public/posters/pages (full colour).
  * `tall` prefers the upright picture; phones and page heads get the wide one.
+ * `lazy` waits to fetch it until it is nearly on screen.
  */
-export const PagePrint = ({ page, tall = false }: { page: PageId; tall?: boolean }) => {
+export const PagePrint = ({ page, tall = false, lazy = false }: { page: PageId; tall?: boolean; lazy?: boolean }) => {
   const dir = useHalftone() ? "prints" : "posters";
+  const ref = useRef<HTMLSpanElement>(null);
+  const [near, setNear] = useState(!lazy);
+  useEffect(() => {
+    if (near || !ref.current) return;
+    const seen = new IntersectionObserver(([entry]) => entry.isIntersecting && setNear(true), { rootMargin: "300px 0px" });
+    seen.observe(ref.current);
+    return () => seen.disconnect();
+  }, [near]);
   const src = (frame: string) => `url(/${dir}/pages/${PLACES[page]}-${frame}.webp)`;
   return (
     <span
+      ref={ref}
       className="print print--page"
       aria-hidden="true"
-      style={{ "--wide": src("wide"), "--upright": src(tall ? "tall" : "wide"), "--at": tall ? "50% 0" : "50% 50%" } as CSSProperties}
+      style={{ ...(near && { "--wide": src("wide"), "--upright": src(tall ? "tall" : "wide") }), "--at": tall ? "50% 0" : "50% 50%" } as CSSProperties}
     />
   );
 };

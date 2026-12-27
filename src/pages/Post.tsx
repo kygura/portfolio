@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams, Link, Navigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import ReactMarkdown from "react-markdown";
@@ -9,6 +9,7 @@ import PostImage from "../components/PostImage";
 import Alert from "../components/Alert";
 import PostToc from "../components/PostToc";
 import TranslateMenu from "../components/TranslateMenu";
+import { usePageTitle } from "../hooks/usePageTitle";
 import { usePostTranslation } from "../hooks/usePostTranslation";
 import { isRtl, langAttribute } from "../lib/languages";
 import { buildEdges, neighboursOf, toMapPosts } from "../../content/meaning-map";
@@ -60,10 +61,27 @@ const alertTypes: Record<AlertType, AlertType> = {
   CAUTION: "CAUTION",
 };
 
+/** Most essays arrive well inside this, and a notice that only flashes by reads as a glitch. */
+const NOTICE_DELAY = 400;
+
+const Loading = () => {
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLate(true), NOTICE_DELAY);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return (
+    <div className="page-shell page-shell--narrow min-h-screen" role="status">
+      {late && <div className="notice">Loading post...</div>}
+    </div>
+  );
+};
+
 const Post = () => {
   const { slug } = useParams();
   const { post, loading, error } = useMarkdownPost(slug);
   const { posts, clusters } = useMarkdownPosts();
+  usePageTitle(posts.find((p) => p.slug === slug)?.title ?? "Writings");
   const articleRef = useRef<HTMLElement>(null);
   // ?lang=es keeps a translated view shareable and survives a reload.
   const [searchParams, setSearchParams] = useSearchParams();
@@ -80,18 +98,12 @@ const Post = () => {
     );
 
   if (loading) {
-    return (
-      <div className="page-shell page-shell--narrow animate-fade-in">
-        <div className="notice">
-          Loading post...
-        </div>
-      </div>
-    );
+    return <Loading />;
   }
 
   if (error) {
     return (
-      <div className="page-shell page-shell--narrow animate-fade-in">
+      <div className="page-shell page-shell--narrow">
         <div className="notice notice--error">
           {error}
         </div>
@@ -106,7 +118,11 @@ const Post = () => {
       replace />;
   }
 
-  const entry = posts.find((p) => p.slug === post.slug) ?? null;
+  const at = posts.findIndex((p) => p.slug === post.slug);
+  const entry = posts[at] ?? null;
+  // The essays before and after this one, in the order Writings lists them.
+  const previous = at > 0 ? posts[at - 1] : null;
+  const next = at >= 0 ? (posts[at + 1] ?? null) : null;
   const cluster = clusters.find((c) => c.id === entry?.cluster) ?? null;
   // Essays that share a topic with this one, the closest first.
   const linkedPosts = neighboursOf(post.slug, buildEdges(toMapPosts(posts)))
@@ -123,7 +139,7 @@ const Post = () => {
   const dir = translated && lang && isRtl(lang) ? "rtl" : undefined;
 
   return (
-    <div className="page-shell page-shell--narrow animate-fade-in">
+    <div className="page-shell page-shell--narrow">
       <header className="post-head">
         <div className="post-head__bar">
           <Link to="/writings" className="post-head__back">
@@ -316,6 +332,22 @@ const Post = () => {
         </nav>
       )}
 
+      {(previous || next) && (
+        <nav className="post-steps" aria-label="Previous and next essay">
+          {next && (
+            <Link to={`/writings/${next.slug}`} rel="next" className="post-step post-step--next">
+              <span className="post-step__label">Next essay</span>
+              <span className="post-step__title">{next.title}</span>
+            </Link>
+          )}
+          {previous && (
+            <Link to={`/writings/${previous.slug}`} rel="prev" className="post-step">
+              <span className="post-step__label">Previous essay</span>
+              <span className="post-step__title">{previous.title}</span>
+            </Link>
+          )}
+        </nav>
+      )}
     </div>
   );
 };

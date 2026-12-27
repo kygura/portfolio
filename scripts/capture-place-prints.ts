@@ -14,6 +14,7 @@ import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import sharp from "sharp";
+import { savePrint } from "./print-webp.ts";
 import { PS1_PIXEL } from "../src/hero/engine/ps1-pass.ts";
 
 const require = createRequire(import.meta.url);
@@ -54,10 +55,7 @@ async function main() {
     // The paper is full red and the ink nearly none, so the red channel, inverted, is the
     // alpha; the ink's last trace of red (11 of 255) is scaled out so black prints solid.
     const ink = await sharp(shot).extractChannel("red").negate().linear(255 / 244, 0).png().toBuffer();
-    await sharp({ create: { width: width * SCALE, height: height * SCALE, channels: 3, background: "#000" } })
-      .joinChannel(ink)
-      .webp({ quality: 60, alphaQuality: 60, effort: 6 })
-      .toFile(file);
+    await savePrint(ink, file);
     console.log(path.relative(process.cwd(), file));
     await page.close();
   }

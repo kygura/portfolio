@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { ACCENTS, EGGS_KEY, readStored, useAccent, useHalftone, writeStored } from "@/theme/accent";
 import { SHEETS } from "./sheets";
 import type { HeroEngine } from "./engine/hero-engine";
@@ -30,7 +30,7 @@ const readFound = (): string[] => {
 export const reduceQuery = () =>
   typeof window.matchMedia === "function" ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
-export function useHeroStage(sheet: number) {
+export function useHeroStage(sheet: number, covered: RefObject<boolean>) {
   const accent = useAccent();
   const duotone = useHalftone();
   const [noGl, setNoGl] = useState(false);
@@ -77,6 +77,7 @@ export function useHeroStage(sheet: number) {
           initial,
           load: registry.loadBuilder,
           onShown: setShown,
+          covered: () => Boolean(covered.current),
           motion: live.current.motion,
           psx: true,
           duotone: live.current.duotone,
@@ -108,7 +109,7 @@ export function useHeroStage(sheet: number) {
       engine?.dispose();
       engineRef.current = null;
     };
-  }, [needsEngine]);
+  }, [needsEngine, covered]);
 
   // Glyph field: plain 2D canvas, built eagerly so switching to it is instant.
   useEffect(() => {

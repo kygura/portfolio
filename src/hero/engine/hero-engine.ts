@@ -43,6 +43,8 @@ export interface HeroEngineOptions {
   load: (id: (typeof SHEETS)[number]["id"]) => Promise<SceneBuilder>;
   /** A sheet's first frame has been drawn (after a switch, or on start). */
   onShown?: (sheet: number) => void;
+  /** Whether a still hides the canvas: a new scene then starts at once instead of dissolving from the old one. */
+  covered?: () => boolean;
   motion: boolean;
   psx: boolean;
   duotone: boolean;
@@ -407,6 +409,8 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
       return;
     }
     lastDraw = now;
+    // First frame of a new scene, with its still already up: nothing of the old one left to dissolve from.
+    if (announce >= 0 && o.covered?.()) mixT = 1;
     // Frames arriving under ~40 a second for a while: a clean scene gives up some resolution.
     if (!duo && sc0.clean && !softOn(sc0) && ratioStep < CLEAN_RATIO.length - 1 && gap < 250) {
       slow = gap > 25 ? slow + 1 : Math.max(0, slow - 1);

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { ArrowUpRight } from "lucide-react";
 import CodeWindow from "@/components/CodeWindow";
 import { displayHost, type ShowcaseRepo } from "@/lib/showcase";
@@ -9,8 +9,34 @@ const FRAME_WIDTH = 1280;
 const FRAME_HEIGHT = 800;
 
 /**
- * A browser window onto the repo's deployment. Sites that allow framing load
- * live once scrolled near, but inert: the window is a link that opens the
+ * Some sites focus their own search box on load, which takes the keyboard off
+ * this page. Nobody can reach into these frames on purpose, so whenever one
+ * has the focus it goes back to whatever just lost it.
+ */
+function useKeepFocus(frame: RefObject<HTMLIFrameElement>) {
+  useEffect(() => {
+    let lost: { el: HTMLElement; at: number } | null = null;
+    const onFocusOut = (event: FocusEvent) => {
+      if (event.target instanceof HTMLElement) lost = { el: event.target, at: performance.now() };
+    };
+    const onBlur = () => {
+      if (!frame.current || document.activeElement !== frame.current) return;
+      frame.current.blur();
+      window.focus();
+      if (lost && performance.now() - lost.at < 100) lost.el.focus({ preventScroll: true });
+    };
+    document.addEventListener("focusout", onFocusOut);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      document.removeEventListener("focusout", onFocusOut);
+      window.removeEventListener("blur", onBlur);
+    };
+  }, [frame]);
+}
+
+/**
+ * A browser window onto the repo's deployment. The still picture comes first;
+ * sites that allow framing then load live once their window is on screen, but inert: the window is a link that opens the
  * deployment in a new tab. The rest show their og:image or GitHub's card, or a drawn tile
  * when there is no image at all (private repos have no card), and link out.
  * The card also sits under every frame until it finishes loading.
@@ -19,8 +45,11 @@ const SiteWindow = ({ repo }: { repo: ShowcaseRepo }) => {
   // Only code-only repos lack a live URL, and those take the code window.
   const liveUrl = repo.liveUrl ?? repo.url;
   const viewportRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  useKeepFocus(frameRef);
   const [scale, setScale] = useState(0);
-  const [near, setNear] = useState(false);
+  const [onScreen, setOnScreen] = useState(false);
+  const [stillIn, setStillIn] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
   const frame = repo.preview.kind === "frame" ? repo.preview.src : null;
@@ -37,11 +66,11 @@ const SiteWindow = ({ repo }: { repo: ShowcaseRepo }) => {
     const visible = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setNear(true);
+          setOnScreen(true);
           visible.disconnect();
         }
       },
-      { rootMargin: "300px" },
+      { threshold: 0.25 },
     );
     visible.observe(el);
 
@@ -63,6 +92,7 @@ const SiteWindow = ({ repo }: { repo: ShowcaseRepo }) => {
       decoding="async"
       className="repo-window__image"
       data-hidden={Boolean(frame) && loaded}
+      onLoad={() => setStillIn(true)}
       onError={() => setImageFailed(true)}
     />
   );
@@ -96,8 +126,9 @@ const SiteWindow = ({ repo }: { repo: ShowcaseRepo }) => {
         {frame ? (
           <>
             {backdrop}
-            {near && scale > 0 && (
+            {onScreen && (stillIn || showTile) && scale > 0 && (
               <iframe
+                ref={frameRef}
                 src={frame}
                 title={`${repo.name} live preview`}
                 loading="lazy"

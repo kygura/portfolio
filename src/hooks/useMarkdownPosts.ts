@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { buildPostFromMarkdown } from "../../content/markdown";
 import type { Post, PostSummary } from "../../content/posts";
+import { prefetch } from "../lib/prefetch";
 
 // Both globs resolve at build time against content/writings/, which
 // scripts/build-writings.ts fills from Notion before `vite build`. The manifest
@@ -57,46 +58,60 @@ export const useMarkdownPosts = (): UsePostsResult => ({
   error: null,
 });
 
+/** Essays already read in this visit, and the ones on their way. */
+const loaded = new Map<string, Post | null>();
+const pending = new Map<string, Promise<Post | null>>();
+
+function loadPost(slug: string, loader: () => Promise<string>): Promise<Post | null> {
+  let request = pending.get(slug);
+  if (!request) {
+    request = loader()
+      .then((raw) => {
+        const parsed = buildPostFromMarkdown(raw, slug);
+        const post = parsed ? { ...parsed.summary, content: parsed.content } : null;
+        loaded.set(slug, post);
+        return post;
+      })
+      .finally(() => pending.delete(slug));
+    pending.set(slug, request);
+  }
+  return request;
+}
+
+const loaderFor = (slug: string | undefined) => (slug ? postLoaders[`../../content/writings/${slug}.md`] : undefined);
+
+/** Fetches the essay page and one essay ahead of a click. */
+export function prefetchPost(slug: string) {
+  const loader = loaderFor(slug);
+  if (!loader || loaded.has(slug) || pending.has(slug)) return;
+  prefetch(() => Promise.all([import("../pages/Post"), loadPost(slug, loader)]));
+}
+
 export const useMarkdownPost = (slug: string | undefined): UsePostResult => {
-  const loader = slug ? postLoaders[`../../content/writings/${slug}.md`] : undefined;
-  const [state, setState] = useState<UsePostResult>({
-    post: null,
-    loading: Boolean(loader),
-    error: null,
-  });
+  const loader = loaderFor(slug);
+  const [failed, setFailed] = useState<{ slug: string; message: string } | null>(null);
+  const [, setArrived] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!slug || !loader) {
-      setState({ post: null, loading: false, error: null });
-      return;
-    }
-
+    if (!slug || !loader || loaded.has(slug)) return;
     let cancelled = false;
-    setState({ post: null, loading: true, error: null });
-
-    loader()
-      .then((raw) => {
-        if (cancelled) return;
-        const parsed = buildPostFromMarkdown(raw, slug);
-        setState({
-          post: parsed ? { ...parsed.summary, content: parsed.content } : null,
-          loading: false,
-          error: null,
-        });
+    loadPost(slug, loader)
+      // This may have joined a prefetch that failed; ask once more for real.
+      .catch(() => new Promise((resolve) => setTimeout(resolve)).then(() => loadPost(slug, loader)))
+      .then(() => {
+        if (!cancelled) setArrived(slug);
       })
       .catch((caughtError: unknown) => {
-        if (cancelled) return;
-        setState({
-          post: null,
-          loading: false,
-          error: caughtError instanceof Error ? caughtError.message : "Failed to load post",
-        });
+        if (!cancelled) setFailed({ slug, message: caughtError instanceof Error ? caughtError.message : "Failed to load post" });
       });
-
     return () => {
       cancelled = true;
     };
   }, [slug, loader]);
 
-  return state;
+  // An essay already fetched is there on the first render, with no loading state in between.
+  if (!slug || !loader) return { post: null, loading: false, error: null };
+  if (loaded.has(slug)) return { post: loaded.get(slug) ?? null, loading: false, error: null };
+  if (failed?.slug === slug) return { post: null, loading: false, error: failed.message };
+  return { post: null, loading: true, error: null };
 };

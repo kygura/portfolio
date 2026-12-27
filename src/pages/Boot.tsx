@@ -7,11 +7,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Sprite } from "@/components/familiar/sprite";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { isUnlocked, unlock } from "@/components/familiar/store";
 
 const BOOT_MS = 2400;
 
 const Boot = () => {
+  usePageTitle();
   const returning = useRef(isUnlocked()).current;
   const [online, setOnline] = useState(returning);
 

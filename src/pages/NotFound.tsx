@@ -1,6 +1,7 @@
 import { useEffect, type CSSProperties } from "react";
 import { Link, useLocation } from "react-router-dom";
 import Print from "@/components/Print";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { CHORDS } from "@/theme/keymap";
 
 /**
@@ -32,6 +33,7 @@ const nearest = (path: string) => {
 const NotFound = () => {
   const { pathname } = useLocation();
   const near = nearest(pathname);
+  usePageTitle("Not found");
 
   useEffect(() => {
     console.error("404 Error: User attempted to access non-existent route:", pathname);

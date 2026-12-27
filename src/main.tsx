@@ -1,6 +1,8 @@
 import { createRoot } from "react-dom/client";
 import { ThemeProvider } from "next-themes";
 import App from "./App.tsx";
+import { isPrefetching } from "./lib/prefetch";
+import "./fonts.css";
 import "./index.css";
 
 // Every Notion edit redeploys the site, which renames the hashed chunks. A
@@ -10,6 +12,8 @@ import "./index.css";
 // timestamp stops a chunk that is really broken from reloading forever.
 const RELOAD_KEY = "stale-chunk-reload";
 window.addEventListener("vite:preloadError", (event) => {
+  // A guess that failed is not worth a reload; the click that needs the file will ask again.
+  if (isPrefetching()) return;
   try {
     const last = Number(sessionStorage.getItem(RELOAD_KEY));
     if (Date.now() - last < 10_000) return;

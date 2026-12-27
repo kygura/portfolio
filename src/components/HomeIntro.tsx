@@ -27,7 +27,7 @@ const HomeIntro = () => (
     <nav className="routes" aria-label="Start here">
       {ROUTES.map((r) => (
         <Link key={r.to} to={r.to} className="route">
-          <PagePrint page={r.page} tall />
+          <PagePrint page={r.page} tall lazy />
           <span className="route__tag">
             <b>{r.label}</b>
             <small>{r.note}</small>

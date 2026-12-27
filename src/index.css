@@ -1,5 +1,4 @@
-/* Web fonts are linked from index.html — a CSS @import cannot start
-   downloading until this stylesheet itself has arrived. */
+/* The typefaces are declared in fonts.css and preloaded from index.html. */
 
 :root {
   color-scheme: dark;
@@ -170,14 +169,6 @@
   to { opacity: 1; transform: none; }
 }
 
-/* One-time clip reveal for the hero display name (H1). The negative
-   insets let the glyphs overflow the line box (line-height 0.82) instead of
-   clipping their tops and serifs until the animation ends. */
-@keyframes cartoNameReveal {
-  from { clip-path: inset(-0.3em 100% -0.3em -0.1em); }
-  to { clip-path: inset(-0.3em -0.1em -0.3em -0.1em); }
-}
-
 @keyframes cartoCueBob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(5px); }
@@ -219,12 +210,8 @@
   letter-spacing: -0.055em;
   white-space: nowrap;
   pointer-events: none;
-  animation: cartoNameReveal 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards;
 }
 .hero__pic .hero__name { color: var(--ink); }
-/* Paused at frame 0 (hidden, via `backwards`) until index.html sees Literata. */
-.fonts-pending .hero__name,
-.fonts-pending .hero__tagline { animation-play-state: paused; }
 .hero__tagline {
   position: absolute;
   left: var(--page-gutter);
@@ -454,8 +441,8 @@
   flex-direction: column;
   gap: 1.25rem;
   min-width: 0;
-  animation: cartoFadeUp 0.7s ease backwards;
 }
+.repo-card--rise { animation: cartoFadeUp 0.7s ease backwards; }
 @media (min-width: 1024px) {
   .repo-card--featured {
     display: grid;
@@ -1128,7 +1115,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .repo-card, .repo-skeleton, .code-map__group, .code-map__cell, .code-map__header, .cb-caret, .cb-skeleton { animation: none; }
+  .repo-card--rise, .repo-skeleton, .code-map__group, .code-map__cell, .code-map__header, .cb-caret, .cb-skeleton { animation: none; }
   .repo-card__preview, .repo-window__frame, .repo-window__image { transition: none; }
   .code-map__plot[data-smooth="true"] :is(.code-map__group, .code-map__cell, .code-map__header) { transition: none; }
 }
@@ -1769,7 +1756,6 @@
 
 .ledger__row {
   border-top: var(--line) solid var(--ink);
-  animation: ledger-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 .ledger__link {
@@ -1851,10 +1837,17 @@
 .ledger__link:hover .ledger__ticks i,
 .ledger__link:focus-visible .ledger__ticks i { background: currentColor; }
 
-@keyframes ledger-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+/* Back from an essay, its row keeps a bar for two seconds. */
+.ledger__row[data-read] .ledger__link::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 8px;
+  background: var(--accent);
+  animation: ledgerRead 2s steps(5) forwards;
 }
+.ledger__row[data-read] .ledger__link:is(:hover, :focus-visible)::before { background: var(--on-accent); }
+@keyframes ledgerRead { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 
 @media (max-width: 640px) {
   .ledger__link {
@@ -1872,7 +1865,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ledger__row { animation: none; }
+  .ledger__row[data-read] .ledger__link::before { display: none; }
   .ledger__arrow,
   .ledger__ticks i { transition: none; }
 }
@@ -2288,19 +2281,14 @@
 }
 
 /* ─────────────────────────────────────────────
-   THEME VIEW TRANSITION — circular clip reveal
+   THEME VIEW TRANSITION — one wipe, a third of the screen every 80ms
    ───────────────────────────────────────────── */
-::view-transition-old(root) {
-  animation: none;
-}
-
-::view-transition-new(root) {
-  animation: vtReveal 600ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes vtReveal {
-  from { clip-path: circle(0% at var(--vt-x, 50%) var(--vt-y, 50%)); }
-  to   { clip-path: circle(150% at var(--vt-x, 50%) var(--vt-y, 50%)); }
+::view-transition-group(root) { animation-duration: 160ms; }
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: vtWipe 160ms steps(2, jump-both); }
+@keyframes vtWipe {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
 }
 
 /* ─────────────────────────────────────────────
@@ -2595,14 +2583,13 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
 .hero__still {
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; image-rendering: pixelated; pointer-events: none;
-  transition: opacity 0.5s ease;
 }
-.hero__still.is-gone { opacity: 0; }
+.hero__still.is-gone { opacity: 0; transition: opacity 0.5s ease; }
 /* Stepping to a scene that is still loading: its still wipes in from the side you moved towards. */
 .hero__still[data-dir="1"]:not(.is-gone) { animation: stillWipeR 0.42s steps(7) both; }
 .hero__still[data-dir="-1"]:not(.is-gone) { animation: stillWipeL 0.42s steps(7) both; }
-@keyframes stillWipeR { from { clip-path: inset(0 0 0 100%); filter: brightness(1.8) contrast(1.3); } to { clip-path: inset(0); filter: none; } }
-@keyframes stillWipeL { from { clip-path: inset(0 100% 0 0); filter: brightness(1.8) contrast(1.3); } to { clip-path: inset(0); filter: none; } }
+@keyframes stillWipeR { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+@keyframes stillWipeL { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 
 /* While a scene loads: rolling scanlines over the still, and a sweep along the strip's hairline. */
 .hero__loading {
@@ -3275,6 +3262,8 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
    CLUSTERS — the index has no dates. Haiku groups the essays into
    thematic clusters, each a reading path; the corpus re-forms on publish.
    ───────────────────────────────────────────── */
+/* One column for every essay of a cluster, so none slides under its name. */
+.ledger__rows { display: grid; gap: 1.5rem; align-content: start; }
 /* Each cluster: a giant numeral and its name on the left, held in view while its essays scroll past. */
 .ledger__group { display: grid; gap: 1.5rem 5vw; padding-block: clamp(2.5rem, 6vw, 5rem); }
 .ledger__cluster-numeral { display: block; margin-bottom: 0.12em; font: 900 clamp(5rem, 13vw, 13rem)/0.74 var(--f-body); letter-spacing: -0.06em; color: var(--accent); }
@@ -3563,6 +3552,29 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
   .post-links__why { grid-column: 2; text-align: left; }
 }
 
+/* The essays either side of this one. Pointing at the next one fills its row with the colour. */
+.post-steps { margin-top: 4rem; border-top: var(--line) solid var(--ink); }
+.post-step { display: grid; gap: 0.35rem; margin-inline: -1rem; padding: 1.1rem 1rem 1.4rem; color: var(--ink); text-decoration: none; }
+.post-step + .post-step { border-top: 1px dashed var(--rule-2); }
+.post-step__label { font: var(--t-label)/1.5 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); }
+.post-step__title { font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
+.post-step:is(:hover, :focus-visible) .post-step__title { text-decoration: underline; text-underline-offset: 4px; }
+.post-step--next .post-step__title { font-size: clamp(1.6rem, 2.7vw, 2.35rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; }
+.post-step--next {
+  background: linear-gradient(var(--accent), var(--accent)) left / 0% 100% no-repeat;
+  transition: background-size 160ms steps(2, jump-start);
+}
+.post-step--next:is(:hover, :focus-visible) { background-size: 100% 100%; color: var(--on-accent); outline: none; }
+.post-step--next:is(:hover, :focus-visible) .post-step__label { color: inherit; }
+.post-step--next:is(:hover, :focus-visible) .post-step__title { text-decoration: none; }
+
+/* Links and buttons give a pixel under the finger. The cassette and its keys already do; a link in
+   running text can't take a transform, so it is nudged instead. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(a, button):not(:disabled, .cassette, .deck__keys *):active { translate: 0 1px; }
+  :is(.prose-minimal, .notice) a:active { position: relative; top: 1px; }
+}
+
 .post-head__cluster { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
 .post-head__cluster:hover { background: var(--accent); color: var(--on-accent); }
 
@@ -3587,7 +3599,7 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
   }
   html, body { background: #fff !important; }
   article :is(p, li, h2, h3, h4, blockquote, td, th, strong, em) { color: var(--ink) !important; }
-  .nav-bar, .skip-link, footer, .post-toc, .print, .page-head__no, .page-head__eyebrow, .cv-download-btn, .post-translate__trigger { display: none !important; }
+  .nav-bar, .skip-link, footer, .post-toc, .print, .page-head__no, .page-head__eyebrow, .cv-download-btn, .post-translate__trigger, .post-steps { display: none !important; }
   .page-head, .post-head { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0 0 1.5rem; }
   .page-head__text { grid-area: auto; min-height: 0; padding: 1rem 0; }
   .slab.slab, .post-head > .post-head__title { padding-inline: 0; background: none; color: var(--ink); }

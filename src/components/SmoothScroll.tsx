@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, ReactNode } from "react";
-import { useLocation } from "react-router-dom";
+import { NavigationType, useLocation, useNavigationType } from "react-router-dom";
 import Lenis from "lenis";
+import { visit } from "@/lib/trail";
 
 interface SmoothScrollProps {
   children: ReactNode;
@@ -9,6 +10,10 @@ interface SmoothScrollProps {
 export default function SmoothScroll({ children }: SmoothScrollProps) {
   const lenisRef = useRef<Lenis | null>(null);
   const location = useLocation();
+  const back = useNavigationType() === NavigationType.Pop;
+  /** How far down each visited page was left, by history entry. */
+  const places = useRef(new Map<string, number>());
+  const entry = useRef(location.key);
 
   useEffect(() => {
     // Lenis only smooths wheel input. On touch devices it contributes an
@@ -47,13 +52,27 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
     };
   }, []);
 
+  useEffect(() => {
+    const onScroll = () => places.current.set(entry.current, window.scrollY);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Back and Forward return to where the page was left; any other link opens at the top.
   // A layout effect, so a view transition snapshots the new page already at the top.
   // A navigation can ask to keep its place (state.keepScroll): the page then scrolls itself.
   const keepScroll = Boolean((location.state as { keepScroll?: boolean } | null)?.keepScroll);
   useLayoutEffect(() => {
+    entry.current = location.key;
+    visit(location.pathname);
     if (keepScroll) return;
-    if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true });
-    else window.scrollTo(0, 0);
+    const top = back ? (places.current.get(location.key) ?? 0) : 0;
+    const lenis = lenisRef.current;
+    if (lenis) {
+      // Lenis clamps to the page height it last measured, which was the other page's.
+      lenis.resize();
+      lenis.scrollTo(top, { immediate: true });
+    } else window.scrollTo(0, top);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);
 

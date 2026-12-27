@@ -16,6 +16,7 @@ import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import sharp from "sharp";
+import { savePrint } from "./print-webp.ts";
 import { SHEETS } from "../src/hero/sheets.ts";
 
 const require = createRequire(import.meta.url);
@@ -66,12 +67,8 @@ async function main() {
     if (!box) throw new Error(`no stage for ${id}`);
     const shot = await page.screenshot({ type: "png", clip: box });
     const file = path.join(out, `${id}.webp`);
-    await (print
-      ? sharp({ create: { width: W, height: H, channels: 3, background: "#000" } })
-          .joinChannel(await inkOf(shot))
-          .webp({ quality: 60, alphaQuality: 70, effort: 6 })
-      : sharp(shot).resize(W, H, { fit: "cover", kernel: "nearest" }).webp({ quality: 78, effort: 6 })
-    ).toFile(file);
+    if (print) await savePrint(await inkOf(shot), file);
+    else await sharp(shot).resize(W, H, { fit: "cover", kernel: "nearest" }).webp({ quality: 78, effort: 6 }).toFile(file);
     console.log(`${id} -> ${path.relative(process.cwd(), file)}`);
   }
   await browser.close();

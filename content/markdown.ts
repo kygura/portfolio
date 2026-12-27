@@ -4,12 +4,8 @@
  * fallback. The parser is defensive: malformed input yields `null`/empty rather
  * than throwing, which keeps the import-time fallback from crashing the app.
  */
-import {
-  createExcerpt,
-  estimateReadTime,
-  normalizeSlug,
-  type PostSummary,
-} from "./posts.ts";
+import { createExcerpt, estimateReadTime, normalizeSlug } from "./post-text.ts";
+import type { PostSummary } from "./posts.ts";
 
 const FRONTMATTER_RE = /^---\s*\n([\s\S]*?)\n---\s*\n?([\s\S]*)$/;
 

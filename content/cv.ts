@@ -4,6 +4,8 @@
  * running the app's JavaScript.
  */
 
+import { EMAIL, GITHUB } from "./contact.ts";
+
 export interface CvEducation {
   degree: string;
   institution: string;
@@ -52,9 +54,9 @@ export const cv: Cv = {
     name: "Nicolás Cerrato Antón",
     headline: "Software Engineer · Agentic Systems · AI Integration · ES / DE / EN",
     location: "Las Palmas, Spain · EU citizen",
-    email: "nicolascerrato17@gmail.com",
+    email: EMAIL,
     website: "nca.ink",
-    github: "github.com/kygura",
+    github: GITHUB,
   },
 
   // The PDF carries the formal summary; here it is written as a short, plainer intro.
