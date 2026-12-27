@@ -170,7 +170,7 @@ void main(){
   vec4 p = m * vec4(path(s, len) + at, 1.0), q = m * vec4(path(s + 0.03, len) + at, 1.0);
   vec2 d = normalize((q.xy / q.w - p.xy / p.w) * uPort + 1e-5);
   float w = line.w * (1.0 + uBurn * 0.6) * pow(1.0 - s, 1.2) * smoothstep(-0.05, 0.04, s);
-  float px = max(w * projectionMatrix[1][1] / p.w * uPort.y, uInk > 0.5 ? 3.4 : 1.0);
+  float px = max(w * projectionMatrix[1][1] / p.w * uPort.y, uInk > 0.5 ? 2.6 : 1.0);
   p.xy += vec2(-d.y, d.x) * position.y * px / uPort * p.w;
   vS = s; vSeed = seed;
   gl_Position = p;
