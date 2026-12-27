@@ -1,16 +1,16 @@
 /**
  * Hero engine: builds each sheet the first time it is shown, renders only the active one
- * (plus the outgoing one during a dither dissolve) into a quarter-resolution
- * target, then blits through a 15-bit quantize + Bayer dither pass. A scene
+ * (plus the outgoing one while a switch wipes across) into a quarter-resolution
+ * target, then scales that up in hard pixels, in full colour and with no dither. A scene
  * marked `clean` (Field) skips all of that and is drawn straight to the canvas,
- * or, if it is also `soft`, through a half-res target and a lighter version of the same pass.
- * With the duotone filter on, every scene is instead drawn into one mid-size target and printed as
+ * or, if it is also `soft`, through a half-res target.
+ * With the halftone filter on, every scene is instead drawn into one mid-size target and printed as
  * black halftone over the accent (ink-pass.ts).
  *
  * Loaded with a dynamic import from useHeroStage (home hero, /scenes), so three.js stays out of every
  * other route's bundle. Each scene's builder is its own chunk (registry.ts). A switch to a scene
  * that is not built yet keeps drawing the current one while the next is fetched, built and its
- * shaders compiled, then dissolves across. The render loop only runs while there is something
+ * shaders compiled, then wipes across. The render loop only runs while there is something
  * to draw: it stops when the hero is offscreen, the tab is hidden, or motion
  * is paused and nothing is dirty.
  */
@@ -23,28 +23,17 @@ import { createInkPass } from "./ink-pass";
 
 const POST_V = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 const POST_F = `
-uniform sampler2D tA; uniform sampler2D tB; uniform float uMix; uniform vec2 uLow; uniform float uLevels;
-uniform float uDither; uniform float uVig; varying vec2 vUv;
-float b2(vec2 a){ a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
-float b4(vec2 a){ return b2(0.5 * a) * 0.25 + b2(a); }
+uniform sampler2D tA; uniform sampler2D tB; uniform float uSplit; uniform vec2 uLow; uniform float uVig; varying vec2 vUv;
 void main(){
-  vec2 px = floor(vUv * uLow);
-  vec2 uv = (px + 0.5) / uLow;
-  vec3 c = texture2D(tA, uv).rgb;
-  if (uMix < 1.0) {
-    vec2 blk = floor(px / 3.0);
-    float n = fract(sin(dot(blk, vec2(12.9898, 78.233))) * 43758.5453);
-    float th = mix(b4(blk), n, 0.55);
-    c = mix(texture2D(tB, uv).rgb, c, step(th, uMix * 1.02 - 0.01));
-  }
+  vec2 uv = (floor(vUv * uLow) + 0.5) / uLow;
+  vec3 c = vUv.x < uSplit ? texture2D(tA, uv).rgb : texture2D(tB, uv).rgb;
   vec2 q = vUv - 0.5; c *= 1.0 - dot(q, q) * uVig;
-  c = floor(c * uLevels + 0.5 + (b4(px) - 0.5) * uDither) / uLevels;
   gl_FragColor = vec4(c, 1.0);
 }`;
 
 /** Scenes are always lit the same way before they are printed, so a print looks alike in every colour. */
 const PRINT_LIGHT = { hex: "#bcc77c", deep: "#5d7a3a", fog: "#3b4c4b", zen: "#0f171b" };
-/** A new print wipes across in hard steps. */
+/** A new scene wipes across in hard steps. */
 const WIPE_STEPS = 5;
 
 export interface HeroEngineOptions {
@@ -146,7 +135,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
     return p;
   };
 
-  /* ---- post: two low-res targets, dissolve + dither/quantize blit ---- */
+  /* ---- post: two low-res targets, wipe + upscale ---- */
   const rtOpt = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, stencilBuffer: false };
   const rtA = new THREE.WebGLRenderTarget(320, 180, rtOpt);
   const rtB = new THREE.WebGLRenderTarget(320, 180, rtOpt);
@@ -154,20 +143,20 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
     depthTest: false,
     depthWrite: false,
     uniforms: {
-      tA: { value: rtA.texture }, tB: { value: rtB.texture }, uMix: { value: 1 },
-      uLow: { value: new THREE.Vector2(320, 180) }, uLevels: { value: 31.0 }, uDither: { value: 1 }, uVig: { value: 0.55 },
+      tA: { value: rtA.texture }, tB: { value: rtB.texture }, uSplit: { value: 1 },
+      uLow: { value: new THREE.Vector2(320, 180) }, uVig: { value: 0.55 },
     },
     vertexShader: POST_V,
     fragmentShader: POST_F,
   });
-  /* A soft scene's pass: half-res target, twice the colour levels, half the dither, a faint vignette. */
+  /* A soft scene's pass: half-res target, a faint vignette. */
   const rtS = new THREE.WebGLRenderTarget(2, 2, rtOpt);
   const softMat = new THREE.ShaderMaterial({
     depthTest: false,
     depthWrite: false,
     uniforms: {
-      tA: { value: rtS.texture }, tB: { value: rtS.texture }, uMix: { value: 1 },
-      uLow: { value: new THREE.Vector2(2, 2) }, uLevels: { value: 63.0 }, uDither: { value: 0.5 }, uVig: { value: 0.2 },
+      tA: { value: rtS.texture }, tB: { value: rtS.texture }, uSplit: { value: 1 },
+      uLow: { value: new THREE.Vector2(2, 2) }, uVig: { value: 0.2 },
     },
     vertexShader: POST_V,
     fragmentShader: POST_F,
@@ -384,8 +373,8 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
   };
   const render = () => {
     const sc = scene(cur);
+    const split = mixT >= 1 ? 1 : (Math.floor(mixT * WIPE_STEPS) + 1) / (WIPE_STEPS + 1);
     if (duo && ink) {
-      const split = mixT >= 1 ? 1 : (Math.floor(mixT * WIPE_STEPS) + 1) / (WIPE_STEPS + 1);
       if (split < 1) drawForPrint(prev, split, 1);
       drawForPrint(cur, 0, split);
       ink.print(SHEETS[cur].print, SHEETS[prev].print, split);
@@ -399,7 +388,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
       apply(sc);
       renderer.setRenderTarget(rtA);
       renderer.render(sc.scene, sc.cam);
-      postMat.uniforms.uMix.value = mixT;
+      postMat.uniforms.uSplit.value = split;
       quad.material = postMat;
       renderer.setRenderTarget(null);
       renderer.render(postScene, postCam);
@@ -780,7 +769,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
       yawT = pitchT = yawV = pitchV = panXT = panZT = 0;
       view.panX = view.panZ = 0;
       zoomT = 1;
-      // A clean scene has no low-res frame to dissolve, so it cuts in and out.
+      // A clean scene has no low-res frame to wipe, so it cuts in and out.
       mixT = !o.reducedMotion && (duo || (psxOn && !scene(prev).clean && !scene(cur).clean)) ? 0 : 1;
       setCrisp();
       ratioStep = slow = 0;

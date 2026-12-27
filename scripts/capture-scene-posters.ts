@@ -2,13 +2,13 @@
  * Captures the still the home stage shows while each scene loads: opens
  * every scene (/?scene=<id>) in headless Chromium, waits for the
  * live frame, screenshots the canvas alone and writes a WebP to
- * public/posters/scenes/<theme>/<id>.webp, for one full-colour theme at a
- * time. With --print it shoots the duotone version instead, as black halftone
- * on transparent, into public/prints/; every duotone theme shares those.
+ * public/posters/scenes/<id>.webp, in full colour. With --print it shoots the
+ * scene through the halftone filter instead, as black dots on transparent, into
+ * public/prints/. Every palette shares both sets.
  *
  * Run against a served build after changing a scene's look:
  *   npm run build && npx vite preview --port 4173 &
- *   node --experimental-strip-types scripts/capture-scene-posters.ts http://127.0.0.1:4173 <lichen|azure|--print> [id …]
+ *   node --experimental-strip-types scripts/capture-scene-posters.ts http://127.0.0.1:4173 [--print] [id …]
  *
  * Needs Playwright with Chromium installed; it is not a project dependency.
  */
@@ -23,10 +23,10 @@ const require = createRequire(import.meta.url);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const { chromium } = require("playwright") as { chromium: any };
 
-const print = process.argv[3] === "--print";
-const [url = "http://127.0.0.1:4173", theme = "lichen", ...only] = process.argv.slice(2);
+const print = process.argv.includes("--print");
+const [url = "http://127.0.0.1:4173", ...only] = process.argv.slice(2).filter((a) => a !== "--print");
 const base = url.replace(/\/$/, "");
-const out = path.resolve(print ? "public/prints" : `public/posters/scenes/${theme}`);
+const out = path.resolve(print ? "public/prints" : "public/posters/scenes");
 const [W, H] = print ? [1100, 800] : [960, 600];
 
 // Every element but the two canvases is hidden; visibility can be turned back on in a child.
@@ -45,7 +45,7 @@ async function main() {
   await mkdir(out, { recursive: true });
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   const page = await browser.newPage({ viewport: { width: W, height: H + 200 }, deviceScaleFactor: 1 });
-  await page.addInitScript((id: string) => localStorage.setItem("nca-accent-v2", id), print ? "vermilion" : theme);
+  await page.addInitScript((filter: string) => localStorage.setItem("nca-halftone", filter), print ? "on" : "off");
   for (const { id } of SHEETS) {
     if (only.length && !only.includes(id)) continue;
     await page.goto(`${base}/?scene=${id}`);

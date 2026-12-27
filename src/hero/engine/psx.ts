@@ -25,7 +25,7 @@ export interface Uniforms {
   uZen: { value: THREE.Color };
   uFogNear: { value: number };
   uFogFar: { value: number };
-  /** 1 while the frame is headed for the duotone print. */
+  /** 1 while the frame is headed for the halftone print. */
   uInk: { value: number };
   uLightDir: { value: THREE.Vector3 };
 }
@@ -50,11 +50,11 @@ export interface EggDef {
 export interface SceneDef {
   scene: THREE.Scene;
   cam: THREE.PerspectiveCamera;
-  /** Drawn straight to the canvas at full resolution: no low-res target, dither or dissolve.
+  /** Drawn straight to the canvas at full resolution: no low-res target or wipe.
    *  Its drawing buffer is capped at 1.5x and steps down while frames run long. */
   clean?: boolean;
-  /** For a clean scene: with the PS1 filter on, draw it at this fraction of CSS resolution and blit
-   *  it through a lighter quantize and dither than the low-res scenes get. Omit to stay clean. */
+  /** For a clean scene: with the PS1 look on, draw it at this fraction of CSS resolution and scale
+   *  it up in hard pixels. Omit to stay clean. */
   soft?: number;
   /** Frame rate while nothing but the scene's own ambient motion is happening. Input, ripples and
    *  camera moves always draw at the display's rate. */

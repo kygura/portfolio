@@ -2,7 +2,7 @@
  * What the four places share. A place is a full three.js scene, one per page
  * (Software, Writings, Artifacts, CV), built from the hero's kit but lit with
  * real lights and shadows: it is only ever photographed
- * (scripts/capture-place-prints.ts), never run on the site, so it can afford them.
+ * (scripts/capture-place-prints.ts), as a print and in full colour, never run on the site, so it can afford them.
  */
 import * as THREE from "three";
 import type { PrintTone } from "../sheets";
@@ -18,6 +18,12 @@ export interface Place {
 
 export type P3 = [number, number, number];
 type Batch = ReturnType<PsxKit["batcher"]>;
+
+let colour = false;
+/** Builds the next place in full colour instead of the greys its print is made from. */
+export const inColour = (on: boolean) => void (colour = on);
+/** A shade for the print, and what the thing looks like in colour. */
+export const hue = (print: string, full: string) => (colour ? full : print);
 
 export const paint = (color: string, o: Partial<THREE.MeshLambertMaterialParameters> = {}) =>
   new THREE.MeshLambertMaterial({ color, flatShading: true, ...o });

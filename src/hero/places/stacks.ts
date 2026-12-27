@@ -3,26 +3,26 @@
  *  through the rose window, and one person sits writing in the light. */
 import * as THREE from "three";
 import type { PsxKit } from "../engine/psx";
-import { camera, glow, paint, shadows, shaft, shapes, sun, type P3, type Place } from "./stage";
+import { camera, glow, hue, paint, shadows, shaft, shapes, sun, type P3, type Place } from "./stage";
 
 export function buildStacks(kit: PsxKit): Place {
   const { rnd, facet } = kit;
   const { block, strut, tube, person } = shapes(kit);
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color("#0c0b0a");
-  scene.fog = new THREE.Fog("#f2ecdf", 24, 150);
+  scene.background = new THREE.Color(hue("#0c0b0a", "#1c1030"));
+  scene.fog = new THREE.Fog(hue("#f2ecdf", "#ffd9a0"), 24, 150);
   const HALF = 11, LEN = 112, LEVEL = 5.4, LEVELS = 7, BAY = 6.2, SPRING = LEVEL * LEVELS;
   const END = -LEN;
-  scene.add(new THREE.HemisphereLight("#c8c4ba", "#6a6355", 0.8));
+  scene.add(new THREE.HemisphereLight(hue("#c8c4ba", "#b9a8e0"), hue("#6a6355", "#6a4030"), 0.8));
   const ROSE: P3 = [0, 31, END];
   sun(scene, [0, 80, END - 78], [0, 0, -34], 5.2, 90);
   // Bounce off the floor, so the near shelves are not lost.
-  const fill = new THREE.PointLight("#ffffff", 210, 80, 1.5);
+  const fill = new THREE.PointLight(hue("#ffffff", "#ffcf8a"), 210, 80, 1.5);
   fill.position.set(0, 13, -24);
   scene.add(fill);
 
-  const wood = paint("#6b6358"), pale = paint("#aaa292"), dark = paint("#1d1a17"), page = paint("#f6f1e4"), stone = paint("#b9b2a3");
-  const spines = ["#3a352f", "#57504a", "#7a7266", "#9b9282", "#c4bba8", "#e2d9c6"].map((c) => paint(c));
+  const wood = paint(hue("#6b6358", "#8a4b2a")), pale = paint(hue("#aaa292", "#d9a866")), dark = paint(hue("#1d1a17", "#2b1524")), page = paint(hue("#f6f1e4", "#fff3d6")), stone = paint(hue("#b9b2a3", "#a894b8"));
+  const spines = [hue("#3a352f", "#7c2230"), hue("#57504a", "#1f5f6b"), hue("#7a7266", "#c4622d"), hue("#9b9282", "#3f7a4a"), hue("#c4bba8", "#e0a83a"), hue("#e2d9c6", "#f0dfc0")].map((c) => paint(c));
   // Tracery stands against the light, so the haze does not wash it out.
   const lead = paint("#171411", { fog: false });
   const b = kit.batcher();
@@ -85,7 +85,7 @@ export function buildStacks(kit: PsxKit): Place {
   b.add(block(0.8, 0.8, LEN + 24), stone, 0, SPRING + 13, -LEN / 2 + 10);
 
   /* ---- far wall: the rose ---- */
-  const lit = glow("#ffffff");
+  const lit = glow(hue("#ffffff", "#fff0b8"));
   const R = 9.2;
   const wall = new THREE.Shape([[-14, 0], [14, 0], [14, 60], [-14, 60]].map(([x, y]) => new THREE.Vector2(x, y)));
   const hole = new THREE.Path();

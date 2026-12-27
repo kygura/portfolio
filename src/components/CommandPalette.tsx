@@ -19,7 +19,7 @@ import { Command } from "cmdk";
 import { useMarkdownPosts } from "@/hooks/useMarkdownPosts";
 import { useShowcase } from "@/lib/showcase";
 import { SHEETS } from "@/hero/sheets";
-import { ACCENTS, setAccent, useAccent } from "@/theme/accent";
+import { ACCENTS, FAMILIES, setAccent, toggleHalftone, useAccent, useHalftone } from "@/theme/accent";
 import { CHORDS, PAGES, readRecent, scrollToId } from "@/theme/keymap";
 import { score } from "@/theme/match";
 
@@ -97,6 +97,7 @@ export default function CommandPalette({
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const accent = useAccent();
+  const halftone = useHalftone();
   const { posts, clusters } = useMarkdownPosts();
   const showcase = useShowcase();
   const [query, setQuery] = useState("");
@@ -194,13 +195,21 @@ export default function CommandPalette({
     .slice(0, 4);
 
   const themeEntries: Entry[] = [
+    {
+      value: "theme dither filter",
+      label: halftone ? "Turn the dither filter off" : "Turn the dither filter on",
+      keywords: ["theme", "dither", "dots", "halftone", "duotone", "filter", "full colour", "color"],
+      run: () => toggleHalftone(),
+      keys: ["f"],
+      meta: halftone ? "on" : "off",
+    },
     ...ACCENTS.map((a, i): Entry => ({
       value: `theme ${a.id}`,
       label: a.name,
-      keywords: ["theme", "accent", "colour", "color", "palette", "duotone"],
+      keywords: ["theme", "accent", "colour", "color", "palette", a.family],
       run: () => setAccent(i),
       swatch: a.hex,
-      keys: [String(i + 1)],
+      keys: [String(FAMILIES.findIndex((f) => f.id === a.family) + 1)],
       meta: i === accent ? "on" : undefined,
     })),
   ];

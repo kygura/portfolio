@@ -3,14 +3,14 @@ import { useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { isTyping } from "@/theme/keymap";
 import { pickHomeScene, sheetIndex, SHEETS, stillUrl } from "@/hero/sheets";
-import { ACCENTS, readStored, useAccent, writeStored } from "@/theme/accent";
+import { readStored, useHalftone, writeStored } from "@/theme/accent";
 import { useHeroStage } from "@/hero/useHeroStage";
 import { preloadScene } from "@/hero/preload";
 
 /**
  * Home hero: a flat block of the theme colour and a live scene, parted by one
  * slanted cut, with the name set across both. The scene is the PS1 renderer
- * (see useHeroStage), or its duotone print in a duotone theme. Each page load
+ * (see useHeroStage), or its print with the halftone filter on. Each page load
  * shows a random scene (never the previous visit's); the arrows in the strip
  * (or ← / → while it is on screen) step through them, and /?scene=<id> lands
  * on a given one. The scene's still covers the stage until its first live
@@ -41,7 +41,7 @@ const CartographicHero = () => {
     return homeSceneForVisit();
   });
   const { canvasRef, cipherCanvasRef, stageRef, engineRef, noGl, egg, cipherOn, shown } = useHeroStage(sheet);
-  const theme = ACCENTS[useAccent()];
+  const halftone = useHalftone();
   const cur = SHEETS[sheet];
   // The still stays up until the live scene is on the canvas (or for good, without WebGL).
   const live = cipherOn || shown === sheet;
@@ -49,7 +49,7 @@ const CartographicHero = () => {
   const [dir, setDir] = useState<1 | -1 | 0>(0);
   // The still only covers the stage when the scene is slow to arrive: a scene
   // the engine already has goes live within a frame or two and shows its own
-  // dither dissolve instead.
+  // wipe instead.
   const [cover, setCover] = useState(true);
   const firstSheet = useRef(true);
   useEffect(() => {
@@ -151,10 +151,10 @@ const CartographicHero = () => {
             />
             {!cipherOn && (
               <img
-                key={`${cur.id}${theme.id}`}
+                key={`${cur.id}${halftone}`}
                 className={`hero__still${live || !cover ? " is-gone" : ""}`}
                 data-dir={dir}
-                src={stillUrl(cur.id, theme)}
+                src={stillUrl(cur.id, halftone)}
                 alt=""
                 aria-hidden="true"
                 decoding="async"

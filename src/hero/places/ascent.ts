@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import type { PsxKit } from "../engine/psx";
 import { createWaste } from "../engine/wasteland";
-import { camera, glow, paint, shadows, shapes, sky, sun, type P3, type Place } from "./stage";
+import { camera, glow, hue, paint, shadows, shapes, sky, sun, type P3, type Place } from "./stage";
 
 export function buildAscent(kit: PsxKit): Place {
   const { rnd, facet } = kit;
@@ -14,13 +14,13 @@ export function buildAscent(kit: PsxKit): Place {
   const TOP = STEPS * RISE, FAR = -STEPS * RUN;
   const DOOR: P3 = [0, TOP, FAR - 12];
   const SUN: P3 = [0, TOP + 385, -900];
-  scene.fog = new THREE.Fog("#b3aea2", 70, 800);
-  sky(scene, "#b6b1a5", "#8c877e", 0.95, SUN, 0);
-  scene.add(new THREE.HemisphereLight("#d5d3cc", "#4d4840", 1.35));
+  scene.fog = new THREE.Fog(hue("#b3aea2", "#e6a9b8"), 70, 800);
+  sky(scene, hue("#b6b1a5", "#ffc09a"), hue("#8c877e", "#5a4fa8"), 0.95, SUN, 0);
+  scene.add(new THREE.HemisphereLight(hue("#d5d3cc", "#c9b8f0"), hue("#4d4840", "#4a3a6a"), 1.35));
   // Low light from the left, raking the treads: every riser and pier throws a shadow.
   sun(scene, [-150, TOP + 60, 40], [0, TOP * 0.45, FAR * 0.45], 3.6, 280);
 
-  const stone = paint("#bdb6a6"), pale = paint("#e2dac8"), rock = paint("#56514a"), dark = paint("#1b1917"), far = paint("#6a655d");
+  const stone = paint(hue("#bdb6a6", "#d8b4a4")), pale = paint(hue("#e2dac8", "#f6dcc0")), rock = paint(hue("#56514a", "#5a4a86")), dark = paint(hue("#1b1917", "#1f1c44")), far = paint(hue("#6a655d", "#7a64a8"));
   const W = createWaste(kit, { debris: rock, rust: rock, seam: rock });
   const b = kit.batcher();
 
@@ -84,7 +84,7 @@ export function buildAscent(kit: PsxKit): Place {
     const s = i % 2 ? 1 : -1, d = 230 + rnd() * 470, x = s * (70 + rnd() * 460), h = 90 + rnd() * 130;
     b.add(facet(new THREE.ConeGeometry(h * 0.72, h * 1.5, 6, 4), h * 0.1), far, x, h * 0.36 - 60, -d, 0, rnd() * 3, 0);
   }
-  const mist = glow("#fffaf0", true);
+  const mist = glow(hue("#fffaf0", "#ffe0d8"), true);
   for (let i = 0; i < 46; i++) {
     const s = i % 2 ? 1 : -1, z = -330 - rnd() * 260, x = s * (58 + rnd() * 300);
     b.add(W.cloud(24 + rnd() * 46), mist, x, -26 + rnd() * 34 + (-z / 500) * 46, z);
@@ -97,7 +97,7 @@ export function buildAscent(kit: PsxKit): Place {
   b.add(strut([-0.4, at * RISE + 1.8, -at * RUN - 0.4], [-0.05, at * RISE + 1.15, -at * RUN - 0.4], 0.17), dark);
   b.flush(scene);
   shadows(scene);
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(185, 72), glow("#ffffff"));
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(185, 72), glow(hue("#ffffff", "#fff0c4")));
   disc.position.set(...SUN);
   scene.add(disc);
   // Birds round the door.

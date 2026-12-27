@@ -22,19 +22,14 @@
     >
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%230b0b0b' d='M1 0h14v1h1v14h-1v1H1v-1H0V1h1z'/%3E%3Cpath fill='%23f1ece1' d='M2 4h1v7H2zM6 4h1v7H6zM3 5h1v2H3zM4 7h1v1H4zM5 8h1v2H5zM9 4h3v1H9zM8 5h1v5H8zM9 10h3v1H9z'/%3E%3Cpath fill='%23ff4b2e' d='M13 9h2v2h-2z'/%3E%3C/svg%3E" />
     <script>
-      // Apply the saved accent before first paint (storage may be blocked).
+      // Apply the saved palette and filter before first paint (storage may be blocked).
       try {
         var a = localStorage.getItem("nca-accent-v2") ||
           ["lichen", "torch", "astral", "madder", "mono", "manuscript"][parseInt(localStorage.getItem("nca-accent"), 10)];
-        // The old twenty palettes fold into five (see FOLDED in src/theme/accent.ts).
-        var f = { madder: "vermilion", manuscript: "vermilion", sunset: "vermilion", glacier: "vermilion", mauve: "vermilion",
-          torch: "sodium", saffron: "sodium",
-          willow: "lichen", moss: "lichen", sage: "lichen", jade: "lichen", phosphor: "lichen",
-          astral: "azure", iris: "azure", orchid: "azure", ultramarine: "azure" };
-        a = f[a] || a || "vermilion";
-        document.documentElement.setAttribute("data-accent", a);
-        // Every theme prints its pictures as a duotone (ACCENTS in the same file).
-        document.documentElement.setAttribute("data-duotone", "");
+        // An unknown id matches no rule in index.css, which leaves the default palette.
+        document.documentElement.setAttribute("data-accent", a === "glacier" ? "sunset" : a || "vermilion");
+        // The halftone filter is off until someone turns it on (DEFAULT_HALFTONE in src/theme/accent.ts).
+        if (localStorage.getItem("nca-halftone") === "on") document.documentElement.setAttribute("data-duotone", "");
       } catch (e) {}
 
       // Hold the hero name reveal until Literata is in: with display=swap the
