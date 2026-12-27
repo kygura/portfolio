@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { isTyping } from "@/theme/keymap";
 import { pickHomeScene, sheetIndex, SHEETS, stillUrl } from "@/hero/sheets";
 import { readStored, useHalftone, writeStored } from "@/theme/accent";
 import { useHeroStage } from "@/hero/useHeroStage";
 import { preloadScene } from "@/hero/preload";
-import { PICKER, usePicker } from "@/hero/picker/usePicker";
-import SceneIndex from "@/hero/picker/SceneIndex";
-import SceneFilm from "@/hero/picker/SceneFilm";
+import SceneNames from "@/hero/picker/SceneNames";
+import SceneReel from "@/hero/picker/SceneReel";
 import "@/hero/picker/picker.css";
 
 /**
@@ -17,7 +16,8 @@ import "@/hero/picker/picker.css";
  * (see useHeroStage), or its print with the halftone filter on. Each page load
  * shows a random scene (never the previous visit's); the arrows in the strip
  * (or ← / → while it is on screen) step through them, and /?scene=<id> lands
- * on a given one. `s` opens the scene picker (src/hero/picker). The scene's still covers the stage until its first live
+ * on a given one. The strip's stills (src/hero/picker) try a scene on
+ * when pointed at and go to it when pressed. The scene's still covers the stage until its first live
  * frame is drawn, and stays for good without WebGL.
  */
 
@@ -34,8 +34,10 @@ const homeSceneForVisit = () => {
   return homeScene;
 };
 
+/** Two layouts to choose between: names under the stills (default), or /?names=block for names in the colour block. */
+const NAMES = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("names") === "block" ? "block" : "low";
+
 const pad = (n: number) => String(n).padStart(2, "0");
-const DEFAULT_HINT = "Drag to look";
 
 const CartographicHero = () => {
   const [params, setParams] = useSearchParams();
@@ -78,8 +80,11 @@ const CartographicHero = () => {
     writeStored(HOME_SCENE_KEY, SHEETS[next].id);
     setSheet(next);
   }, []);
+  /** Scene being tried on in the picker: its still shows until it is chosen or the pointer leaves. */
+  const [active, setActive] = useState<number | null>(null);
   const step = useCallback(
     (d: 1 | -1) => {
+      setActive(null);
       setDir(d);
       go((homeScene ?? 0) + d);
     },
@@ -106,17 +111,16 @@ const CartographicHero = () => {
   /** Scene just chosen in the picker: its still holds until the live one is drawn. */
   const [picked, setPicked] = useState<number | null>(null);
   const pick = (i: number) => {
+    setActive(null);
     if (i === sheet) return;
     setPicked(i);
-    setDir(0);
+    setDir(i > sheet ? 1 : -1);
     go(i);
   };
-  const picker = usePicker({ sheet, pick, onScreen });
-  const tried = picker.active ?? (picked === sheet && !live ? picked : null);
+  const tried = active ?? (picked === sheet && !live ? picked : null);
   const preview = tried !== null && (tried !== sheet || !live) ? SHEETS[tried] : null;
   covered.current = (stillUp || preview !== null) && !cipherOn;
   // Resting on a scene in the picker fetches the rest of it.
-  const { active } = picker;
   useEffect(() => {
     if (active === null) return;
     const t = window.setTimeout(() => preloadScene(SHEETS[active].id, halftone), 160);
@@ -135,8 +139,8 @@ const CartographicHero = () => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || isTyping(e.target)) return;
       const stage = stageRef.current;
       if (!stage || !onScreen()) return;
-      // Plain arrows belong to whatever has focus (nav, player, familiar) unless that is the page or the stage.
-      const free = document.activeElement === document.body || stage.contains(document.activeElement);
+      // Plain arrows belong to whatever has focus (nav, player, familiar) unless that is the page or the hero.
+      const free = document.activeElement === document.body || Boolean(document.activeElement?.closest(".hero"));
       if (!e.shiftKey && free && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
         e.preventDefault();
         step(e.key === "ArrowRight" ? 1 : -1);
@@ -160,9 +164,9 @@ const CartographicHero = () => {
   }, [engineRef, stageRef, step, onScreen]);
 
   return (
-    <div className={`hero${noGl ? " hero--no-gl" : ""}`}>
+    <div className={`hero hero--names-${NAMES}${noGl ? " hero--no-gl" : ""}`}>
       <div className="hero__frame">
-        <div className={`hero__field${PICKER === "index" && picker.open ? " is-index" : ""}`}>
+        <div className="hero__field">
           <h1 className="hero__name">{NAME}</h1>
           <p className="hero__tagline">
             Software ventures &amp; craft: agentic systems, markets and the open web.
@@ -216,12 +220,12 @@ const CartographicHero = () => {
             )}
           </div>
         </div>
-        {/* Last, so the whole frame's height is there for the names; the picture keeps its own presses. */}
-        {PICKER === "index" && picker.open && <SceneIndex p={picker} sheet={sheet} />}
+        {/* Over the whole frame so the lines can follow the cut; the picture keeps its own presses. */}
+        {NAMES === "block" && <SceneNames sheet={sheet} active={active} onTry={setActive} onPick={pick} />}
       </div>
 
       {/* The scene switcher on the left, the scroll cue on the right. */}
-      <footer className={`hero__strip hero__strip--${PICKER}`}>
+      <footer className="hero__strip">
         <span className={`hero__progress${loading ? " is-on" : ""}`} aria-hidden="true" />
         <nav className="hero__scene" aria-label="Scenes" data-no-orbit>
           <button
@@ -252,25 +256,8 @@ const CartographicHero = () => {
           >
             <ChevronRight size={14} aria-hidden="true" />
           </button>
-          {PICKER === "index" && (
-            <>
-              <button
-                type="button"
-                className="hero__find"
-                aria-expanded={picker.open}
-                aria-label="Find a scene"
-                onPointerDown={(e) => picker.open && e.stopPropagation()}
-                onClick={picker.open ? picker.close : picker.show}
-              >
-                <Search size={12} aria-hidden="true" />
-                <span>Find a scene</span>
-                <kbd>S</kbd>
-              </button>
-              <span className="hero__scene-hint">{noGl ? "Still frame · WebGL unavailable" : (cur.hint ?? DEFAULT_HINT)}</span>
-            </>
-          )}
         </nav>
-        {PICKER === "film" && <SceneFilm p={picker} sheet={sheet} halftone={halftone} />}
+        <SceneReel sheet={sheet} active={active} named={NAMES === "low"} halftone={halftone} onTry={setActive} onPick={pick} />
         <span className="hero__cue" aria-hidden="true">
           Scroll <i>&darr;</i>
         </span>

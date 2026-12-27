@@ -1,7 +1,6 @@
-import { score } from "@/theme/match";
-import { SHEETS, type SheetMeta } from "@/hero/sheets";
+import type { SheetMeta } from "@/hero/sheets";
 
-/** What each scene answers to besides its name: what is in it, and how it feels. Best three first. */
+/** What each scene answers to besides its name: what is in it, and how it feels. Searched by the command palette. */
 export const SCENE_WORDS: Partial<Record<SheetMeta["id"], string[]>> = {
   cipher: ["words", "code", "black", "letters", "glyphs", "decode", "pulse", "text", "dark"],
   sea: ["skyline", "city", "two suns", "ocean", "water", "towers", "still", "calm", "islands"],
@@ -16,17 +15,3 @@ export const SCENE_WORDS: Partial<Record<SheetMeta["id"], string[]>> = {
   room: ["tapes", "sofa", "lighthouse", "music", "seventies", "70s", "lamp", "television", "tv", "balcony", "cassette", "home"],
   sortie: ["fighter", "space", "engine", "ship", "plane", "flight", "stars", "jet", "spaceship"],
 };
-
-/** Where the query first lands in a scene's words: "sun" is more Beach's sunset than Sea's two suns. */
-const place = (i: number, q: string) => {
-  const at = (SCENE_WORDS[SHEETS[i].id] ?? []).findIndex((w) => score(q, w) > 0);
-  return at < 0 ? 99 : at;
-};
-
-/** Scenes that answer to `query`, best first; every scene in order when it is empty. */
-export function findScenes(query: string): number[] {
-  return SHEETS.map((s, i) => ({ i, n: score(query, s.name, SCENE_WORDS[s.id]) }))
-    .filter((x) => x.n > 0)
-    .sort((a, b) => b.n - a.n || (query.trim() ? place(a.i, query) - place(b.i, query) : 0) || a.i - b.i)
-    .map((x) => x.i);
-}
