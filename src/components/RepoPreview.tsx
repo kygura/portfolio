@@ -11,23 +11,31 @@ const FRAME_HEIGHT = 800;
 /**
  * Some sites focus their own search box on load, which takes the keyboard off
  * this page. Nobody can reach into these frames on purpose, so whenever one
- * has the focus it goes back to whatever just lost it.
+ * has the focus it goes back to whatever just lost it. The hand-back waits a
+ * tick: done during the blur, the frame's own focus change lands after it and
+ * the browser keeps sending keys, Page Down included, to the frame.
  */
 function useKeepFocus(frame: RefObject<HTMLIFrameElement>) {
   useEffect(() => {
     let lost: { el: HTMLElement; at: number } | null = null;
+    let timer = 0;
     const onFocusOut = (event: FocusEvent) => {
       if (event.target instanceof HTMLElement) lost = { el: event.target, at: performance.now() };
     };
     const onBlur = () => {
-      if (!frame.current || document.activeElement !== frame.current) return;
-      frame.current.blur();
-      window.focus();
-      if (lost && performance.now() - lost.at < 100) lost.el.focus({ preventScroll: true });
+      const back = lost && performance.now() - lost.at < 100 ? lost.el : null;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (!frame.current || document.activeElement !== frame.current) return;
+        frame.current.blur();
+        window.focus();
+        back?.focus({ preventScroll: true });
+      }, 0);
     };
     document.addEventListener("focusout", onFocusOut);
     window.addEventListener("blur", onBlur);
     return () => {
+      window.clearTimeout(timer);
       document.removeEventListener("focusout", onFocusOut);
       window.removeEventListener("blur", onBlur);
     };
