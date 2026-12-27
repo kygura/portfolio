@@ -229,7 +229,7 @@
   left: var(--page-gutter);
   bottom: 0.03em;
   margin: 0;
-  font: 900 18.6vw/0.8 var(--f-body);
+  font: 900 15.8vw/0.8 var(--f-body);
   letter-spacing: -0.055em;
   white-space: nowrap;
   pointer-events: none;
@@ -285,12 +285,12 @@
   .hero__cut { display: none; }
   .hero__tagline { padding: 18px var(--page-gutter) 0; font-size: min(9.4vw, 5svh); }
   .hero__mark { top: calc(var(--top) + 28px); font-size: 3.4rem; }
-  .hero__name { font-size: 19.4vw; left: 14px; }
+  .hero__name { font-size: 16.5vw; left: 16px; }
 }
 /* Landscape phones: the name gives way to the line above it. */
 @media (max-height: 620px) and (min-width: 640px) {
   .hero { min-height: 340px; }
-  .hero__name { font-size: 15vw; }
+  .hero__name { font-size: 12.8vw; }
 }
 
 /* ─────────────────────────────────────────────
