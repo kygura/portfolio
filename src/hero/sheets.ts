@@ -1,4 +1,4 @@
-/** How a scene prints in a duotone theme (engine/ink-pass.ts). Brightness runs 0 to 1. */
+/** How a scene prints with the halftone filter on (engine/ink-pass.ts). Brightness runs 0 to 1. */
 export interface PrintTone {
   /** Below this: solid black. */
   lo?: number;
@@ -137,12 +137,11 @@ export const SHEETS: SheetMeta[] = ALL_SHEETS.filter((s) => s.enabled !== false)
 /** Eggs across every listed scene. */
 export const EGG_TOTAL = SHEETS.reduce((n, s) => n + (s.eggs ?? 0), 0);
 
-/** Still frame of a scene as it looks in a theme: shown on the home stage while
- *  the live scene loads, and in every page head. A duotone theme gets a black
- *  halftone on transparent, one file for all of them; a full-colour theme gets
- *  its own. Made by scripts/capture-scene-posters.ts. */
-export const stillUrl = (id: SheetMeta["id"], theme: { id: string; duotone: boolean }) =>
-  theme.duotone ? `/prints/${id}.webp` : `/posters/scenes/${theme.id}/${id}.webp`;
+/** Still frame of a scene: shown on the home stage while the live scene loads,
+ *  and on the 404. With the halftone filter on it is black dots on transparent,
+ *  else full colour; every palette shares both. Made by scripts/capture-scene-posters.ts. */
+export const stillUrl = (id: SheetMeta["id"], halftone: boolean) =>
+  halftone ? `/prints/${id}.webp` : `/posters/scenes/${id}.webp`;
 
 /** Position of a scene by its id (the /?scene=<id> value), or -1. */
 export const sheetIndex = (id: string | undefined) => SHEETS.findIndex((s) => s.id === id);

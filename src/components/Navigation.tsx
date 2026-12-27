@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { Link } from "react-router-dom";
 import { NavLink } from "@/components/NavLink";
-import { ACCENTS, centreOf, setAccent, useAccent, type Accent } from "@/theme/accent";
+import { ACCENTS, FAMILIES, centreOf, familyAccents, setAccent, toggleHalftone, useAccent, useHalftone } from "@/theme/accent";
 import { CHORD_FOR, FLYOUT_FOR_PATH, openCommands } from "@/theme/keymap";
 import { NavFlyout } from "@/components/NavFlyout";
 
@@ -53,42 +53,61 @@ function NavItem({ path, label, end, wide }: { path: string; label: string; end?
   );
 }
 
-/** A theme's square: flat colour, or split with its dots for a duotone one (.sw in index.css). */
-const square = (a: Accent) => ({ "data-duo": a.duotone || undefined, style: { "--c": a.hex } as React.CSSProperties });
+const FILTER_LABEL = "Dither filter";
 
-/** The five themes, one square each. */
-function Swatches({ className }: { className: string }) {
-  const accent = useAccent();
+/** From 1024px: the halftone filter, on or off, beside the palettes. */
+function DotsButton() {
+  const on = useHalftone();
   return (
-    <div className={className} role="group" aria-label="Theme">
-      {ACCENTS.map((a, i) => (
-        <button
-          key={a.id}
-          className="sw"
-          {...square(a)}
-          type="button"
-          onClick={(e) => setAccent(i, centreOf(e.currentTarget))}
-          aria-pressed={i === accent}
-          aria-label={a.name}
-          aria-keyshortcuts={String(i + 1)}
-          title={`${a.name} (${i + 1})`}
-        />
-      ))}
-    </div>
+    <button
+      type="button"
+      className="dots-btn"
+      role="switch"
+      aria-checked={on}
+      aria-label={FILTER_LABEL}
+      aria-keyshortcuts="f"
+      title={`${FILTER_LABEL}: ${on ? "on" : "off"} (f)`}
+      onClick={(e) => toggleHalftone(centreOf(e.currentTarget))}
+    />
   );
 }
 
-/** Under 1024px: one swatch in the nav that opens the five themes. It stays open on a pick, so they can be compared against the page. */
+/** One square in the nav that opens the filter switch and every palette, a family to a row. It stays open on a pick, so palettes can be compared against the page. */
 function ThemePicker() {
-  const current = ACCENTS[useAccent()];
+  const accent = useAccent();
+  const on = useHalftone();
+  const current = ACCENTS[accent];
+  const colour = (hex: string) => ({ "--c": hex }) as React.CSSProperties;
   return (
     <Popover.Root>
-      <Popover.Trigger className="theme-trigger sw" {...square(current)} aria-label={`Theme: ${current.name}`} title={`Theme: ${current.name} (1–5, t)`} />
+      <Popover.Trigger className="theme-trigger sw" style={colour(current.hex)} aria-label={`Theme: ${current.name}`} title={`Theme: ${current.name} (1–4, t)`} />
       <Popover.Portal>
         <Popover.Content className="theme-panel" align="end" sideOffset={10} collisionPadding={12} aria-label="Theme">
-          <Swatches className="theme-panel__row" />
+          <button type="button" className="theme-panel__dots" role="switch" aria-checked={on} aria-label={FILTER_LABEL} onClick={(e) => toggleHalftone(centreOf(e.currentTarget))}>
+            {FILTER_LABEL}
+            <span className="theme-panel__state" aria-hidden="true">
+              <i data-on={!on || undefined}>Off</i>
+              <i data-on={on || undefined}>On</i>
+            </span>
+          </button>
+          {FAMILIES.map((f) => (
+            <div key={f.id} className="theme-panel__row" role="group" aria-label={f.name}>
+              {familyAccents(f.id).map(({ a, i }) => (
+                <button
+                  key={a.id}
+                  className="sw"
+                  style={colour(a.hex)}
+                  type="button"
+                  onClick={(e) => setAccent(i, centreOf(e.currentTarget))}
+                  aria-pressed={i === accent}
+                  aria-label={a.name}
+                  title={a.name}
+                />
+              ))}
+            </div>
+          ))}
           <p className="theme-panel__now" aria-hidden="true">
-            {current.name}
+            {current.name} <span>{FAMILIES.find((f) => f.id === current.family)?.name}</span>
           </p>
         </Popover.Content>
       </Popover.Portal>
@@ -149,7 +168,7 @@ const Navigation = () => {
           <span className="nav-micro hidden xl:inline font-mono tracking-[0.16em] text-[var(--text-secondary)] whitespace-nowrap">
             {clock}
           </span>
-          <Swatches className="swatch-strip" />
+          <DotsButton />
           <ThemePicker />
           {/* Touch screens have no `/` or ⌘K; this is their way in (shown under 1024px). */}
           <button

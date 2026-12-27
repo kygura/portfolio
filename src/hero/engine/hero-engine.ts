@@ -1,10 +1,10 @@
 /**
  * Hero engine: builds each sheet the first time it is shown, renders only the active one
  * (plus the outgoing one during a dither dissolve) into a quarter-resolution
- * target, then blits through a 15-bit quantize + Bayer dither pass. A scene
+ * target, then blits through a 15-bit quantize + Bayer dither pass (ps1-pass.ts). A scene
  * marked `clean` (Field) skips all of that and is drawn straight to the canvas,
  * or, if it is also `soft`, through a half-res target and a lighter version of the same pass.
- * With the duotone filter on, every scene is instead drawn into one mid-size target and printed as
+ * With the halftone filter on, every scene is instead drawn into one mid-size target and printed as
  * black halftone over the accent (ink-pass.ts).
  *
  * Loaded with a dynamic import from useHeroStage (home hero, /scenes), so three.js stays out of every
@@ -20,27 +20,7 @@ import { createKit, type SceneDef } from "./psx";
 import { EGG_TOTAL, SHEETS } from "../sheets";
 import type { SceneBuilder } from "./registry";
 import { createInkPass } from "./ink-pass";
-
-const POST_V = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
-const POST_F = `
-uniform sampler2D tA; uniform sampler2D tB; uniform float uMix; uniform vec2 uLow; uniform float uLevels;
-uniform float uDither; uniform float uVig; varying vec2 vUv;
-float b2(vec2 a){ a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
-float b4(vec2 a){ return b2(0.5 * a) * 0.25 + b2(a); }
-void main(){
-  vec2 px = floor(vUv * uLow);
-  vec2 uv = (px + 0.5) / uLow;
-  vec3 c = texture2D(tA, uv).rgb;
-  if (uMix < 1.0) {
-    vec2 blk = floor(px / 3.0);
-    float n = fract(sin(dot(blk, vec2(12.9898, 78.233))) * 43758.5453);
-    float th = mix(b4(blk), n, 0.55);
-    c = mix(texture2D(tB, uv).rgb, c, step(th, uMix * 1.02 - 0.01));
-  }
-  vec2 q = vUv - 0.5; c *= 1.0 - dot(q, q) * uVig;
-  c = floor(c * uLevels + 0.5 + (b4(px) - 0.5) * uDither) / uLevels;
-  gl_FragColor = vec4(c, 1.0);
-}`;
+import { POST_F, POST_V, PS1_LOOK, PS1_PIXEL } from "./ps1-pass";
 
 /** Scenes are always lit the same way before they are printed, so a print looks alike in every colour. */
 const PRINT_LIGHT = { hex: "#bcc77c", deep: "#5d7a3a", fog: "#3b4c4b", zen: "#0f171b" };
@@ -155,7 +135,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
     depthWrite: false,
     uniforms: {
       tA: { value: rtA.texture }, tB: { value: rtB.texture }, uMix: { value: 1 },
-      uLow: { value: new THREE.Vector2(320, 180) }, uLevels: { value: 31.0 }, uDither: { value: 1 }, uVig: { value: 0.55 },
+      uLow: { value: new THREE.Vector2(320, 180) }, uLevels: { value: PS1_LOOK.levels }, uDither: { value: PS1_LOOK.dither }, uVig: { value: PS1_LOOK.vignette },
     },
     vertexShader: POST_V,
     fragmentShader: POST_F,
@@ -355,7 +335,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
     renderer.setPixelRatio(wantRatio());
     renderer.setSize(cssW, cssH, false);
     builtScenes().forEach(fitCam);
-    lw = Math.max(200, Math.min(360, Math.round(cssW / 3.6)));
+    lw = Math.max(200, Math.min(360, Math.round(cssW / PS1_PIXEL)));
     lh = Math.max(120, Math.round((lw * cssH) / cssW));
     rtA.setSize(lw, lh);
     rtB.setSize(lw, lh);

@@ -67,7 +67,7 @@ const MEDIA_URL_PREFIX = "/media/writings";
 
 const SITE_TITLE = "Nicolas Cerrato Anton: Writings";
 const SITE_DESCRIPTION =
-  "Essays on the arts, engineering, the esoteric and the existential.";
+  "Essays on philosophy, the arts, and engineering.";
 
 function siteOrigin(): string {
   const configured =

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ACCENTS, EGGS_KEY, readStored, useAccent, useDuotone, writeStored } from "@/theme/accent";
+import { ACCENTS, EGGS_KEY, readStored, useAccent, useHalftone, writeStored } from "@/theme/accent";
 import { SHEETS } from "./sheets";
 import type { HeroEngine } from "./engine/hero-engine";
 import { createCipherField, type CipherField } from "./cipher";
@@ -32,7 +32,7 @@ export const reduceQuery = () =>
 
 export function useHeroStage(sheet: number) {
   const accent = useAccent();
-  const duotone = useDuotone();
+  const duotone = useHalftone();
   const [noGl, setNoGl] = useState(false);
   const [egg, setEgg] = useState<EggNote | null>(null);
   /** Sheet whose first frame is on the canvas, or -1 before the engine has drawn. */

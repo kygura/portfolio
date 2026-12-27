@@ -3,8 +3,8 @@
 
 :root {
   color-scheme: dark;
-  /* ── One black, one paper, one strong colour (src/theme/accent.ts). Only the
-     colour changes between themes; ground, ink and rules stay put. ── */
+  /* ── Ground, ink, rules and one strong colour (src/theme/accent.ts). Every
+     palette below may replace any of them. ── */
   --bg: #0b0b0b;
   --bg-2: #131312;
   --sheet: #1c1b1a;
@@ -71,10 +71,96 @@
   --page-block: clamp(2.25rem, 7vw, 4rem);
 }
 
-:root[data-accent="sodium"] { --accent: #ffc21a; --accent-deep: #a87400; --accent-h: 44 100% 55%; }
-:root[data-accent="lichen"] { --accent: #b9d64a; --accent-deep: #5d7a3a; --accent-h: 72 63% 56%; }
-:root[data-accent="azure"] { --accent: #5b9dff; --accent-deep: #2a55b8; --accent-h: 216 100% 68%; }
+/* The other nineteen palettes (src/theme/accent.ts). Each brings its own ground,
+   ink and rules as well as its colour; Vermilion's are the defaults above, and
+   Sodium and Graphite sit on them unchanged. */
+:root[data-accent="madder"] {
+  --bg: #1a0f14; --bg-2: #21141a; --sheet: #2d1b23; --code: #130a0e; --rule: #3a252d; --rule-2: #53363f;
+  --ink: #f2dfdc; --ink-2: #c4a9ab; --ink-3: #9f8387; --scrim: rgba(19, 10, 14, 0.86); --danger: #ffb3a0;
+  --accent: #e5787f; --accent-deep: #7e2638; --accent-h: 356 68% 68%;
+}
+:root[data-accent="manuscript"] {
+  --bg: #1b1a17; --bg-2: #211f1b; --sheet: #2a2722; --code: #151411; --rule: #35322c; --rule-2: #4a463e;
+  --ink: #ebe6db; --ink-2: #b4aea2; --ink-3: #969084; --scrim: rgba(21, 20, 17, 0.86); --danger: #ffb08f;
+  --accent: #e08a62; --accent-deep: #9a4524; --accent-h: 19 67% 63%;
+}
+:root[data-accent="sunset"] {
+  --bg: #1a0c18; --bg-2: #20101e; --sheet: #2e1629; --code: #130810; --rule: #34182e; --rule-2: #4a2440;
+  --ink: #f8e6d6; --ink-2: #d4b0b0; --ink-3: #a27e8a; --scrim: rgba(19, 8, 16, 0.86); --danger: #ff8a8a;
+  --accent: #f4945c; --accent-deep: #b02a6a; --accent-h: 22 87% 66%;
+}
+:root[data-accent="torch"] {
+  --bg: #17121a; --bg-2: #1d1721; --sheet: #271e2a; --code: #110d14; --rule: #342a38; --rule-2: #4b3d4c;
+  --ink: #f0e1cd; --ink-2: #c1ae9f; --ink-3: #998882; --scrim: rgba(17, 13, 20, 0.86); --danger: #f0836b;
+  --accent: #eaa24c; --accent-deep: #a24e1c; --accent-h: 33 79% 61%;
+}
+:root[data-accent="saffron"] {
+  --bg: #1b130e; --bg-2: #211812; --sheet: #2c2019; --code: #120d0a; --rule: #382a21; --rule-2: #4f3d30;
+  --ink: #f1e7d0; --ink-2: #bdb298; --ink-3: #958b73; --scrim: rgba(18, 13, 10, 0.86); --danger: #f28a7a;
+  --accent: #f0c14b; --accent-deep: #9c6a14; --accent-h: 43 85% 62%;
+}
+:root[data-accent="lichen"] {
+  --bg: #111617; --bg-2: #161d1f; --sheet: #1a2224; --code: #0c1112; --rule: #2b3739; --rule-2: #3d4b4d;
+  --ink: #e0d9c8; --ink-2: #aab1a7; --ink-3: #828d86; --scrim: rgba(12, 17, 18, 0.86); --danger: #e5787f;
+  --accent: #b9d64a; --accent-deep: #5d7a3a; --accent-h: 72 63% 56%;
+}
+:root[data-accent="willow"] {
+  --bg: #151810; --bg-2: #1b1f14; --sheet: #24291c; --code: #0f110b; --rule: #2f3425; --rule-2: #424a36;
+  --ink: #e7ecd5; --ink-2: #b3b89e; --ink-3: #8e937b; --scrim: rgba(15, 17, 11, 0.86); --danger: #f0907c;
+  --accent: #a6d65e; --accent-deep: #5a8a22; --accent-h: 84 59% 60%;
+}
+:root[data-accent="moss"] {
+  --bg: #0e1611; --bg-2: #121c16; --sheet: #1a281f; --code: #09100c; --rule: #21312a; --rule-2: #32473a;
+  --ink: #dde8d4; --ink-2: #a3b79f; --ink-3: #7f937c; --scrim: rgba(9, 16, 12, 0.86); --danger: #ee8c7c;
+  --accent: #7fcf8a; --accent-deep: #2f7a45; --accent-h: 128 45% 65%;
+}
+:root[data-accent="sage"] {
+  --bg: #131614; --bg-2: #171c1a; --sheet: #202522; --code: #0d0f0e; --rule: #2a302d; --rule-2: #3c4440;
+  --ink: #dee5dc; --ink-2: #a8b0a6; --ink-3: #878f85; --scrim: rgba(13, 15, 14, 0.86); --danger: #e8907f;
+  --accent: #9cc5ad; --accent-deep: #4c7a62; --accent-h: 145 26% 69%;
+}
+:root[data-accent="jade"] {
+  --bg: #0b1615; --bg-2: #0f1d1c; --sheet: #162a28; --code: #071010; --rule: #1d3431; --rule-2: #2c4a46;
+  --ink: #d6ebe4; --ink-2: #9bbcb3; --ink-3: #75978e; --scrim: rgba(7, 16, 16, 0.86); --danger: #f08f86;
+  --accent: #5ad6ad; --accent-deep: #1d7a63; --accent-h: 160 60% 60%;
+}
+:root[data-accent="astral"] {
+  --bg: #0b1424; --bg-2: #0f1a2e; --sheet: #15233b; --code: #070d19; --rule: #1f3250; --rule-2: #2f4a70;
+  --ink: #d6e6f2; --ink-2: #9db4c8; --ink-3: #788fa6; --scrim: rgba(8, 14, 27, 0.86); --danger: #ff8f9a;
+  --accent: #86d3dc; --accent-deep: #2f6f9a; --accent-h: 186 55% 69%;
+}
+:root[data-accent="azure"] {
+  --bg: #0b121e; --bg-2: #0d1726; --sheet: #131f32; --code: #070d15; --rule: #1a293f; --rule-2: #273b58;
+  --ink: #cedff3; --ink-2: #97aabf; --ink-3: #788a9e; --scrim: rgba(7, 13, 21, 0.86); --danger: #ff8f9a;
+  --accent: #5b9dff; --accent-deep: #2a55b8; --accent-h: 216 100% 68%;
+}
+:root[data-accent="iris"] {
+  --bg: #111024; --bg-2: #16142c; --sheet: #1f1c3a; --code: #0b0a19; --rule: #29254a; --rule-2: #3c3764;
+  --ink: #e6e2f6; --ink-2: #aea8cc; --ink-3: #8b85a9; --scrim: rgba(11, 10, 25, 0.86); --danger: #ff92a8;
+  --accent: #a99cf5; --accent-deep: #5543b0; --accent-h: 249 82% 79%;
+}
+:root[data-accent="orchid"] {
+  --bg: #170d1b; --bg-2: #1d1122; --sheet: #27172e; --code: #100913; --rule: #32203a; --rule-2: #472e51;
+  --ink: #e7d3ee; --ink-2: #b29cba; --ink-3: #95809c; --scrim: rgba(16, 9, 19, 0.86); --danger: #ff92a0;
+  --accent: #cd92f2; --accent-deep: #7a3aa8; --accent-h: 277 79% 76%;
+}
+:root[data-accent="mauve"] {
+  --bg: #1b0e19; --bg-2: #21121f; --sheet: #2c192a; --code: #120a11; --rule: #382135; --rule-2: #4f304b;
+  --ink: #edd4e4; --ink-2: #b89daf; --ink-3: #9c8293; --scrim: rgba(18, 10, 17, 0.86); --danger: #ffb08a;
+  --accent: #ee8fcf; --accent-deep: #9a2f7a; --accent-h: 320 74% 75%;
+}
 :root[data-accent="mono"] { --accent: #d9d5cb; --accent-deep: #6b6b6b; --accent-h: 43 16% 82%; }
+:root[data-accent="sodium"] { --accent: #ffc21a; --accent-deep: #a87400; --accent-h: 44 100% 55%; }
+:root[data-accent="phosphor"] {
+  --bg: #080c09; --bg-2: #0c120d; --sheet: #121a13; --code: #050806; --rule: #18251a; --rule-2: #253a28;
+  --ink: #c9f2cf; --ink-2: #8fc297; --ink-3: #638e6b; --scrim: rgba(5, 8, 6, 0.86); --danger: #ffb36b;
+  --accent: #5cf08a; --accent-deep: #1f8a43; --accent-h: 139 83% 65%;
+}
+:root[data-accent="ultramarine"] {
+  --bg: #0d0d0f; --bg-2: #121214; --sheet: #1a1b1e; --code: #08090a; --rule: #242529; --rule-2: #36373d;
+  --ink: #dbdee6; --ink-2: #a5a8b1; --ink-3: #82858e; --scrim: rgba(8, 9, 10, 0.86); --danger: #ffb36b;
+  --accent: #6680ff; --accent-deep: #2a3ec2; --accent-h: 230 100% 70%;
+}
 
 /* ─────────────────────────────────────────────
    CARTOGRAPHIC HERO
@@ -1351,7 +1437,7 @@
   .nav-bar .nav-link { font-size: 11.5px; letter-spacing: 0.05em; }
   .nav-bar .wordmark em, .nav-bar .wordmark i { display: none; }
 }
-/* Small desktops carry all five links plus the swatch strip: tighten the
+/* Small desktops carry all five links plus two theme buttons: tighten the
    tracking and gaps until 1400px, and under 1200px also shrink the links and
    drop "// Ventures" (checked 1024–1600px). */
 @media (min-width: 1024px) and (max-width: 1399px) {
@@ -1472,7 +1558,7 @@
   .slab.slab[data-narrow] { font-size: calc((100vw - 2 * var(--page-gutter)) / var(--em-narrow)); line-height: 0.8; padding-bottom: 0.02em; white-space: normal; }
 }
 
-/* A still of a hero scene. In a duotone theme it is black halftone over the colour. */
+/* A still of a hero scene. With the halftone filter on it is black dots over the colour. */
 .print { display: block; background: var(--still) var(--at, 50% 50%) / cover no-repeat; image-rendering: pixelated; }
 [data-duotone] .print { background: var(--accent); image-rendering: auto; }
 [data-duotone] .print::before {
@@ -1483,10 +1569,10 @@
   -webkit-mask: var(--still) var(--at, 50% 50%) / cover no-repeat;
   mask: var(--still) var(--at, 50% 50%) / cover no-repeat;
 }
-/* A page's own place: always a print, whatever the theme. */
+/* A page's own place comes upright or wide. */
 .print--page { --still: var(--upright); }
 @media (max-width: 760px) { .print--page { --still: var(--wide); } }
-/* The same treatment for an artifact's cover; pointing at it shows its own colours.
+/* The filter covers an artifact's cover too; pointing at it shows its own colours.
    The deployed apps on the Software page always keep theirs. */
 [data-duotone] .repo-window--cover .repo-window__viewport { background: var(--accent); }
 [data-duotone] .repo-window--cover img { mix-blend-mode: multiply; filter: grayscale(1) contrast(1.5); }
@@ -2252,29 +2338,32 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
   .wordmark em, .wordmark i { display: none; }
 }
 
-/* A theme's square is its colour; a duotone theme's is cut on the slant into colour and black dots. */
+/* A palette's square is its colour, cut on the slant into colour and dots while the filter is on. */
 .sw { background: var(--c); }
-.sw[data-duo] { background: linear-gradient(115deg, var(--c) 52%, transparent 0), radial-gradient(circle, var(--on-accent) 44%, transparent 50%) 0 0 / 5px 5px, var(--c); }
-/* Themes: five squares in the bar from 1024px, one square that opens
-   them below that, where `:` opens the command palette for touch screens. */
-.swatch-strip { display: none; }
-.swatch-strip button, .theme-panel__row button { position: relative; flex: 1 1 0; border: 0; padding: 0; cursor: pointer; }
-:is(.swatch-strip, .theme-panel__row) button[aria-pressed="true"]::after { content: ""; position: absolute; inset: 27%; background: var(--ink); border: 2px solid var(--on-accent); }
-:is(.swatch-strip, .theme-panel__row) button:not([aria-pressed="true"]):hover::after { content: ""; position: absolute; inset: 36%; background: var(--on-accent); }
-:is(.swatch-strip, .theme-panel__row) button:focus-visible { z-index: 1; outline: 2px solid var(--ink); outline-offset: 2px; }
-@media (min-width: 1024px) {
-  .swatch-strip { display: flex; }
-  .swatch-strip button { flex: none; width: 24px; height: 24px; }
-}
-.theme-trigger, .cmd-open { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 2px solid var(--ink); }
+[data-duotone] .sw, .sw--dots { background: linear-gradient(115deg, var(--c) 52%, transparent 0), radial-gradient(circle, var(--on-accent) 44%, transparent 50%) 0 0 / 5px 5px, var(--c); }
+/* Theme: one square in the bar that opens every palette and the filter. From
+   1024px the filter has a button of its own beside it; below that, `:` opens
+   the command palette for touch screens. */
+.theme-trigger, .cmd-open, .dots-btn { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 2px solid var(--ink); }
 .cmd-open { background: none; font: 15px/1 var(--f-mono); color: var(--ink); }
-.theme-trigger:hover, .cmd-open:hover { border-color: var(--accent); }
-@media (min-width: 1024px) { .theme-trigger, .cmd-open { display: none; } }
+.dots-btn { display: none; background: radial-gradient(circle, var(--ink) 42%, transparent 48%) 1px 1px / 6px 6px; }
+.dots-btn[aria-checked="false"] { background: linear-gradient(135deg, transparent 47%, var(--ink) 47% 53%, transparent 53%), radial-gradient(circle, var(--rule-2) 42%, transparent 48%) 1px 1px / 6px 6px; }
+:is(.theme-trigger, .cmd-open, .dots-btn):hover { border-color: var(--accent); }
+@media (min-width: 1024px) { .cmd-open { display: none; } .dots-btn { display: inline-grid; } }
 @media (max-width: 639px) { .theme-trigger, .cmd-open { width: 26px; height: 26px; } }
-.theme-panel { z-index: 99000; width: min(340px, calc(100vw - 24px)); border: var(--line) solid var(--ink); background: var(--bg); outline: none; animation: themeFade 0.14s ease; }
-.theme-panel__row { display: flex; height: 60px; border-bottom: var(--line) solid var(--ink); }
-.theme-panel__now { padding: 14px; font: var(--t-label) var(--f-pixel); letter-spacing: 0.08em; text-transform: uppercase; }
-
+.theme-panel { z-index: 99000; width: min(340px, calc(100vw - 24px)); max-height: var(--radix-popover-content-available-height); overflow-y: auto; border: var(--line) solid var(--ink); background: var(--bg); outline: none; animation: themeFade 0.14s ease; }
+.theme-panel__dots { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 0 14px; border: 0; border-bottom: var(--line) solid var(--ink); background: none; color: var(--ink); font: var(--t-ui) var(--f-mono); text-align: left; cursor: pointer; }
+.theme-panel__state { display: flex; border: 2px solid var(--ink); font: var(--t-label)/1 var(--f-pixel); text-transform: uppercase; }
+.theme-panel__state i { padding: 6px 9px; font-style: normal; }
+.theme-panel__state i[data-on] { background: var(--accent); color: var(--on-accent); }
+.theme-panel__dots:hover { background: var(--sheet); }
+.theme-panel__row { display: flex; height: 48px; }
+.theme-panel__row button { position: relative; flex: 1 1 0; border: 0; padding: 0; cursor: pointer; }
+.theme-panel__row button[aria-pressed="true"]::after { content: ""; position: absolute; inset: 27%; background: var(--ink); border: 2px solid var(--on-accent); }
+.theme-panel__row button:not([aria-pressed="true"]):hover::after { content: ""; position: absolute; inset: 36%; background: var(--on-accent); }
+.theme-panel :is(.theme-panel__row button, .theme-panel__dots):focus-visible { z-index: 1; outline: 2px solid var(--ink); outline-offset: -4px; }
+.theme-panel__now { display: flex; justify-content: space-between; gap: 12px; padding: 14px; border-top: var(--line) solid var(--ink); font: var(--t-label) var(--f-pixel); letter-spacing: 0.08em; text-transform: uppercase; }
+.theme-panel__now span { color: var(--ink-2); }
 
 .skip-link {
   position: fixed; top: 8px; left: 8px; z-index: 100001; padding: 6px 10px;
@@ -2406,7 +2495,7 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
     repeating-radial-gradient(circle at 62% 78%, transparent 0 22px, var(--rule) 22px 23px),
     var(--bg);
 }
-/* Duotone themes: stills are black ink on transparent, so the colour behind them is the paper. */
+/* Halftone filter on: stills are black ink on transparent, so the colour behind them is the paper. */
 [data-duotone] .hero__stage { background: var(--accent); }
 [data-duotone] .hero__still { image-rendering: auto; background: var(--accent); }
 

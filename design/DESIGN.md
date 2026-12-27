@@ -18,27 +18,28 @@ The only fills are the accent and the sheet. Corners are square and shadows flat
 
 ### Themes
 
-Five. A theme is one strong colour; ground, ink and rules are the same in all of them. Black type sits on every one.
+Twenty palettes in four families of five. Each brings its own ground, ink and rules as well as one strong colour; Vermilion, Sodium and Graphite share the plain black ground. Black type sits on every colour, and every text token clears 4.5:1 on its palette's grounds.
 
-| Key | Name | Id | Colour |
+| Key | Family | Ground | Palettes |
 | --- | --- | --- | --- |
-| `1` | Vermilion (default) | `vermilion` | `#ff4b2e` |
-| `2` | Sodium | `sodium` | `#ffc21a` |
-| `3` | Lichen | `lichen` | `#b9d64a` |
-| `4` | Azure | `azure` | `#5b9dff` |
-| `5` | Graphite | `mono` | `#d9d5cb` |
+| `1` | Hearth | Warm, lamp-lit | Rose `#e5787f`, Manuscript `#e08a62`, Sunset `#f4945c`, Amber `#eaa24c`, Saffron `#f0c14b` |
+| `2` | Grove | Living green | Lichen `#b9d64a`, Willow `#a6d65e`, Moss `#7fcf8a`, Sage `#9cc5ad`, Jade `#5ad6ad` |
+| `3` | Tide | Cold, after dark | Sky `#86d3dc`, Azure `#5b9dff`, Iris `#a99cf5`, Orchid `#cd92f2`, Mauve `#ee8fcf` |
+| `4` | Signal | Stark, one colour | Graphite `#d9d5cb`, Vermilion (default) `#ff4b2e`, Sodium `#ffc21a`, Phosphor `#5cf08a`, Ultramarine `#6680ff` |
 
-`t` steps through them. From 1024px they are five squares in the nav (each cut into colour and dots); below that, one square opens a panel with the five. There used to be twenty palettes: a saved one opens on the nearest of the five (`FOLDED` in `src/theme/accent.ts`, repeated in the inline script in `index.html`, keep the two in step).
+A family's key picks its first palette and pressing it again steps through the five; `t` walks all twenty. One square in the nav opens a panel with the filter switch and every palette, a family to a row. The tokens are in `src/index.css`, the scene colours in `src/theme/accent.ts`.
 
-Stored in `localStorage["nca-accent-v2"]` as the id, and applied by that inline script before first paint. One switch rewrites the CSS tokens and the hero's shader uniforms. Where the browser supports view transitions the new colour opens as a circle from the clicked square (`vtReveal`); under reduced motion it swaps at once. It also plays a short synthesised motif (`src/theme/sfx.ts`).
+Stored in `localStorage["nca-accent-v2"]` as the id, and applied by the inline script in `index.html` before first paint. One switch rewrites the CSS tokens and the hero's shader uniforms. Where the browser supports view transitions the new colour opens as a circle from the clicked square (`vtReveal`); under reduced motion it swaps at once. It also plays a short synthesised motif (`src/theme/sfx.ts`).
 
-### Pictures
+### Pictures and the dither filter
 
-Every theme is a duotone (`duotone` in `ACCENTS`, `data-duotone` on `<html>`): every scene and picture prints as black halftone over the theme colour. The live hero does it in a shader (`src/hero/engine/ink-pass.ts`, tuned per scene by `print` in `src/hero/sheets.ts`); stills use black-on-transparent prints in `public/prints/` as a mask, shared by all themes; an artifact's cover uses a blend mode, and shows its own colours while pointed at. The previews of deployed apps on the Software page are never tinted. There is no separate switch.
+The filter is its own setting, separate from the theme, and every palette works with it on or off. It is off on a first visit (`DEFAULT_HALFTONE` in `accent.ts`, repeated in `index.html`), kept in `localStorage["nca-halftone"]`, and set before first paint as `data-duotone` on `<html>`. Switch it in the theme panel, with the dotted button beside it from 1024px, with `f`, or from the command palette.
 
-Hero scenes belong to the hero, `/scenes` and the 404. Each other page has a place of its own, seen on its home panel and in its head: the Yard, a tower going up among cranes (Software); the Stacks, a library the height of a cathedral with one person writing (Writings); the Rotunda, a globe under a glass dome with a find in every niche (Artifacts); the Ascent, a stair up a mountain to an open door (CV). They are real three.js scenes in `src/hero/places/`, built with the hero's kit and print pass but lit with real lights and shadows. The site never runs them: `scripts/capture-place-prints.ts` photographs each one upright and wide into `public/prints/pages/`. No flat icon-style illustration.
+Off, everything shows in full colour: no black print, only the PS1 look the scenes have always had: a low-res frame in hard pixels, 15-bit colour and a fine dither (`src/hero/engine/ps1-pass.ts`). The page places go through the same pass when photographed, so they match the live scenes. Stills come from `public/posters/`. On, every scene and picture prints as black halftone over the theme colour: the live hero does it in a shader (`src/hero/engine/ink-pass.ts`, tuned per scene by `print` in `src/hero/sheets.ts`), stills use the black-on-transparent prints in `public/prints/` as a mask, and an artifact's cover uses a blend mode and shows its own colours while pointed at. All palettes share both sets of stills. The previews of deployed apps on the Software page are never tinted.
 
-`scripts/capture-scene-posters.ts` makes the prints with `--print`. A theme can still show full colour by setting `duotone: false`; it then needs its own stills in `public/posters/scenes/<id>/`, which the same script shoots.
+Hero scenes belong to the hero, `/scenes` and the 404. Each other page has a place of its own, seen on its home panel and in its head: the Yard, a tower going up among cranes (Software); the Stacks, a library the height of a cathedral with one person writing (Writings); the Rotunda, a globe under a glass dome with a find in every niche (Artifacts); the Ascent, a stair up a mountain to an open door (CV). They are real three.js scenes in `src/hero/places/`, built with the hero's kit and print pass but lit with real lights and shadows. The site never runs them: `scripts/capture-place-prints.ts` photographs each one upright and wide into `public/prints/pages/`, and with `--colour` into `public/posters/pages/`. A place names two shades for each material, one for the print and one for full colour (`hue` in `stage.ts`). No flat icon-style illustration.
+
+`scripts/capture-scene-posters.ts` shoots the full-colour stills of the hero scenes, and the prints with `--print`.
 
 ## Type
 
