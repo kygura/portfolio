@@ -1570,7 +1570,7 @@
   mask: var(--still) var(--at, 50% 50%) / cover no-repeat;
 }
 /* A page's own place comes upright or wide. */
-.print--page { image-rendering: auto; --still: var(--upright); }
+.print--page { --still: var(--upright); }
 @media (max-width: 760px) { .print--page { --still: var(--wide); } }
 /* The filter covers an artifact's cover too; pointing at it shows its own colours.
    The deployed apps on the Software page always keep theirs. */

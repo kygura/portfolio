@@ -1,8 +1,8 @@
 /** Sheet 05 · Field: a contour map that a touch distorts and reveals.
  *
  *  One smooth height field is drawn as anti-aliased isolines in a fragment
- *  shader. The scene is `clean` with a `soft` PS1 pass: with that look on, the
- *  engine draws it at half resolution and scales it up in hard pixels;
+ *  shader. The scene is `clean` with a `soft` PS1 pass: with the filter on, the
+ *  engine draws it at half resolution through a light quantize and dither;
  *  with it off, straight to the canvas. The ground is a single
  *  palette colour, the same in every pixel at every camera angle: no shading,
  *  no fade, no marks. Ground and ink both come from the shared accent

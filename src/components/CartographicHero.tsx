@@ -49,7 +49,7 @@ const CartographicHero = () => {
   const [dir, setDir] = useState<1 | -1 | 0>(0);
   // The still only covers the stage when the scene is slow to arrive: a scene
   // the engine already has goes live within a frame or two and shows its own
-  // wipe instead.
+  // dither dissolve instead.
   const [cover, setCover] = useState(true);
   const firstSheet = useRef(true);
   useEffect(() => {
