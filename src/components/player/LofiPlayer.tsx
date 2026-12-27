@@ -7,10 +7,11 @@
  * Colours are the theme tokens, so it follows the theme switch with no
  * code of its own.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isTyping } from "@/theme/keymap";
 import { readStored } from "@/theme/accent";
 import Cassette from "./Cassette";
+import VolumeBars from "./VolumeBars";
 import { PLAYLIST_URL, STATIONS, type Playlist, type Station } from "./stations";
 
 const STORE_KEY = "nca-deck";
@@ -191,12 +192,6 @@ export default function LofiPlayer() {
     if (audio && seekable) audio.currentTime = Math.min(duration, Math.max(0, audio.currentTime + dt));
   };
 
-  // Volume under the pointer, in the slider's own steps of 5%.
-  const setVolumeAt = (e: PointerEvent<HTMLElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    setVolume(Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * 20) / 20);
-  };
-
   const label = station
     ? `${station.name} · live`
     : track
@@ -312,35 +307,7 @@ export default function LofiPlayer() {
             ff
           </button>
         </div>
-        <label className="deck__vol">
-          <span aria-hidden="true">vol</span>
-          <span className="sr-only">Volume</span>
-          {/* A wedge that rises from quiet to loud. Dragging is handled here rather than
-              by the input, which on touch screens only moves when its thumb is grabbed. */}
-          <span
-            className="deck__wedge"
-            style={{ "--v": volume } as CSSProperties}
-            onPointerDown={(e) => {
-              if (e.button !== 0) return;
-              e.currentTarget.setPointerCapture(e.pointerId);
-              setVolumeAt(e);
-            }}
-            onPointerMove={(e) => {
-              if (e.currentTarget.hasPointerCapture(e.pointerId)) setVolumeAt(e);
-            }}
-          >
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={volume}
-              aria-valuetext={`${Math.round(volume * 100)}%`}
-              onChange={(e) => setVolume(Number(e.target.value))}
-            />
-            <i aria-hidden="true" />
-          </span>
-        </label>
+        <VolumeBars value={volume} onChange={setVolume} />
 
         <div className="deck__source" role="tablist" aria-label="Shelf">
           {(["tapes", "radio"] as const).map((m) => (
