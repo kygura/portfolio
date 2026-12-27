@@ -3,8 +3,8 @@
  *
  *  An original ship: an overlong needle nose with a knife edge down each side,
  *  small canards, the pilot far back under a faceted canopy, blade wings that curve
- *  forward and droop to a point, and a single big engine on a neck behind. Hard-edged
- *  paint: every fold catches the light, with dark roots and spine and pale stripes.
+ *  forward and droop to a point, and a single big engine on a neck behind. Painted in
+ *  tones of one colour that meet at hard edges, with a dark cockpit, spine and nozzle.
  *
  *  Tap the cockpit for a roll, the engine for the afterburner.
  *
@@ -14,16 +14,15 @@ import { burst, type PsxKit, type SceneDef } from "./psx";
 
 type P3 = [number, number, number];
 /** Paint slots, resolved to palette colours in the hull shader. */
-const HULL = 0, PALE = 1, DARK = 2, GLASS = 3, GLOW = 4;
+const HULL = 0, DARK = 2, GLASS = 3, GLOW = 4;
 /** Which part a triangle belongs to, so the shader knows what markings to draw on it. */
 const PLAIN = 0, NOSE = 1, FLANK = 2, WING = 3, FIN = 4, CANOPY = 5, SPINE = 6, CHEEK = 7, ENGINE = 8;
 
 /** Flat-shaded triangles with one paint slot each, gathered into a single mesh. */
 function shell() {
-  const pos: number[] = [], nor: number[] = [], paint: number[] = [], rim: number[] = [];
+  const pos: number[] = [], nor: number[] = [], paint: number[] = [];
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
-  /** `edge`: for each corner, how far it is from the two long edges of its panel. */
-  const tri = (p: P3, q: P3, r: P3, slot: number, part = PLAIN, edge = [9, 9, 9, 9, 9, 9]) => {
+  const tri = (p: P3, q: P3, r: P3, slot: number, part = PLAIN) => {
     n.crossVectors(b.set(...q).sub(a.set(...p)), c.set(...r).sub(a));
     if (n.lengthSq() < 1e-10) return;
     n.normalize();
@@ -32,22 +31,18 @@ function shell() {
       nor.push(n.x, n.y, n.z);
       paint.push(slot, part);
     }
-    rim.push(...edge);
   };
-  const quad = (p: P3, q: P3, r: P3, s: P3, slot: number, part = PLAIN, e?: [number, number]) => {
-    const [a0, b0] = e ?? [9, 9];
-    // Corners run p, q across the back of the panel and r, s across the front.
-    tri(p, q, r, slot, part, e ? [0, a0, a0, 0, b0, 0] : undefined);
-    tri(p, r, s, slot, part, e ? [0, a0, b0, 0, 0, b0] : undefined);
+  const quad = (p: P3, q: P3, r: P3, s: P3, slot: number, part = PLAIN) => {
+    tri(p, q, r, slot, part);
+    tri(p, r, s, slot, part);
   };
-  const gap = (p: P3, q: P3) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
   /** Skin over rings of equal length, closed at both ends. Rings run front to back, each clockwise seen from the front. */
   const loft = (rings: P3[][], slot: (seg: number, side: number) => number, capSlot = DARK, part: (seg: number, side: number) => number = () => PLAIN) => {
     const m = rings[0].length;
     for (let i = 0; i < rings.length - 1; i++)
       for (let j = 0; j < m; j++) {
         const k = (j + 1) % m;
-        quad(rings[i + 1][j], rings[i + 1][k], rings[i][k], rings[i][j], slot(i, j), part(i, j), [gap(rings[i + 1][j], rings[i + 1][k]), gap(rings[i][j], rings[i][k])]);
+        quad(rings[i + 1][j], rings[i + 1][k], rings[i][k], rings[i][j], slot(i, j), part(i, j));
       }
     const first = rings[0], last = rings[rings.length - 1];
     for (let j = 1; j < m - 1; j++) {
@@ -75,7 +70,6 @@ function shell() {
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
     g.setAttribute("paint", new THREE.Float32BufferAttribute(paint, 2));
-    g.setAttribute("rim", new THREE.Float32BufferAttribute(rim, 2));
     return g;
   };
   return { loft, blade, geometry };
@@ -109,7 +103,7 @@ function buildShip() {
   ];
   S.loft(
     [hood(0.9, 0.12, 0.38, 0.42), hood(-0.55, 0.56, 0.44, 1.12), hood(-1.95, 0.62, 0.5, 1.34), hood(-2.25, 0.62, 0.5, 1.34), hood(-3.5, 0.48, 0.5, 1.08), hood(-5.3, 0.18, 0.42, 0.62)],
-    (i, j) => (i < 2 ? GLASS : i === 2 ? PALE : j === 4 ? DARK : HULL), DARK,
+    (i, j) => (i < 2 ? GLASS : i === 2 || j === 4 ? DARK : HULL), DARK,
     (i) => (i < 2 ? CANOPY : i === 2 ? PLAIN : SPINE),
   );
 
@@ -148,10 +142,10 @@ function buildShip() {
 }
 
 const HULL_V = `
-uniform vec2 uSnap; attribute vec2 paint; attribute vec2 rim; varying vec3 vN; varying vec3 vWP; varying vec3 vP; varying vec2 vPaint; varying vec2 vRim;
+uniform vec2 uSnap; attribute vec2 paint; varying vec3 vN; varying vec3 vWP; varying vec3 vP; varying vec2 vPaint;
 void main(){
   vec4 wp = modelMatrix * vec4(position, 1.0);
-  vN = normalize(mat3(modelMatrix) * normal); vWP = wp.xyz; vP = position; vPaint = paint; vRim = rim;
+  vN = normalize(mat3(modelMatrix) * normal); vWP = wp.xyz; vP = position; vPaint = paint;
   vec4 p = projectionMatrix * viewMatrix * wp;
   p.xy = floor(p.xy / p.w * uSnap + 0.5) / uSnap * p.w;
   gl_Position = p;
@@ -159,65 +153,40 @@ void main(){
 /* One hard key, a weak fill in the palette's deep colour from the other side, a tight glint. */
 const HULL_F = `
 uniform vec3 uAccent; uniform vec3 uAccent2; uniform vec3 uFogColor; uniform vec3 uZen; uniform vec3 uKey; uniform vec3 uFill; uniform float uLow; uniform float uInk;
-varying vec3 vN; varying vec3 vWP; varying vec3 vP; varying vec2 vPaint; varying vec2 vRim;
-// Paint slots past the modelled ones: two darker tones of the accent, black line, light along an edge.
+varying vec3 vN; varying vec3 vWP; varying vec3 vP; varying vec2 vPaint;
+// Paint slots past the modelled ones: two darker tones of the accent and black line.
 // Large dark areas take the deep tone, not grey: against open space grey reads as a hole in the ship.
-const float MID = 5.0, INK = 6.0, TRIM = 7.0, LOW = 8.0;
+const float MID = 5.0, INK = 6.0, LOW = 8.0;
 bool band(float x, float a, float b){ return x > a && x < b; }
 /** Markings, worked out from the place on the ship. All hard steps, none thinner than a pixel of the scene. */
 float mark(float slot, float part){
-  float x = vP.x, z = abs(vP.z), rim = min(vRim.x, vRim.y);
-  if (part < 0.5) return slot;
+  float x = vP.x, z = abs(vP.z);
+  if (part < 0.5 || slot > 0.5 && part != 5.0) return slot;
   if (part < 2.5) {
-    if (slot > 0.5) return slot;
-    if (x > 8.0) return 1.0;
-    bool top = part < 1.5;
-    // Two raked flashes on the needle, an anti-glare panel ahead of the glass.
-    if (top && band(x, 0.6, 3.6) && z < 0.12) return 2.0;
-    float k = x + z * 1.5;
-    if (band(k, 5.0, 5.75) || band(k, 4.4, 4.68)) return 1.0;
-    if (rim < 0.075) return TRIM;
-    if (band(x, 1.9, 2.07) || band(x, -0.4, -0.23) || band(x, -2.9, -2.73)) return INK;
-    return top ? 0.0 : MID;
+    // The needle: light on top, darker flanks, a deep point, an anti-glare panel ahead of the glass.
+    if (x > 7.6) return LOW;
+    if (part > 1.5) return MID;
+    return band(x, 0.6, 3.6) && z < 0.12 ? 2.0 : 0.0;
   }
   if (part < 3.5) {
     // Leading and trailing edge at this point of the span, as the ribs have them.
     float lead = z < 3.2 ? mix(-1.6, -1.25, (z - 0.9) / 2.3) : z < 5.4 ? mix(-1.25, 0.2, (z - 3.2) / 2.2) : mix(0.2, 3.0, (z - 5.4) / 2.3);
     float trail = z < 3.2 ? mix(-5.1, -3.75, (z - 0.9) / 2.3) : z < 5.4 ? mix(-3.75, -1.15, (z - 3.2) / 2.2) : mix(-1.15, 2.85, (z - 5.4) / 2.3);
-    float c = (lead - x) / (lead - trail), out_ = z + 1.0 * c;
-    if (out_ > 6.35) return 1.0;
-    if (lead - x < 0.17) return TRIM;
-    if (band(out_, 5.3, 5.95)) return 1.0;
-    if (abs(c - 0.32) * (lead - trail) < 0.08) return TRIM;
-    if (c > 0.32 && z < 1.9 + 1.0 * c) return LOW;
-    if (c > 0.32 && band(z - 1.0 * c, 1.9, 2.07)) return INK;
-    if (c > 0.32 && band(z, 3.85, 4.02)) return INK;
-    if (c < 0.32 && band(z, 2.6, 2.77)) return INK;
-    if (band(c, 0.74, 0.8) && z < 3.9) return INK;
-    return c > 0.32 ? MID : 0.0;
+    float c = (lead - x) / (lead - trail);
+    // Light ahead of the ridge, mid behind it, deep along the trailing edge.
+    if (c < 0.32) return 0.0;
+    return c > 0.72 ? LOW : MID;
   }
   if (part < 4.5) {
-    float h = (vP.y - 0.35) / 1.65, lead = mix(-6.1, -9.2, h);
-    if (band(h + (lead - x) * 0.12, 0.5, 0.74)) return 1.0;
-    if (lead - x < 0.2) return TRIM;
-    return h < 0.16 ? LOW : 0.0;
+    float h = (vP.y - 0.35) / 1.65, lead = mix(-6.1, -9.2, h), trail = mix(-7.9, -9.5, h);
+    return (lead - x) / (lead - trail) > 0.42 ? MID : 0.0;
   }
-  // Canopy: dark frames round each pane.
-  if (part < 5.5) return rim < 0.07 || band(x, -0.63, -0.47) || band(x, -1.35, -1.2) ? INK : slot;
-  if (part < 6.5) {
-    if (slot > 0.5) return slot;
-    return rim < 0.09 ? TRIM : 0.0;
-  }
-  if (part < 7.5) {
-    // A pale lip on the intake, a band further back.
-    if (x > -1.12 || band(x, -3.75, -3.55)) return 1.0;
-    if (band(x, -2.4, -2.23)) return INK;
-    return rim < 0.075 ? TRIM : 0.0;
-  }
-  if (slot > 0.5) return slot;
-  if (band(x, -6.5, -6.25)) return 1.0;
-  if (band(x, -7.05, -6.88)) return INK;
-  return rim < 0.09 ? TRIM : 0.0;
+  // Canopy: two dark frames across the glass.
+  if (part < 5.5) return band(x, -0.63, -0.47) || band(x, -1.35, -1.2) ? INK : slot;
+  if (part < 6.5) return 0.0;
+  // A black intake mouth, the rear of the cheek a tone down.
+  if (part < 7.5) return x > -1.0 ? INK : x < -3.4 ? MID : 0.0;
+  return band(x, -7.05, -6.88) ? INK : x < -7.05 ? MID : 0.0;
 }
 void main(){
   vec3 n = normalize(vN), v = normalize(cameraPosition - vWP);
@@ -226,16 +195,14 @@ void main(){
   float glint = pow(max(dot(r, uKey), 0.0), 18.0);
   float paint = mark(floor(vPaint.x + 0.5), floor(vPaint.y + 0.5));
   vec3 base = uAccent; float gloss = 0.25;
-  if (paint > 7.5) { base = uAccent * mix(0.36, 0.72, uInk); }
-  else if (paint > 6.5) { base = mix(uAccent, vec3(1.0, 0.95, 0.88), 0.62); }
+  if (paint > 7.5) { base = uAccent * mix(0.36, 0.6, uInk); }
   else if (paint > 5.5) { base = vec3(0.035); gloss = 0.0; }
-  else if (paint > 4.5) { base = uAccent * 0.6; }
+  else if (paint > 4.5) { base = uAccent * mix(0.6, 0.8, uInk); }
   else if (paint > 3.5) { gl_FragColor = vec4(mix(uAccent, vec3(1.0, 0.97, 0.9), 0.75), 1.0); return; }
   else if (paint > 2.5) { base = mix(uZen, vec3(0.75, 0.85, 0.9), 0.34 + 0.5 * pow(1.0 - max(dot(n, v), 0.0), 2.0)); gloss = 1.2; }
   else if (paint > 1.5) { base = mix(uFogColor, vec3(0.2), 0.5) * 0.75; gloss = 0.2;
     // In the print the dark parts stay a field of dots, or the neck would vanish and leave the engine adrift.
     base = mix(base, vec3(0.55), uInk); }
-  else if (paint > 0.5) { base = vec3(0.9, 0.87, 0.8); }
   // Brought down beside the ship, the camera carries a light, or the flanks would sit in the dark.
   vec3 c = base * (0.24 + 0.92 * key + uLow * (0.1 + 0.5 * max(dot(n, v), 0.0))) + mix(base, uAccent2, 0.6) * fill * 0.35 + vec3(1.0, 0.95, 0.86) * glint * gloss;
   gl_FragColor = vec4(c, 1.0);
