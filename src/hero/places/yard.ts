@@ -3,20 +3,20 @@
  *  it swinging the next piece in. More of the same, further off, in the haze. */
 import * as THREE from "three";
 import type { PsxKit } from "../engine/psx";
-import { camera, glow, hue, paint, shadows, shapes, sky, sun, type P3, type Place } from "./stage";
+import { amt, camera, glow, hue, paint, shadows, shapes, sky, sun, type P3, type Place } from "./stage";
 
 export function buildYard(kit: PsxKit): Place {
   const { rnd } = kit;
   const { block, strut, person, tube } = shapes(kit);
   const scene = new THREE.Scene();
   const SUN: P3 = [-215, 300, -900];
-  scene.fog = new THREE.Fog(hue("#b9b4a9", "#f0a585"), 90, 720);
-  sky(scene, hue("#b4afa3", "#ffbd86"), hue("#8f8a81", "#4f6fae"), 0.8, SUN, 0);
-  scene.add(new THREE.HemisphereLight(hue("#cfd2d6", "#a9b8e8"), hue("#3a3834", "#5a3a4a"), 1.1));
-  sun(scene, [-190, 210, -60], [0, 40, -120], 3.4, 340);
+  scene.fog = new THREE.Fog(hue("#b9b4a9", "#6b5452"), 90, 720);
+  sky(scene, hue("#b4afa3", "#a87260"), hue("#8f8a81", "#1b2033"), amt(0.8, 0.62), SUN, amt(0, 0.22));
+  scene.add(new THREE.HemisphereLight(hue("#cfd2d6", "#7c869c"), hue("#3a3834", "#2a2226"), amt(1.1, 0.6)));
+  sun(scene, [-190, 210, -60], [0, 40, -120], amt(3.4, 1.7), 340, hue("#ffffff", "#ffdcc0"));
 
-  const steel = paint(hue("#2a2927", "#c23a22")), wall = paint(hue("#7d7a73", "#5a6796")), slab = paint(hue("#a5a198", "#d8a890")), dark = paint(hue("#171615", "#20213f")), far = paint(hue("#4b4945", "#54609a"));
-  const lit = glow(hue("#ffffff", "#ffe08a"));
+  const steel = paint(hue("#2a2927", "#6b3226")), wall = paint(hue("#7d7a73", "#343a4a")), slab = paint(hue("#a5a198", "#6e625c")), dark = paint(hue("#171615", "#12131c")), far = paint(hue("#4b4945", "#2c3040"));
+  const lit = glow(hue("#ffffff", "#b98848"));
   const b = kit.batcher();
 
   // A lattice boom along +x from the origin of `at`, turned by `yaw`.
@@ -124,7 +124,7 @@ export function buildYard(kit: PsxKit): Place {
   }
 
   /* ---- the ground, and the deck we stand on ---- */
-  b.add(block(1600, 1, 1400), paint(hue("#8b877e", "#8a6a86")), 0, -0.6, -500);
+  b.add(block(1600, 1, 1400), paint(hue("#8b877e", "#383238")), 0, -0.6, -500);
   for (let i = 0; i < 70; i++) {
     const x = (rnd() - 0.5) * 210, z = -20 - rnd() * 76, s = 1.5 + rnd() * 4;
     const k = rnd();
@@ -141,7 +141,7 @@ export function buildYard(kit: PsxKit): Place {
 
   b.flush(scene);
   shadows(scene);
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(170, 64), glow(hue("#ffffff", "#fff1c9")));
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(170, 64), glow(hue("#ffffff", "#ffe6b8")));
   disc.position.set(...SUN);
   scene.add(disc);
   return {

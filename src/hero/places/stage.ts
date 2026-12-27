@@ -24,6 +24,8 @@ let colour = false;
 export const inColour = (on: boolean) => void (colour = on);
 /** A shade for the print, and what the thing looks like in colour. */
 export const hue = (print: string, full: string) => (colour ? full : print);
+/** How strong a light or a haze is, for the print and in colour. In colour the places are dark, with one bright thing each. */
+export const amt = (print: number, full: number) => (colour ? full : print);
 
 export const paint = (color: string, o: Partial<THREE.MeshLambertMaterialParameters> = {}) =>
   new THREE.MeshLambertMaterial({ color, flatShading: true, ...o });

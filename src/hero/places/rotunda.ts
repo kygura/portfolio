@@ -3,18 +3,18 @@
  *  wall, and the larger pieces stand about on plinths. */
 import * as THREE from "three";
 import type { PsxKit } from "../engine/psx";
-import { camera, glow, hue, paint, shadows, shapes, sun, type P3, type Place } from "./stage";
+import { amt, camera, glow, hue, paint, shadows, shapes, sun, type P3, type Place } from "./stage";
 
 export function buildRotunda(kit: PsxKit): Place {
   const { facet } = kit;
   const { block, tube, strut, person } = shapes(kit);
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(hue("#ffffff", "#8fd0f0"));
+  scene.background = new THREE.Color(hue("#ffffff", "#465a68"));
   const R = 30, TIER = 9.5, TIERS = 3, WALL = TIER * TIERS + 2, EYE = 7;
-  const stone = paint(hue("#b4ad9e", "#d9b48c")), pale = paint(hue("#d8d1c0", "#f3dcb4")), dark = paint(hue("#24211e", "#1d2b3c")), recess = paint(hue("#4a453e", "#2f5a68")), bronze = paint(hue("#4b463f", "#a8642c")), find = paint(hue("#4f4a42", "#2f8f86"));
-  scene.add(new THREE.HemisphereLight(hue("#e2ded4", "#cfe0f0"), hue("#a89f8e", "#a07a6a"), 2));
+  const stone = paint(hue("#b4ad9e", "#6c6054")), pale = paint(hue("#d8d1c0", "#8a7d6a")), dark = paint(hue("#24211e", "#12161c")), recess = paint(hue("#4a453e", "#232e33")), bronze = paint(hue("#4b463f", "#7a5434")), find = paint(hue("#4f4a42", "#3c5650"));
+  scene.add(new THREE.HemisphereLight(hue("#e2ded4", "#8494a4"), hue("#a89f8e", "#5c4c42"), amt(2, 1.7)));
   // Afternoon sun, through the glass over our left shoulder.
-  sun(scene, [-46, 88, 52], [2, 12, -4], 4.6, 96);
+  sun(scene, [-46, 88, 52], [2, 12, -4], amt(4.6, 2.9), 96, hue("#ffffff", "#ffe2c0"));
   const b = kit.batcher();
   const ringAt = (a: number, r: number): [number, number] => [Math.sin(a) * r, -Math.cos(a) * r];
 
@@ -63,11 +63,11 @@ export function buildRotunda(kit: PsxKit): Place {
       put(i * 2 + t * 5, fx, y + 1.5, fz, -a + 0.3, 1.15, find);
       // A lamp hidden in the head of the niche: a pool of light on the back wall.
       const [lx, lz] = ringAt(a, R + 2.05);
-      const pool = new THREE.Mesh(new THREE.CircleGeometry(span * 0.93, 20), glow(hue("#c9c2b2", "#f2b56a")));
+      const pool = new THREE.Mesh(new THREE.CircleGeometry(span * 0.93, 20), glow(hue("#c9c2b2", "#7c5836")));
       pool.position.set(lx, y + TIER - 4.4, lz);
       pool.rotation.y = -a;
       scene.add(pool);
-      const low = new THREE.Mesh(new THREE.PlaneGeometry(span * 1.86, TIER - 4.6), glow(hue("#aaa395", "#d98a4a")));
+      const low = new THREE.Mesh(new THREE.PlaneGeometry(span * 1.86, TIER - 4.6), glow(hue("#aaa395", "#4c3626")));
       low.position.set(lx, y + (TIER - 4.4) / 2, lz);
       low.rotation.y = -a;
       scene.add(low);
@@ -98,13 +98,18 @@ export function buildRotunda(kit: PsxKit): Place {
   }
 
   /* ---- floor: rings of slabs, two steps up to the middle ---- */
-  b.add(tube(R + 4, R + 4, 1, 44), paint(hue("#8f897c", "#8a5a48")), 0, -0.5, 0);
-  for (const [r, y, m] of [[21, 0.05, pale], [19.6, 0.1, paint(hue("#777166", "#2f5a68"))], [13, 0.5, pale], [11.4, 1.0, stone]] as const) b.add(tube(r, r, y * 2, 44), m, 0, 0, 0);
+  b.add(tube(R + 4, R + 4, 1, 44), paint(hue("#8f897c", "#40332e")), 0, -0.5, 0);
+  for (const [r, y, m] of [[21, 0.05, pale], [19.6, 0.1, paint(hue("#777166", "#232e33"))], [13, 0.5, pale], [11.4, 1.0, stone]] as const) b.add(tube(r, r, y * 2, 44), m, 0, 0, 0);
   for (let i = 0; i < 22; i++) { const [x, z] = ringAt(i * step, 16.4); b.add(block(0.5, 0.06, 6), dark, x, 0.24, z, 0, -i * step, 0); }
 
   /* ---- the globe and its rings ---- */
   const G: P3 = [0, 17.5, 0], GR = 7.2;
-  const land = paint(hue("#fbf5e6", "#f0c860")), sea = paint(hue("#6b655b", "#2468a8"));
+  // In colour the globe has a lamp of its own.
+  const lamp = new THREE.SpotLight("#ffe8c8", amt(0, 2000), 60, 0.36, 0.5, 2);
+  lamp.position.set(-10, 34, 24);
+  lamp.target.position.set(...G);
+  if (lamp.intensity) scene.add(lamp, lamp.target);
+  const land = paint(hue("#fbf5e6", "#e6c988")), sea = paint(hue("#6b655b", "#3a6480"));
   const ico = new THREE.IcosahedronGeometry(GR, 14).toNonIndexed();
   const p = ico.attributes.position;
   const faces: [number[], number[]] = [[], []];
