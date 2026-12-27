@@ -154,31 +154,35 @@ void main(){
   gl_FragColor = vec4(c, uInk > 0.5 ? smoothstep(0.1, 0.36, vL) : vL);
 }`;
 
-const FLAME_V = `
-uniform float uTime; uniform float uBurn; varying float vT;
+/* Exhaust drawn like speed lines in ink: hard-edged ribbons, thick at the nozzle and tapering a long
+   way back, widened on screen so none is ever thinner than a pixel. They redraw on the site's 80 ms beat. */
+const TRAIL_V = `
+uniform float uTime; uniform float uBurn; uniform float uInk; uniform vec2 uPort;
+attribute vec4 line; attribute vec2 lane; varying float vS; varying float vSeed;
+vec3 path(float s, float len){ return vec3(-lane.y - s * len, line.xy * (1.0 + 7.0 * s * s)); }
 void main(){
-  vT = -position.x / 10.0;
-  vec3 p = position;
-  p.x *= 1.0 + 0.06 * sin(uTime * 31.0) + 0.04 * sin(uTime * 47.0) + uBurn * 0.7;
-  p.yz *= 1.0 + uBurn * 0.35;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+  // position: how far along the line, which side of it, and its seed. line: offset, length, width. lane: engine, start.
+  float s = position.x, seed = position.z, beat = floor(uTime * 12.5);
+  float len = line.z * (0.86 + 0.28 * fract(sin(beat * 12.98 + seed * 78.2) * 437.5)) * (1.0 + uBurn * 0.7);
+  mat4 m = projectionMatrix * modelViewMatrix;
+  vec3 at = vec3(0.0, 0.0, lane.x);
+  vec4 p = m * vec4(path(s, len) + at, 1.0), q = m * vec4(path(s + 0.03, len) + at, 1.0);
+  vec2 d = normalize((q.xy / q.w - p.xy / p.w) * uPort + 1e-5);
+  float w = line.w * (1.0 + uBurn * 0.6) * pow(1.0 - s, 1.2) * smoothstep(-0.05, 0.04, s);
+  float px = max(w * projectionMatrix[1][1] / p.w * uPort.y, uInk > 0.5 ? 2.6 : 1.0);
+  p.xy += vec2(-d.y, d.x) * position.y * px / uPort * p.w;
+  vS = s; vSeed = seed;
+  gl_Position = p;
 }`;
-const FLAME_F = `
-uniform vec3 uAccent; uniform float uBurn; uniform float uInk; varying float vT;
-// In the print the flame stays a field of dots, so the diamonds stand out of it.
-void main(){ gl_FragColor = vec4(mix(uAccent, vec3(1.0, 0.93, 0.82), 0.35 * (1.0 - vT)), (0.7 + 0.3 * uBurn) * pow(1.0 - vT, 1.5) * mix(1.0, 0.42, uInk)); }`;
-const SHOCK_V = `
-uniform float uTime; uniform float uBurn; attribute float idx; varying float vK;
+const TRAIL_F = `
+uniform vec3 uAccent; uniform float uTime; varying float vS; varying float vSeed;
 void main(){
-  vec3 p = position;
-  float c = -0.35 - idx * 1.18, s = 1.0 + 0.12 * sin(uTime * 38.0 + idx * 2.1) + uBurn * 0.45;
-  p = vec3(c * (1.0 + uBurn * 0.55) + (p.x - c) * s, p.yz * s);
-  vK = idx / 5.0;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+  // The far end breaks into dashes that run back along the line.
+  float run = fract(vS * 7.0 - floor(uTime * 12.5) * 0.16 + vSeed * 5.0);
+  if (vS > 0.5 && run < (vS - 0.5) * 1.3) discard;
+  vec3 hot = vec3(1.0, 0.97, 0.9);
+  gl_FragColor = vec4(vS < 0.16 ? hot : vS < 0.34 ? mix(uAccent, hot, 0.3) : uAccent, 1.0);
 }`;
-const SHOCK_F = `
-uniform vec3 uAccent; varying float vK;
-void main(){ gl_FragColor = vec4(mix(vec3(1.0, 0.97, 0.9), uAccent, vK * 0.75), 1.0); }`;
 
 const SKY_V = `varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 /* Open space: near-black, one long bank of dust across the frame, stars. */
@@ -410,35 +414,38 @@ export function buildSortie(k: PsxKit): SceneDef {
   }
   for (const [m, list] of parts) body.add(new THREE.Mesh(mergeGeometries(list)!, m));
 
-  /* Exhaust: behind each engine a tapering flame with a chain of hard shock diamonds burning down the middle of it. */
-  const burn = { value: 0 };
-  const flameU = { uAccent: U.uAccent, uTime: U.uTime, uBurn: burn, uInk: U.uInk };
-  const flame = new THREE.LatheGeometry([[0.5, 0], [0.56, 0.6], [0.34, 2.4], [0.14, 5.4], [0, 10]].map(([r, l]) => new THREE.Vector2(r, l)), 6)
-    .rotateZ(Math.PI / 2).scale(1, 0.6, 1);
-  const flameMesh = new THREE.Mesh(flame, new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: flameU, vertexShader: FLAME_V, fragmentShader: FLAME_F,
+  /* Exhaust: a sheaf of drawn lines behind each engine. Each line is [height, side, length, width, start]. */
+  const burn = { value: 0 }, port = { value: new THREE.Vector2(320, 180) };
+  const LINES = [
+    [0, 0, 30, 0.09, 0], [0.2, 0.22, 26, 0.055, 0], [-0.21, 0.42, 21, 0.055, 0], [0.4, 0.62, 16, 0.05, 0], [-0.42, -0.22, 18, 0.05, 0.5],
+  ];
+  const tPos: number[] = [], tLine: number[] = [], tLane: number[] = [], tIdx: number[] = [];
+  const STEPS = 20;
+  for (const e of [-1, 1]) LINES.forEach(([y, z, len, w, from], i) => {
+    const n = tPos.length / 3, seed = (i * 0.37 + (e > 0 ? 0.19 : 0)) % 1;
+    for (let k = 0; k <= STEPS; k++) for (const side of [-1, 1]) {
+      tPos.push(k / STEPS, side, seed);
+      tLine.push(y, z * e, len, w);
+      tLane.push(e * 1.31 * LEAN, from);
+      if (k < STEPS && side < 0) tIdx.push(n + k * 2, n + k * 2 + 1, n + k * 2 + 2, n + k * 2 + 1, n + k * 2 + 3, n + k * 2 + 2);
+    }
+  });
+  const trailGeo = new THREE.BufferGeometry();
+  trailGeo.setAttribute("position", new THREE.Float32BufferAttribute(tPos, 3));
+  trailGeo.setAttribute("line", new THREE.Float32BufferAttribute(tLine, 4));
+  trailGeo.setAttribute("lane", new THREE.Float32BufferAttribute(tLane, 2));
+  trailGeo.setIndex(tIdx);
+  const trail = new THREE.Mesh(trailGeo, new THREE.ShaderMaterial({
+    side: THREE.DoubleSide, uniforms: { uAccent: U.uAccent, uTime: U.uTime, uBurn: burn, uInk: U.uInk, uPort: port },
+    vertexShader: TRAIL_V, fragmentShader: TRAIL_F,
   }));
-  const shocks = new THREE.BufferGeometry();
-  const shockPos: number[] = [], shockI: number[] = [];
-  for (let i = 0; i < 6; i++) {
-    const oct = new THREE.OctahedronGeometry(1, 0).scale(0.62 - i * 0.05, 0.27 - i * 0.034, 0.42 - i * 0.055).translate(-0.35 - i * 1.18, 0, 0);
-    shockPos.push(...oct.attributes.position.array);
-    for (let v = 0; v < oct.attributes.position.count; v++) shockI.push(i);
-    oct.dispose();
-  }
-  shocks.setAttribute("position", new THREE.Float32BufferAttribute(shockPos, 3));
-  shocks.setAttribute("idx", new THREE.Float32BufferAttribute(shockI, 1));
-  const shockMesh = new THREE.Mesh(shocks, new THREE.ShaderMaterial({ uniforms: flameU, vertexShader: SHOCK_V, fragmentShader: SHOCK_F }));
-  for (const z of [-1.31 * LEAN, 1.31 * LEAN]) for (const m of [flameMesh.clone(), shockMesh.clone()]) {
-    m.position.set(-6.5, -0.02, z);
-    m.scale.set(0.85, 1.25, 1.1 * LEAN);
-    m.frustumCulled = false;
-    body.add(m);
-  }
+  trail.position.set(-6.5, -0.02, 0);
+  trail.frustumCulled = false;
+  body.add(trail);
 
   /* Dust going by in three layers. All of it moves at one speed, so depth alone sets how fast each
      layer crosses the frame. The near layer passes between the ship and the lens, clear of the hull. */
-  const travel = { value: 0 }, port = { value: new THREE.Vector2(320, 180) };
+  const travel = { value: 0 };
   const dBase: number[] = [], dEnd: number[] = [], dIdx: number[] = [];
   const streak = (y: number, z: number, len: number, w: number, lum: number) => {
     const x = rnd(), n = dBase.length / 3;
@@ -461,10 +468,10 @@ export function buildSortie(k: PsxKit): SceneDef {
   }));
   dust.frustumCulled = false;
   const vp = new THREE.Vector4();
-  dust.onBeforeRender = (r) => {
+  for (const m of [dust, trail]) m.onBeforeRender = (r) => {
     r.getCurrentViewport(vp);
     port.value.set(vp.z, vp.w);
-    dust.material.uniformsNeedUpdate = true;
+    m.material.uniformsNeedUpdate = true;
   };
   scene.add(dust);
 
