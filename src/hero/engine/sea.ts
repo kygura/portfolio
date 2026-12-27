@@ -124,6 +124,7 @@ export function buildSea(k: PsxKit): SceneDef {
 
   return {
     scene, cam, fog: [30, 260], fov: [58, 72], limits: { pitch: [-0.3, 0.35], zoom: [0.8, 2.4], yaw: 0.85 },
+    standing: true,
     labels: [
       { name: "Skyline", sub: "lights still on", at: (v) => { v.copy(peak).y += 6; } },
       { name: "Twin suns", sub: "binary, high", at: (v) => { v.copy(sunA.position).y += 26; } },

@@ -5,12 +5,14 @@
  * sharp), raise local contrast against a wide blur, then print. Below the low
  * threshold is solid black, above the high one bare colour, and between them
  * round dots on a 45 degree grid that grow with the dark. Edges get a thin line.
+ * Noise on the brightness, per dot and in a fine grain, breaks the dots up like rough paper.
  *
  * Thresholds lean on the frame's own average, so a scene that goes dark (a
  * night in Room, the forest in Ruins) keeps its shapes instead of filling in.
  */
 import * as THREE from "three";
 import type { PrintTone } from "../sheets";
+import { HASH } from "./ps1-pass";
 
 const QUAD_V = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
@@ -72,13 +74,14 @@ void main(){
   for (int y = 0; y < 5; y++) for (int x = 0; x < 5; x++) s += texture2D(tWide, vec2(float(x) + 0.5, float(y) + 0.5) / 5.0).r;
   vMean = s / 25.0; vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0);
 }`;
-const INK_F = `
-uniform sampler2D tTone; uniform vec3 uPaper; uniform vec2 uSize; uniform float uPitch;
+const INK_F = `${HASH}
+uniform sampler2D tTone; uniform vec3 uPaper; uniform vec2 uSize; uniform float uPitch; uniform float uNoiseA; uniform float uNoiseB;
 uniform float uSplit; uniform vec4 uToneA; uniform vec4 uToneB; uniform float uInvA; uniform float uInvB;
 varying vec2 vUv; varying float vMean;
 void main(){
   bool next = vUv.x < uSplit;
   vec4 T = next ? uToneA : uToneB;
+  float noise = next ? uNoiseA : uNoiseB;
   float mean = mix(vMean, 1.0 - vMean, next ? uInvA : uInvB);
   float k = mix(1.0, clamp(mean / 0.42, 0.18, 1.25), T.z);
   float lo = T.x * k, hi = T.y * k;
@@ -86,6 +89,7 @@ void main(){
   vec2 te = texture2D(tTone, vUv).rg;
   float l = te.r;
   float aa = max(fwidth(l), 0.004);
+  l += (hash(floor(vUv * uSize / 1.5)) - 0.5) * noise;
   float ink = 1.0 - smoothstep(lo - aa, lo + aa, l);
 
   // Dots: each reads the tone at its own centre, so it stays round.
@@ -93,7 +97,7 @@ void main(){
   vec2 g = vec2(px.x + px.y, px.y - px.x) * 0.70710678 / uPitch;
   vec2 cell = floor(g) + 0.5;
   vec2 c = vec2(cell.x - cell.y, cell.x + cell.y) * 0.70710678 * uPitch / uSize;
-  float d = clamp((hi - texture2D(tTone, c).r) / (hi - lo), 0.0, 1.0);
+  float d = clamp((hi - texture2D(tTone, c).r - (hash(cell + 91.0) - 0.5) * noise) / (hi - lo), 0.0, 1.0);
   float r = d < 0.06 ? 0.0 : sqrt(d) * 0.66;
   float soft = 0.75 / uPitch;
   float dot_ = r > 0.0 ? 1.0 - smoothstep(r - soft, r + soft, length(g - cell)) : 0.0;
@@ -106,7 +110,7 @@ void main(){
   gl_FragColor = vec4(mix(uPaper, vec3(0.0431), ink), 1.0);
 }`;
 
-const DEFAULT: Required<PrintTone> = { lo: 0.35, hi: 0.65, auto: 0.7, local: 0.55, invert: false };
+const DEFAULT: Required<PrintTone> = { lo: 0.35, hi: 0.65, auto: 0.7, local: 0.55, noise: 0.2, invert: false };
 
 export function createInkPass(renderer: THREE.WebGLRenderer) {
   const opt = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, stencilBuffer: false };
@@ -125,7 +129,7 @@ export function createInkPass(renderer: THREE.WebGLRenderer) {
   const lumMat = mat(LUM_F, { tMap: { value: block.texture }, uPx: { value: px } });
   const blurMat = mat(BLUR_F, { tMap: { value: null }, uStep: { value: new THREE.Vector2() } });
   // Shared by the tone and ink passes.
-  const print = { uSplit: { value: 2 }, uToneA: { value: new THREE.Vector4() }, uToneB: { value: new THREE.Vector4() }, uInvA: { value: 0 }, uInvB: { value: 0 } };
+  const print = { uSplit: { value: 2 }, uToneA: { value: new THREE.Vector4() }, uToneB: { value: new THREE.Vector4() }, uInvA: { value: 0 }, uInvB: { value: 0 }, uNoiseA: { value: 0 }, uNoiseB: { value: 0 } };
   const toneMat = mat(TONE_F, { tLum: { value: lum.texture }, tWide: { value: wideA.texture }, uPx: { value: px }, ...print });
   const inkMat = mat(INK_F, { tTone: { value: tone.texture }, tWide: { value: wideA.texture }, uSize: { value: size }, uPitch: { value: 6 }, uPaper: { value: new THREE.Color() }, ...print }, INK_V);
   const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -141,6 +145,7 @@ export function createInkPass(renderer: THREE.WebGLRenderer) {
     const t = { ...DEFAULT, ...p };
     print[`uTone${side}`].value.set(t.lo, t.hi, t.auto, t.local);
     print[`uInv${side}`].value = t.invert ? 1 : 0;
+    print[`uNoise${side}`].value = t.noise;
   };
   return {
     target,

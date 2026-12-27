@@ -123,6 +123,7 @@ export function buildOrb(kit: PsxKit): SceneDef {
     fog: [60, 330],
     fov: [50, 68],
     limits: { pitch: [-0.25, 0.35], zoom: [0.8, 2.4], yaw: 0.9 },
+    standing: true,
     labels: [
       { name: "Orb", sub: "chrome, held", at: (v) => { v.copy(orbA.position).x += OR + 1; } },
       { name: "Pyramid", sub: "true north", at: (v) => { v.set(PR + 1.5, PH + 0.5, PZ); } },

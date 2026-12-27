@@ -75,3 +75,38 @@ export function playAccentSfx(id: Accent["id"]) {
     osc.stop(t + v.decay + 0.02);
   });
 }
+
+/** Semitones above A3 for each volume bar: a pentatonic climb. */
+const VOLUME_SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
+
+/**
+ * The volume moving between two levels: a note for each bar crossed, rising or
+ * falling, as loud as the level it stands for. Reaching silence is a low thud.
+ */
+export function playVolumeSfx(from: number, to: number, steps: number) {
+  const ac = context();
+  if (!ac || from === to) return;
+  const up = to > from;
+  const t0 = ac.currentTime;
+  for (let n = 0; n < Math.abs(to - from); n++) {
+    // Going up a bar sounds that bar; coming down sounds the one now on top.
+    const level = up ? from + 1 + n : from - 1 - n;
+    const t = t0 + n * 0.022;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    const peak = level ? LEVEL * (0.3 + (0.7 * level) / steps) : LEVEL;
+    const decay = level ? 0.09 : 0.14;
+    osc.type = up ? "triangle" : "sine";
+    if (level) osc.frequency.value = 220 * 2 ** ((VOLUME_SCALE[level - 1] ?? 21) / 12);
+    else {
+      osc.frequency.setValueAtTime(150, t);
+      osc.frequency.exponentialRampToValueAtTime(55, t + decay);
+    }
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(peak, t + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+    osc.connect(gain).connect(ac.destination);
+    osc.start(t);
+    osc.stop(t + decay + 0.02);
+  }
+}

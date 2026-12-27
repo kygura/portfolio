@@ -669,6 +669,7 @@ export function buildBeach(k: PsxKit): SceneDef {
 
   return {
     scene, cam, fog: [70, 560], fov: [56, 70], limits: { pitch: [-0.4, 0.3], zoom: [0.8, 2.4], yaw: 0.75 },
+    standing: true,
     labels: [
       { name: "Sunset", sub: "going down, west", at: (v) => { v.copy(SUN).y += 30; } },
       { name: "Shoreline", sub: "the tide, turning", at: (v) => { v.set(0, 1.2, 0); } },
