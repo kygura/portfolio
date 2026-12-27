@@ -6,13 +6,15 @@ import { pickHomeScene, sheetIndex, SHEETS, stillUrl } from "@/hero/sheets";
 import { readStored, useHalftone, writeStored } from "@/theme/accent";
 import { useHeroStage } from "@/hero/useHeroStage";
 import { preloadScene } from "@/hero/preload";
+import SceneStrip from "./SceneStrip";
 
 /**
  * Home hero: a flat block of the theme colour and a live scene, parted by one
  * slanted cut, with the name set across both. The scene is the PS1 renderer
  * (see useHeroStage), or its print with the halftone filter on. Each page load
  * shows a random scene (never the previous visit's); the arrows in the strip
- * (or ← / → while it is on screen) step through them, and /?scene=<id> lands
+ * (or ← / → while it is on screen) step through them, the slats beside them
+ * jump, `s` finds one by keyword (see SceneStrip), and /?scene=<id> lands
  * on a given one. The scene's still covers the stage until its first live
  * frame is drawn, and stays for good without WebGL.
  */
@@ -95,8 +97,18 @@ const CartographicHero = () => {
     setParams({}, { replace: true });
   }, [asked, go, setParams]);
 
+  const pick = useCallback(
+    (i: number) => {
+      if (i === homeScene) return;
+      setDir(i > (homeScene ?? 0) ? 1 : -1);
+      go(i);
+    },
+    [go],
+  );
+
   // Reaching for an arrow starts fetching the scene behind it.
-  const warm = (d: 1 | -1) => preloadScene(SHEETS[(sheet + d + SHEETS.length) % SHEETS.length].id, halftone);
+  const warmAt = useCallback((i: number) => preloadScene(SHEETS[i].id, halftone), [halftone]);
+  const warm = (d: 1 | -1) => warmAt((sheet + d + SHEETS.length) % SHEETS.length);
 
   // ← / → step between scenes; Shift+arrows orbit, + / - dolly, 0 resets the
   // camera (while the stage is on screen).
@@ -107,8 +119,8 @@ const CartographicHero = () => {
       const stage = stageRef.current;
       const r = stage?.getBoundingClientRect();
       if (!stage || !r || r.bottom < window.innerHeight * 0.4 || r.top > window.innerHeight * 0.6) return;
-      // Plain arrows belong to whatever has focus (nav, player, familiar) unless that is the page or the stage.
-      const free = document.activeElement === document.body || stage.contains(document.activeElement);
+      // Plain arrows belong to whatever has focus (nav, player, familiar) unless that is the page, the stage or its strip.
+      const free = document.activeElement === document.body || stage.contains(document.activeElement) || Boolean(document.activeElement?.closest(".hero__strip"));
       if (!e.shiftKey && free && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
         e.preventDefault();
         step(e.key === "ArrowRight" ? 1 : -1);
@@ -213,8 +225,14 @@ const CartographicHero = () => {
           >
             <ChevronRight size={14} aria-hidden="true" />
           </button>
-          <span className="hero__scene-hint">{noGl ? "Still frame · WebGL unavailable" : (cur.hint ?? DEFAULT_HINT)}</span>
         </nav>
+        <SceneStrip
+          sheet={sheet}
+          hint={noGl ? "Still frame · WebGL unavailable" : (cur.hint ?? DEFAULT_HINT)}
+          stageRef={stageRef}
+          onPick={pick}
+          onWarm={warmAt}
+        />
         <span className="hero__cue" aria-hidden="true">
           Scroll <i>&darr;</i>
         </span>

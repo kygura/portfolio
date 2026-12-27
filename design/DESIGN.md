@@ -84,6 +84,8 @@ A flat block of the theme colour and the live scene, parted by one slanted cut w
 
 The home hero shows one random scene per page load. Its bottom strip names it (`08/10 BEACH · ALL SCENES →`, a link to that scene on `/scenes`) opposite a scroll cue; under 640px the cue and the words "all scenes" drop and an arrow stands in. This link is how phones reach Scenes, since the nav only lists it from 1024px. No pinned labels float in the stage; the mock's readouts, map key and compass are not shown (master's hero has no slot for them).
 
+The strip also holds the scene picker (`src/components/SceneStrip.tsx`): every scene as a slat cut on the same lean as the hero, showing a slice of its still. The current one stands open, and a slat opens under the pointer or focus. `s` or the magnifier turns the hint into a field that matches names and `tags` in `sheets.ts` ("train" is Drift): matching slats stay lit, `←` `→` move between them, Enter lands, and Enter on nothing picks at random. Thumbnails come from `scripts/build-scene-thumbs.ts`.
+
 Easter eggs: every scene hides one to four tap targets (`SceneDef.eggs` in `psx.ts`: a world position, a screen-pixel radius and a `fire` that starts a one-shot reaction and returns a caption). A tap (under 8px of travel) on or near one fires the nearest; drags, orbit and the Field's pulse are untouched, and a hit on the Field's benchmark suppresses that tap's pulse. The caption shows as a hairline readout above the strip (`FOUND 03/15` the first time, `AGAIN` after). Found ids persist in `localStorage["nca-eggs"]`. Nothing marks the targets.
 
 Below the hero sits a new Manifesto (`src/components/Manifesto.tsx`): a `( 00 — NOTES )` eyebrow, an italic opening line that resolves word by word out of a slight blur, six numbered theses along a hairline survey rail that fills with scroll (each numeral takes the accent as its thesis enters), and a closing line with an idle accent caret and links to /writings and /projects. Under reduced motion it renders still. The old "02 — On software craft" marker stays gone. The name, tagline and C.A are back to master's big type on the bare scene (no panels, no typing), about 25% smaller: name and tagline in the top-left corner, C.A in the bottom-right. Pointer: a 20px square ring and 6px dot; over links and buttons the ring grows to 38px and takes the accent; a press squeezes it and a click leaves an expanding accent square.
@@ -125,6 +127,7 @@ Additive to master's keys (terminal `` ` ``/Ctrl+K, quotes A/D). Ignored while t
 | `←` `→` `Home` `End` | Move along the nav links when one is focused |
 | `[` `]` | Previous / next scene (`/scenes`) |
 | `0` / `F` | Reset the camera / fold the console (`/scenes`) |
+| `s` | Find a scene by keyword (home) |
 | `m` | Play / pause the tape deck |
 | `?` | Help sheet (focus held on its close button) |
 | `Esc` | Close help, leave a field |

@@ -70,6 +70,7 @@ function HelpOverlay({ onClose }: { onClose: () => void }) {
               <div><dt><K k="1" />–<K k="4" /></dt><dd>Theme family (again to step)</dd></div>
               <div><dt><K k="t" /></dt><dd>Next theme</dd></div>
               <div><dt><K k="f" /></dt><dd>Dither filter on / off</dd></div>
+              <div><dt><K k="s" /></dt><dd>Find a scene by keyword (home)</dd></div>
               <div><dt><K k="j" /> <K k="k" /></dt><dd>Scroll down / up</dd></div>
               <div><dt><K k="G" /></dt><dd>Bottom of page</dd></div>
               <div><dt><K k="←" /> <K k="→" /></dt><dd>Move along the nav (when focused)</dd></div>
