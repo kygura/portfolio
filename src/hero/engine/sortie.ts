@@ -2,7 +2,7 @@
  *  high on its quarter. Drag to come down beside it, or round it.
  *
  *  An original ship: a faceted dart cut from flat panels with a hard edge between
- *  every two. A needle nose with canards, blade wings swept forward past the cockpit
+ *  every two. A needle nose with canards, broad wings blended into the body, swept forward to the cockpit
  *  and drooping to a point, raked shoulder intakes feeding two engines too big for it,
  *  canted fins, guns and missiles.
  *
@@ -39,10 +39,11 @@ void main(){
   vec3 o = c * lit + uAccent2 * fill * 0.15;
   o += vec3(1.0, 0.95, 0.86) * pow(max(dot(reflect(-uKey, n), v), 0.0), 20.0) * uGloss;
   o += uAccent * uHeat * smoothstep(0.7, 1.0, vUv.x);
-  // The halftone print has two tones, so there the light alone draws the ship: panels that face the
-  // key come out bare, the rest in dots, and only the darkest parts stay black.
-  float tone = lit * mix(0.45, 1.0, smoothstep(0.02, 0.3, dot(texture2D(uMap, vUv).rgb * uTint, vec3(0.33))));
-  o = mix(o, vec3(smoothstep(0.12, 1.1, tone)), uInk);
+  // The halftone print has two tones, so each face there is one of two things: bare where it meets
+  // the light, dots where it turns away. Only painted lines go black, so nothing cuts the ship apart.
+  float face = smoothstep(0.66 + 0.36 * uLow, 0.84 + 0.4 * uLow, lit + 0.2 * fill);
+  float tone = mix(0.43, 0.85, face) * smoothstep(0.05, 0.17, dot(texture2D(uMap, vUv, -2.0).rgb * uTint, vec3(0.33)));
+  o = mix(o, vec3(tone), uInk);
   gl_FragColor = vec4(o, mix(clamp(0.12 + dot(o, vec3(0.32)), 0.0, 1.0), 1.0, uSolid));
 }`;
 
@@ -103,8 +104,8 @@ function faceted(tri: [THREE.Vector3, number, number][]) {
 }
 
 /** How much of its width the body keeps, engines and all, and how far the needle is drawn out. */
-const LEAN = 0.62, NEEDLE = 1.35;
-const BODY = 2.2, SPAN = 7.5;
+const LEAN = 0.84, NEEDLE = 1.3;
+const BODY = 2.2, SPAN = 8.4;
 /** Narrow a piece across: the body draws in and the wings stretch to meet it, so the span and the whole side view stay. */
 function lean(g: THREE.BufferGeometry) {
   const p = g.attributes.position;
@@ -169,7 +170,7 @@ void main(){
   vec4 p = m * vec4(path(s, len) + at, 1.0), q = m * vec4(path(s + 0.03, len) + at, 1.0);
   vec2 d = normalize((q.xy / q.w - p.xy / p.w) * uPort + 1e-5);
   float w = line.w * (1.0 + uBurn * 0.6) * pow(1.0 - s, 1.2) * smoothstep(-0.05, 0.04, s);
-  float px = max(w * projectionMatrix[1][1] / p.w * uPort.y, uInk > 0.5 ? 2.6 : 1.0);
+  float px = max(w * projectionMatrix[1][1] / p.w * uPort.y, uInk > 0.5 ? 3.4 : 1.0);
   p.xy += vec2(-d.y, d.x) * position.y * px / uPort * p.w;
   vS = s; vSeed = seed;
   gl_Position = p;
@@ -286,11 +287,16 @@ export function buildSortie(k: PsxKit): SceneDef {
   /** u leading to trailing edge, v root to tip. The ridge runs down u = 41. */
   const wingMap = canvas(128, 256, (g) => {
     marks(g, [[HULL, 0, 0, 41, 256], [SHADE, 41, 0, 87, 256]]);
-    poly(g, DARK, [[80, 0], [128, 0], [128, 62], [80, 40]]);
     poly(g, MARK, [[0, 160], [128, 128], [128, 146], [0, 178]]);
     poly(g, MARK, [[0, 192], [128, 160], [128, 256], [0, 256]]);
     // Panel lines, the flap, a pale leading edge and a small square mark.
-    marks(g, [[INK, 41, 62, 87, 4], [INK, 94, 62, 4, 74], [INK, 0, 100, 94, 3], [MARK, 0, 0, 7, 256], [MARK, 56, 76, 20, 12]]);
+    marks(g, [[INK, 84, 70, 44, 6], [INK, 84, 70, 6, 66], [INK, 0, 108, 84, 5], [MARK, 0, 0, 7, 256], [MARK, 56, 76, 20, 12]]);
+  });
+  /** The deck over the shoulders, strip by strip: beside the spine, over the engine, down to the wing, then the unseen underside. */
+  const deckMap = canvas(256, 160, (g) => {
+    [HULL, HULL, HULL, SHADE, SHADE].forEach((c, j) => marks(g, [[c, 0, j * 32, 256, 32]]));
+    marks(g, [[TRIM, 0, 31, 256, 2], [INK, 146, 0, 7, 64], [MARK, 226, 0, 10, 64]]);
+    for (const x of [72, 90, 108]) marks(g, [[INK, x, 8, 8, 18]]);
   });
   const finMap = canvas(64, 128, (g) => {
     marks(g, [[HULL, 0, 0, 21, 128], [SHADE, 21, 0, 43, 128]]);
@@ -318,6 +324,7 @@ export function buildSortie(k: PsxKit): SceneDef {
   const mHull = skin(hullMap, "#ffffff", 0.35);
   const mPod = skin(podMap, "#ffffff", 0.35);
   const mWing = skin(wingMap, "#ffffff", 0.3);
+  const mDeck = skin(deckMap, "#ffffff", 0.3, 0, THREE.DoubleSide);
   const mFin = skin(finMap, "#ffffff", 0.3);
   const mSteel = skin(metalMap, "#7d8289", 0.5);
   const mPale = skin(accentMap, "#ffffff", 0.3);
@@ -360,7 +367,7 @@ export function buildSortie(k: PsxKit): SceneDef {
     { x: 1.0, at: [[1.22, 0], [0.5, 0.34], [0.5, -0.34]] },
     { x: -1.6, at: [[1.16, 0], [0.6, 0.36], [0.6, -0.36]] },
     { x: -5.2, at: [[0.62, 0], [0.4, 0.2], [0.4, -0.2]] },
-  ]), mDark);
+  ]), mPale);
 
   // Cockpit: a cut-glass wedge with the pilot under it.
   part(new THREE.SphereGeometry(0.21, 8, 6), mSuit, 2.35, 0.86, 0);
@@ -388,12 +395,17 @@ export function buildSortie(k: PsxKit): SceneDef {
     part(panels([bell(-5.0, 0.56), bell(-5.5, 0.52), bell(-6.5, 0.76)], m), mBell);
     part(panels([bell(-6.51, 0.6), bell(-6.53, 0.6)], m), mHot);
 
-    // Wing: a blade swept forward past the intakes, drooping to a point.
+    // Deck: one skin from the spine over the engine and down onto the wing, so body and wings read as a single piece.
+    const deck = (x: number, top: number, crown: number, wing: number, z: number, dx: number): Cut =>
+      ({ x, at: [[top, 0.2], [top + 0.02, crown], [wing + 0.42, 2.3, dx * 0.4], [wing, z, dx], [wing - 0.12, 0.2]] });
+    part(panels([deck(0.75, 0.62, 1.3, 0.0, 3.3, 0.1), deck(-0.9, 0.82, 1.35, 0.02, 3.7, 0.1), deck(-3.2, 0.84, 1.35, 0.0, 3.3, 0.5), deck(-4.9, 0.68, 1.3, 0.05, 2.3, 0.5)], m), mDeck);
+
+    // Wing: a broad blade swept forward to draw level with the cockpit, drooping to a point.
     part(blade([
-      { lead: 0.1, trail: -4.6, y: -0.02, z: s * 1.8, thick: 0.17 },
-      { lead: 0.5, trail: -2.9, y: -0.2, z: s * 3.6, thick: 0.11 },
-      { lead: 2.0, trail: 0.0, y: -0.58, z: s * 5.9, thick: 0.06 },
-      { lead: 3.7, trail: 3.3, y: -0.92, z: s * 7.5, thick: 0.015 },
+      { lead: 1.3, trail: -4.7, y: -0.02, z: s * 1.8, thick: 0.17 },
+      { lead: 1.2, trail: -3.1, y: -0.2, z: s * 3.7, thick: 0.11 },
+      { lead: 2.7, trail: 0.0, y: -0.58, z: s * 6.3, thick: 0.06 },
+      { lead: 4.9, trail: 4.4, y: -0.92, z: s * 8.4, thick: 0.015 },
     ]), mWing);
     // Canards; the port one in the hull colour, the other bare metal.
     part(blade([{ lead: 5.0, trail: 3.5, y: -0.06, z: s * 0.55, thick: 0.05 }, { lead: 3.7, trail: 3.05, y: 0.12, z: s * 2.25, thick: 0.015 }]), m ? mPale : mSteel);
@@ -406,7 +418,7 @@ export function buildSortie(k: PsxKit): SceneDef {
     part(panels([bar(1.5, 0.05, 0.05), bar(1.3, 0.17, 0.14), bar(-1.4, 0.2, 0.17), bar(-1.9, 0.05, 0.08)]), mDark, 1.2, -0.78, s * 1.32);
     part(panels([bar(1.5, 0.055, 0.055), bar(0, 0.055, 0.055)]), mSteel, 4.1, -0.78, s * 1.32);
     part(panels([bar(0.2, 0.1, 0.1), bar(-0.25, 0.1, 0.1)]), mSoot, 5.5, -0.78, s * 1.32);
-    for (const [x, y, z] of [[0.1, -0.52, 3.3], [1.1, -0.74, 4.7]]) {
+    for (const [x, y, z] of [[0.95, -0.52, 3.6], [1.75, -0.74, 5.1]]) {
       part(panels([bar(1.75, 0.01, 0.01), bar(1.2, 0.12, 0.12), bar(-1.1, 0.12, 0.12), bar(-1.3, 0.06, 0.06)]), mPod, x, y, s * z);
       part(blade([{ lead: -0.6, trail: -1.25, y: 0, z: -0.42, thick: 0.02 }, { lead: -0.5, trail: -1.25, y: 0, z: 0.42, thick: 0.02 }]), mDark, x, y, s * z);
       part(new THREE.BoxGeometry(0.9, 0.3, 0.06), mDark, x - 0.2, y + 0.2, s * z);
@@ -502,7 +514,7 @@ export function buildSortie(k: PsxKit): SceneDef {
 
       // Camera: high on the port quarter, drifting round it a few degrees either way.
       const az = (142 + 7 * Math.sin(c * 0.08) + view.px * 9) * D + view.yaw;
-      const el = (52 + 4 * Math.sin(c * 0.057) - view.py * 6) * D, r = 23 + 1.2 * Math.sin(c * 0.071);
+      const el = (52 + 4 * Math.sin(c * 0.057) - view.py * 6) * D, r = 24.4 + 1.2 * Math.sin(c * 0.071);
       cam.position.set(Math.cos(az) * Math.cos(el) * r, Math.sin(el) * r, Math.sin(az) * Math.cos(el) * r);
       cam.lookAt(PIVOT);
       k.orbit(cam, PIVOT);
