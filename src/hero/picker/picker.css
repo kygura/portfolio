@@ -10,7 +10,7 @@
   transition: flex-grow 0.22s steps(6);
 }
 .sreel__still {
-  position: relative; display: block; height: 44px; overflow: hidden;
+  position: relative; display: block; height: 48px; overflow: hidden;
   clip-path: polygon(var(--s) 0, 100% 0, calc(100% - var(--s)) 100%, 0 100%);
 }
 .sreel__still img { width: 100%; height: 100%; object-fit: cover; opacity: 0.75; }
@@ -23,33 +23,18 @@
 .sreel__frame:focus-visible .sreel__still::before { content: ""; position: absolute; z-index: 1; inset: 0; border: 3px solid var(--ink); }
 
 /* Names under the stills: a taller strip, and no second copy of the name by the arrows. */
-.hero--names-low .hero__strip { min-height: 84px; }
-.hero--names-low .hero__scene-now { width: auto; }
-.hero--names-low .hero__scene-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.sreel--named .sreel__still { height: 48px; }
-.sreel__name { display: block; margin-top: 6px; padding-right: var(--s); font-size: var(--t-label); line-height: 1; letter-spacing: 0.04em; white-space: nowrap; }
+.hero .hero__strip { min-height: 84px; }
+.hero__strip .hero__scene-now { width: auto; }
+.hero__scene-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sreel__name { display: block; margin-top: 6px; padding-right: var(--s); font-size: var(--t-label); line-height: 1; letter-spacing: 0; white-space: nowrap; }
 
-/* ── Names in the colour block, under the intro ── */
-.snames { position: absolute; inset: 0; pointer-events: none; --pad: calc(var(--slit) + 18px); --intro: calc(clamp(24px, 5svh, 56px) + 3.9 * clamp(1.1rem, 1.75vw, 1.6rem)); }
-/* An empty float the shape of the cut, so the lines stop short of it. */
-.snames__cut {
-  float: right; width: 100%; height: 100%;
-  shape-outside: polygon(calc(var(--x) + var(--lean) - var(--pad)) 0, 100% 0, 100% 100%, calc(var(--x) - var(--pad)) 100%);
+/* A scene's own instructions, over the picture for a few seconds. Sits where the egg readout does. */
+.hero__hint {
+  position: absolute; right: var(--page-gutter); top: clamp(100px, 17svh, 180px); max-width: 26rem; margin: 0; padding: 5px 10px;
+  font: var(--t-label)/1.5 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; text-align: right;
+  color: var(--ink); background: var(--code); pointer-events: none;
+  animation: eggIn 0.25s steps(4) 0.6s both, eggOut 0.4s steps(4) 8s forwards;
 }
-.snames__set {
-  margin: 0; padding: calc(var(--intro) + 2.5svh) 0 0 var(--page-gutter);
-  /* What is left between the intro and the name has to hold six and a half lines. */
-  font: 900 max(17px, min(4.3vw, (97.5svh - 14.2vw - 128px - var(--intro)) / 6.7))/1.02 var(--f-body); letter-spacing: -0.045em; color: var(--on-accent);
-}
-.snames__name {
-  display: inline-block; margin-left: -0.12em; padding: 0 0.12em 0.06em; border: 0; background: none; font: inherit; letter-spacing: inherit;
-  color: inherit; white-space: nowrap; cursor: pointer; pointer-events: auto; opacity: 0.38; transition: opacity 0.16s steps(3);
-}
-.snames__set:hover .snames__name, .hero--names-block:has(.sreel:hover) .snames__name { opacity: 0.6; }
-.snames .snames__name.is-on { opacity: 1; }
-.snames__name[aria-current] { text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.09em; }
-.snames__name.is-on:not([aria-current]) { color: var(--accent); background: var(--on-accent); }
-.snames .snames__name:focus-visible { outline: 3px solid var(--on-accent); outline-offset: -2px; }
 
 @media (max-width: 1023px) {
   /* The stills get a row of their own, over the arrows. */
@@ -57,20 +42,16 @@
   .hero__scene { order: 1; }
   .sreel { --over: calc(var(--hero-gutter) + 54px + 1rem - var(--page-gutter)); flex: 0 0 calc(100% + var(--over)); margin-right: calc(-1 * var(--over)); }
   .hero__cue { order: 2; }
-  /* The intro runs to four lines here. */
-  .snames { --intro: calc(clamp(24px, 5svh, 56px) + 5.2 * clamp(1.1rem, 1.75vw, 1.6rem)); }
+  .hero__hint { display: none; }
 }
 @media (max-width: 760px) {
   /* Named stills are too many for the width: the row slides. */
-  .sreel--named { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
-  .sreel--named::-webkit-scrollbar { display: none; }
-  .sreel--named .sreel__frame { flex: 0 0 74px; }
-  .sreel--named .sreel__frame.is-on { flex-basis: 104px; }
-  .hero--names-block .hero__tagline { top: 16px; font-size: 1.1rem; }
-  .snames__cut { display: none; }
-  .snames__set { padding: calc(16px + 4.6rem) var(--page-gutter) 0; font-size: min(8.8vw, 4.6svh); }
+  .sreel { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .sreel::-webkit-scrollbar { display: none; }
+  .sreel .sreel__frame { flex: 0 0 74px; }
+  .sreel .sreel__frame.is-on { flex-basis: 104px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero__preview { animation: none; }
-  .sreel__frame, .snames__name { transition: none; }
+  .sreel__frame { transition: none; }
 }

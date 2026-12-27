@@ -6,7 +6,6 @@ import { pickHomeScene, sheetIndex, SHEETS, stillUrl } from "@/hero/sheets";
 import { readStored, useHalftone, writeStored } from "@/theme/accent";
 import { useHeroStage } from "@/hero/useHeroStage";
 import { preloadScene } from "@/hero/preload";
-import SceneNames from "@/hero/picker/SceneNames";
 import SceneReel from "@/hero/picker/SceneReel";
 import "@/hero/picker/picker.css";
 
@@ -33,9 +32,6 @@ const homeSceneForVisit = () => {
   }
   return homeScene;
 };
-
-/** Two layouts to choose between: names under the stills (default), or /?names=block for names in the colour block. */
-const NAMES = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("names") === "block" ? "block" : "low";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -164,13 +160,16 @@ const CartographicHero = () => {
   }, [engineRef, stageRef, step, onScreen]);
 
   return (
-    <div className={`hero hero--names-${NAMES}${noGl ? " hero--no-gl" : ""}`}>
+    <div className={`hero${noGl ? " hero--no-gl" : ""}`}>
       <div className="hero__frame">
         <div className="hero__field">
           <h1 className="hero__name">{NAME}</h1>
-          <p className="hero__tagline">
-            Software ventures &amp; craft: agentic systems, markets and the open web.
-          </p>
+          <div className="hero__intro">
+            <span className="hero__cut" aria-hidden="true" />
+            <p className="hero__tagline">
+              Software ventures &amp; craft: agentic systems, markets and the open web.
+            </p>
+          </div>
         </div>
 
         <div className="hero__slit" />
@@ -210,6 +209,10 @@ const CartographicHero = () => {
           {/* The name again, in paper, where it crosses the picture. */}
           <p className="hero__name" aria-hidden="true">{NAME}</p>
           <p className="hero__mark" aria-hidden="true">C.A</p>
+          {/* What to do in a scene that needs saying, for a few seconds once it is live. */}
+          {live && !egg && !preview && cur.hint && (
+            <p key={cur.id} className="hero__hint">{cur.hint}</p>
+          )}
           <div className="hero__egg" role="status" aria-live="polite">
             {egg && (
               <p key={egg.key} className={egg.fresh ? "is-new" : undefined}>
@@ -220,8 +223,6 @@ const CartographicHero = () => {
             )}
           </div>
         </div>
-        {/* Over the whole frame so the lines can follow the cut; the picture keeps its own presses. */}
-        {NAMES === "block" && <SceneNames sheet={sheet} active={active} onTry={setActive} onPick={pick} />}
       </div>
 
       {/* The scene switcher on the left, the scroll cue on the right. */}
@@ -257,7 +258,7 @@ const CartographicHero = () => {
             <ChevronRight size={14} aria-hidden="true" />
           </button>
         </nav>
-        <SceneReel sheet={sheet} active={active} named={NAMES === "low"} halftone={halftone} onTry={setActive} onPick={pick} />
+        <SceneReel sheet={sheet} active={active} halftone={halftone} onTry={setActive} onPick={pick} />
         <span className="hero__cue" aria-hidden="true">
           Scroll <i>&darr;</i>
         </span>
