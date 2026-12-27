@@ -137,7 +137,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
     depthWrite: false,
     uniforms: {
       tA: { value: rtA.texture }, tB: { value: rtB.texture }, uMix: { value: 1 },
-      uLow: { value: new THREE.Vector2(320, 180) }, uLevels: { value: PS1_LOOK.levels }, uDither: { value: PS1_LOOK.dither }, uVig: { value: PS1_LOOK.vignette },
+      uLow: { value: new THREE.Vector2(320, 180) }, uLevels: { value: PS1_LOOK.levels }, uDither: { value: PS1_LOOK.dither }, uNoise: { value: PS1_LOOK.noise }, uVig: { value: PS1_LOOK.vignette },
     },
     vertexShader: POST_V,
     fragmentShader: POST_F,
@@ -149,7 +149,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
     depthWrite: false,
     uniforms: {
       tA: { value: rtS.texture }, tB: { value: rtS.texture }, uMix: { value: 1 },
-      uLow: { value: new THREE.Vector2(2, 2) }, uLevels: { value: 63.0 }, uDither: { value: 0.5 }, uVig: { value: 0.2 },
+      uLow: { value: new THREE.Vector2(2, 2) }, uLevels: { value: 63.0 }, uDither: { value: 0.5 }, uNoise: { value: 0 }, uVig: { value: 0.2 },
     },
     vertexShader: POST_V,
     fragmentShader: POST_F,

@@ -8,6 +8,8 @@ export interface PrintTone {
   auto?: number;
   /** Local contrast. */
   local?: number;
+  /** How far noise moves the brightness, 0 to 1: it breaks the dots up. */
+  noise?: number;
   /** Light lines on a dark ground print as dark lines on the bare colour. */
   invert?: boolean;
 }
@@ -90,7 +92,7 @@ const ALL_SHEETS: SheetMeta[] = [
   },
   {
     id: "field",
-    print: { invert: true, auto: 0, lo: 0.45, hi: 0.6 },
+    print: { invert: true, auto: 0, lo: 0.45, hi: 0.6, noise: 0 },
     res: 1.6,
     eggs: 1,
     name: "Field",
