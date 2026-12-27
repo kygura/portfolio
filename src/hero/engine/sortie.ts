@@ -30,7 +30,7 @@ varying vec2 vUv; varying vec3 vN; varying vec3 vWP;
 void main(){
   vec3 n = normalize(vN), v = normalize(cameraPosition - vWP);
   if (!gl_FrontFacing) n = -n;
-  vec3 c = texture2D(uMap, vUv).rgb;
+  vec3 c = texture2D(uMap, vUv, -2.0).rgb;
   float flash = clamp(min(c.r, c.b) - c.g, 0.0, 1.0);
   c = (c - vec3(flash, 0.0, flash) + uAccent * flash) * uTint;
   float key = max(dot(n, uKey), 0.0), fill = max(dot(n, uFill), 0.0);
@@ -98,6 +98,21 @@ function faceted(tri: [THREE.Vector3, number, number][]) {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.computeVertexNormals();
+  return g;
+}
+
+/** How much of its width the body keeps, engines and all, and how far the needle is drawn out. */
+const LEAN = 0.62, NEEDLE = 1.35;
+const BODY = 2.2, SPAN = 7.5;
+/** Narrow a piece across: the body draws in and the wings stretch to meet it, so the span and the whole side view stay. */
+function lean(g: THREE.BufferGeometry) {
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), a = Math.abs(z);
+    p.setZ(i, Math.sign(z) * (a < BODY ? a * LEAN : BODY * LEAN + ((a - BODY) * (SPAN - BODY * LEAN)) / (SPAN - BODY)));
+    if (x > 5) p.setX(i, 5 + (x - 5) * NEEDLE);
+  }
   g.computeVertexNormals();
   return g;
 }
@@ -240,60 +255,43 @@ export function buildSortie(k: PsxKit): SceneDef {
     pts.forEach(([x, y]) => g.lineTo(x, y));
     g.fill();
   };
+  /** Hard one-tone marks, each [colour, x, y, width, height]. */
+  const marks = (g: CanvasRenderingContext2D, list: [string, number, number, number, number][]) => {
+    for (const [c, x, y, w, h] of list) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+  };
   // Six strips, one a panel: upper and lower starboard, belly, lower and upper port, spine.
   const W = 512, S = 40;
   const hullMap = canvas(W, S * 6, (g) => {
-    [HULL, SHADE, DARK, SHADE, HULL, HULL].forEach((c, j) => { g.fillStyle = c; g.fillRect(0, j * S, W, S); });
-    // A dark tip, and an anti-glare panel ahead of the glass.
-    g.fillStyle = DARK;
-    g.fillRect(0, 0, 26, 5 * S);
-    g.fillStyle = INK;
-    g.fillRect(0, 5 * S, 190, S);
-    // Two raked flashes behind the cockpit.
-    for (const j of [0, 1, 3, 4]) for (const [x, w] of [[122, 30], [162, 10]]) {
-      const lean = j === 0 || j === 3 ? 34 : -34, x1 = j === 0 || j === 3 ? x : x + 34;
-      poly(g, MARK, [[x1, j * S], [x1 + w, j * S], [x1 + w + lean, (j + 1) * S], [x1 + lean, (j + 1) * S]]);
-    }
-    g.fillStyle = "rgba(12,13,16,.6)";
-    for (const x of [214, 268, 330, 402, 460]) g.fillRect(x, 0, 2, S * 6);
+    [HULL, SHADE, DARK, SHADE, HULL, HULL].forEach((c, j) => marks(g, [[c, 0, j * S, W, S]]));
     edges(g, W, S * 6, 6);
+    // A pale tip and band on the needle, an anti-glare panel ahead of the glass, two raked flashes behind it.
+    marks(g, [[MARK, 0, 0, 20, S * 6], [MARK, 84, 0, 18, S * 6], [INK, 102, 5 * S, 88, S]]);
+    for (const j of [0, 1, 3, 4]) for (const [x, w] of [[132, 22], [164, 10]]) {
+      const d = j === 0 || j === 3 ? 26 : -26, x1 = j === 0 || j === 3 ? x : x + 26;
+      poly(g, MARK, [[x1, j * S], [x1 + w, j * S], [x1 + w + d, (j + 1) * S], [x1 + d, (j + 1) * S]]);
+    }
+    for (const x of [220, 300, 396]) marks(g, [[INK, x, 0, 5, S * 6]]);
   });
   const podMap = canvas(256, 192, (g) => {
-    g.fillStyle = HULL;
-    g.fillRect(0, 0, 256, 192);
-    [0, 1, 2, 3, 4, 5].forEach((j) => { if (j === 2 || j === 3) { g.fillStyle = j === 3 ? DARK : SHADE; g.fillRect(0, j * 32, 256, 32); } });
-    g.fillStyle = DARK;
-    g.fillRect(150, 0, 106, 192);
-    g.fillStyle = MARK;
-    g.fillRect(138, 0, 7, 192);
-    g.fillStyle = "rgba(12,13,16,.6)";
-    for (const x of [44, 96, 188, 222]) g.fillRect(x, 0, 2, 192);
+    [HULL, HULL, SHADE, DARK, SHADE, HULL].forEach((c, j) => marks(g, [[c, 0, j * 32, 256, 32]]));
     edges(g, 256, 192, 6);
+    // A pale lip on the intake, panel lines, louvres on top, and a dark collar behind a pale band.
+    marks(g, [[MARK, 0, 0, 9, 192], [INK, 62, 0, 4, 192], [INK, 124, 0, 4, 192], [MARK, 172, 0, 9, 192], [DARK, 184, 0, 72, 192]]);
+    for (const x of [82, 94, 106]) marks(g, [[INK, x, 164, 5, 24]]);
   });
-  /** u leading to trailing edge, v root to tip. */
+  /** u leading to trailing edge, v root to tip. The ridge runs down u = 41. */
   const wingMap = canvas(128, 256, (g) => {
-    g.fillStyle = HULL;
-    g.fillRect(0, 0, 128, 256);
-    poly(g, DARK, [[40, 0], [128, 0], [128, 120], [40, 70]]);
-    poly(g, MARK, [[0, 158], [128, 120], [128, 146], [0, 184]]);
-    poly(g, DARK, [[0, 196], [128, 158], [128, 256], [0, 256]]);
-    g.fillStyle = "rgba(12,13,16,.6)";
-    g.fillRect(96, 10, 2, 220);
-    for (const y of [44, 100, 210]) g.fillRect(0, y, 128, 2);
-    g.fillStyle = TRIM;
-    g.fillRect(0, 0, 4, 256);
-    g.fillRect(39, 0, 2, 256);
+    marks(g, [[HULL, 0, 0, 41, 256], [SHADE, 41, 0, 87, 256]]);
+    poly(g, DARK, [[80, 0], [128, 0], [128, 62], [80, 40]]);
+    poly(g, MARK, [[0, 160], [128, 128], [128, 146], [0, 178]]);
+    poly(g, MARK, [[0, 192], [128, 160], [128, 256], [0, 256]]);
+    // Panel lines, the flap, a pale leading edge and a small square mark.
+    marks(g, [[INK, 41, 62, 87, 4], [INK, 94, 62, 4, 74], [INK, 0, 100, 94, 3], [MARK, 0, 0, 7, 256], [MARK, 56, 76, 20, 12]]);
   });
   const finMap = canvas(64, 128, (g) => {
-    g.fillStyle = HULL;
-    g.fillRect(0, 0, 64, 128);
-    g.fillStyle = DARK;
-    g.fillRect(0, 0, 64, 30);
-    poly(g, MARK, [[0, 70], [64, 52], [64, 98], [0, 116]]);
-    g.fillStyle = "rgba(12,13,16,.6)";
-    g.fillRect(44, 0, 2, 128);
-    g.fillStyle = TRIM;
-    g.fillRect(0, 0, 3, 128);
+    marks(g, [[HULL, 0, 0, 21, 128], [SHADE, 21, 0, 43, 128]]);
+    poly(g, MARK, [[0, 72], [64, 56], [64, 96], [0, 112]]);
+    marks(g, [[INK, 44, 0, 4, 56], [MARK, 0, 0, 4, 128]]);
   });
   const metalMap = canvas(64, 64, (g) => {
     g.fillStyle = "#cfd0d0";
@@ -333,13 +331,13 @@ export function buildSortie(k: PsxKit): SceneDef {
   const ship = new THREE.Group();
   scene.add(ship);
   const body = new THREE.Group();
-  body.position.x = -0.8;
+  body.position.x = -1.4;
   ship.add(body);
   const parts = new Map<THREE.Material, THREE.BufferGeometry[]>();
   const part = (g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0) => {
     const f = g.index ? g.toNonIndexed() : g;
     f.translate(x, y, z);
-    parts.set(m, [...(parts.get(m) ?? []), f]);
+    parts.set(m, [...(parts.get(m) ?? []), lean(f)]);
   };
   /** A six-sided section: flat top `t` wide at `top`, widest `w` at `chine`, flat belly `b` wide at `low`. */
   const hex = (x: number, top: number, t: number, chine: number, w: number, low: number, b: number): Cut =>
@@ -366,7 +364,7 @@ export function buildSortie(k: PsxKit): SceneDef {
   part(new THREE.BoxGeometry(0.5, 0.4, 0.5), mDark, 2.2, 0.55, 0);
   part(new THREE.BoxGeometry(0.16, 0.8, 0.4), mDark, 1.86, 0.78, 0);
   const pane = (x: number, top: number, t: number, base: number, w: number): Cut => ({ x, at: [[top, t], [base, w], [base, -w], [top, -t]] });
-  const glass = new THREE.Mesh(panels([pane(4.5, 0.34, 0.04, 0.3, 0.12), pane(3.1, 0.98, 0.16, 0.4, 0.38), pane(2.0, 1.24, 0.17, 0.5, 0.44), pane(0.9, 1.2, 0.06, 0.6, 0.36)]), mGlass);
+  const glass = new THREE.Mesh(lean(panels([pane(4.5, 0.34, 0.04, 0.3, 0.12), pane(3.1, 0.98, 0.16, 0.4, 0.38), pane(2.0, 1.24, 0.17, 0.5, 0.44), pane(0.9, 1.2, 0.06, 0.6, 0.36)])), mGlass);
   glass.renderOrder = 3;
   body.add(glass);
   for (const [x, top, t, base, w] of [[3.1, 0.98, 0.16, 0.4, 0.38], [2.0, 1.24, 0.17, 0.5, 0.44]])
@@ -431,9 +429,9 @@ export function buildSortie(k: PsxKit): SceneDef {
   shocks.setAttribute("position", new THREE.Float32BufferAttribute(shockPos, 3));
   shocks.setAttribute("idx", new THREE.Float32BufferAttribute(shockI, 1));
   const shockMesh = new THREE.Mesh(shocks, new THREE.ShaderMaterial({ uniforms: flameU, vertexShader: SHOCK_V, fragmentShader: SHOCK_F }));
-  for (const z of [-1.31, 1.31]) for (const m of [flameMesh.clone(), shockMesh.clone()]) {
+  for (const z of [-1.31 * LEAN, 1.31 * LEAN]) for (const m of [flameMesh.clone(), shockMesh.clone()]) {
     m.position.set(-6.5, -0.02, z);
-    m.scale.set(0.85, 1.25, 0.85);
+    m.scale.set(0.85, 1.25, 1.1 * LEAN);
     m.frustumCulled = false;
     body.add(m);
   }
