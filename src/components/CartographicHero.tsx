@@ -116,16 +116,22 @@ const CartographicHero = () => {
   const tried = active ?? (picked === sheet && !live ? picked : null);
   const preview = tried !== null && (tried !== sheet || !live) ? SHEETS[tried] : null;
   covered.current = (stillUp || preview !== null) && !cipherOn;
-  // Resting on a scene in the picker fetches the rest of it.
+  /** Fetches a scene and, once the engine runs, has it built too: called on reaching for it. */
+  const warm = useCallback(
+    (to: number) => {
+      const i = (to + SHEETS.length) % SHEETS.length;
+      preloadScene(SHEETS[i].id, halftone);
+      engineRef.current?.warm(i);
+    },
+    [engineRef, halftone],
+  );
+  // Resting on a scene in the picker gets the rest of it ready.
   useEffect(() => {
     if (active === null) return;
-    const t = window.setTimeout(() => preloadScene(SHEETS[active].id, halftone), 160);
+    const t = window.setTimeout(() => warm(active), 160);
     return () => window.clearTimeout(t);
-  }, [active, halftone]);
+  }, [active, warm]);
   const label = tried ?? sheet;
-
-  // Reaching for an arrow starts fetching the scene behind it.
-  const warm = (d: 1 | -1) => preloadScene(SHEETS[(sheet + d + SHEETS.length) % SHEETS.length].id, halftone);
 
   // ← / → step between scenes; Shift+arrows orbit, + / - dolly, 0 resets the
   // camera (while the stage is on screen).
@@ -233,8 +239,8 @@ const CartographicHero = () => {
             type="button"
             className="hero__scene-btn"
             onClick={() => step(-1)}
-            onPointerEnter={() => warm(-1)}
-            onFocus={() => warm(-1)}
+            onPointerEnter={() => warm(sheet - 1)}
+            onFocus={() => warm(sheet - 1)}
             aria-label="Previous scene"
             title="Previous scene (←)"
           >
@@ -250,8 +256,8 @@ const CartographicHero = () => {
             type="button"
             className="hero__scene-btn"
             onClick={() => step(1)}
-            onPointerEnter={() => warm(1)}
-            onFocus={() => warm(1)}
+            onPointerEnter={() => warm(sheet + 1)}
+            onFocus={() => warm(sheet + 1)}
             aria-label="Next scene"
             title="Next scene (→)"
           >

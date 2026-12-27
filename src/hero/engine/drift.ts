@@ -115,7 +115,7 @@ void main(){
   gl_FragColor = vec4(c, clamp(a, 0.0, 1.0));
 }`;
 
-export function buildDrift(kit: PsxKit): SceneDef {
+export function* buildDrift(kit: PsxKit): Generator<void, SceneDef, void> {
   const { U, rnd, facet, tex, view } = kit;
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(50, 16 / 9, 0.3, 3200);
@@ -185,15 +185,17 @@ export function buildDrift(kit: PsxKit): SceneDef {
     // Between the eye and the line: a few towers the train passes behind, and wreckage.
     for (let i = 0; i < 12; i++) W.spire(b, sx(130), 0, between(-24, -112), between(5, 24), [mSpire, mSpire2], true);
     for (let i = 0; i < 26; i++) W.junk(b, sx(130), 0, between(-6, -125), between(0.6, 1.8));
+    yield;
     // Beyond the line: a denser stand, low cloud between, small islands overhead.
     for (let i = 0; i < 42; i++) W.spire(b, sx(430), 0, between(-170, -330), between(18, 90), [mSpire, mSpire2, mGlass], true);
     for (let i = 0; i < 6; i++) b.add(W.cloud(between(30, 60)), mCloud, sx(400), between(8, 26), between(-200, -340));
     for (let i = 0; i < 5; i++) b.add(W.island(between(4, 9)), mSpire, sx(380), between(30, 80), between(-180, -300), 0, rnd() * 3, 0);
+    yield;
     // Horizon: tall hazed silhouettes, the high cloud and the big islands.
     for (let i = 0; i < 40; i++) W.spire(b, sx(960), 0, between(-420, -700), between(50, 200), [mFar], false);
     for (let i = 0; i < 12; i++) b.add(W.cloud(between(60, 160)), mCloud, sx(960), between(50, 200), between(-440, -700));
     for (let i = 0; i < 6; i++) b.add(W.island(between(14, 38)), mFar, sx(900), between(90, 240), between(-380, -620), 0, rnd() * 3, 0);
-    b.flush(above);
+    yield* b.flushing(above);
   }
   const hang = W.hanging(above, 22, [mDebris, mSpire2, mRust], (s) => [(rnd() - 0.5) * 180, between(1.6, 10) + s, between(-10, -120)]);
 
@@ -219,6 +221,7 @@ export function buildDrift(kit: PsxKit): SceneDef {
   };
   let lanternPivot: THREE.Group | null = null;
   for (let i = 0; i < N; i++) {
+    yield;
     const cx = (i - (N - 1) / 2) * PITCH;
     const car = new THREE.Group();
     car.position.x = cx;
@@ -281,6 +284,7 @@ export function buildDrift(kit: PsxKit): SceneDef {
   const lantern = lanternPivot!;
 
   /* ---- the reflection: a copy of everything above, flipped through the surface ---- */
+  yield;
   const below = above.clone();
   below.scale.y = -1;
   scene.add(below);
@@ -308,7 +312,7 @@ export function buildDrift(kit: PsxKit): SceneDef {
     for (const z of [-0.72, 0.72]) kit.mesh(rail, mIron, scene, 0, -0.12, TZ + z);
     const sb = kit.batcher(), sleeper = facet(new THREE.BoxGeometry(0.22, 0.05, 1.9));
     for (let x = -LOOP / 2 - 60; x < LOOP / 2 + 60; x += 1.2) sb.add(sleeper, Math.abs(x % 6) < 1.2 ? mRust : mIron, x, -0.2, TZ);
-    sb.flush(scene);
+    yield* sb.flushing(scene);
   }
 
   const beamMat = additive(P.lamp, 0.1);

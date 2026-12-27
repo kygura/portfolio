@@ -61,10 +61,10 @@ export function useHeroStage(sheet: number, covered: RefObject<boolean>) {
     if (!needsEngine) return;
     let dead = false;
     let engine: HeroEngine | null = null;
-    // The engine and the current scene's builder load side by side.
+    // The engine and the current scene's builder load side by side; the engine then finds it fetched.
     const first = live.current.sheet;
-    Promise.all([import("./engine/hero-engine"), import("./engine/registry").then((r) => r.loadBuilder(SHEETS[first].id).then((b) => [r, b] as const))])
-      .then(([{ createHeroEngine }, [registry, initial]]) => {
+    Promise.all([import("./engine/hero-engine"), import("./engine/registry").then((r) => r.loadBuilder(SHEETS[first].id).then(() => r))])
+      .then(([{ createHeroEngine }, registry]) => {
         if (dead || !canvasRef.current || !stageRef.current) return;
         engine = createHeroEngine({
           canvas: canvasRef.current,
@@ -73,8 +73,7 @@ export function useHeroStage(sheet: number, covered: RefObject<boolean>) {
           readVals: [],
           compass: null,
           accent: ACCENTS[live.current.accent],
-          sheet: first,
-          initial,
+          sheet: live.current.sheet,
           load: registry.loadBuilder,
           onShown: setShown,
           covered: () => Boolean(covered.current),
@@ -96,8 +95,6 @@ export function useHeroStage(sheet: number, covered: RefObject<boolean>) {
           },
         });
         engineRef.current = engine;
-        // The sheet may have changed while the chunks loaded.
-        engine.setSheet(live.current.sheet);
         engine.setDuotone(live.current.duotone);
       })
       .catch(() => {

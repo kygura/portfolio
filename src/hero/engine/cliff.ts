@@ -73,7 +73,7 @@ void main(){
   gl_FragColor = vec4(c, clamp(a + ring * 0.45 * uAlpha, 0.0, 1.0));
 }`;
 
-export function buildCliff(kit: PsxKit): SceneDef {
+export function* buildCliff(kit: PsxKit): Generator<void, SceneDef, void> {
   const { U, rnd } = kit;
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(52, 16 / 9, 0.5, 4000);
@@ -176,8 +176,10 @@ export function buildCliff(kit: PsxKit): SceneDef {
       p.setY(i, y);
       // Skewed planar UVs, with height in v, so sheer faces keep their texture instead of smearing it.
       uv.setXY(i, (x + z * 0.6) * 0.06, (z - x * 0.6) * 0.06 + y * 0.08);
+      if (i % 2000 === 1999) yield;
     }
     kit.mesh(kit.facet(geo, 1.2), mRock, scene);
+    yield;
   }
   kit.mesh(new THREE.PlaneGeometry(2200, 2300, 1, 1), mWater, scene, 0, -27, 100, -Math.PI / 2);
 
@@ -193,6 +195,7 @@ export function buildCliff(kit: PsxKit): SceneDef {
 
   // Sparse pines on the lower slopes and boulders on the floor.
   for (let i = 0; i < 160; i++) {
+    if (i % 20 === 0) yield;
     const z = -420 + rnd() * 760, x = (rnd() - 0.5) * 2 * (W(z) + 70), y = groundH(x, z);
     if (y < -25 || y > 50 || z > 190 || Math.hypot(x, z) < 40) continue;
     const s = 1.4 + rnd() * 1.6;
@@ -204,6 +207,7 @@ export function buildCliff(kit: PsxKit): SceneDef {
     b.add(kit.facet(new THREE.IcosahedronGeometry(r, 0), r * 0.3), mRock, x, groundH(x, z) + r * 0.3, z, rnd() * 3, rnd() * 3, 0);
   }
 
+  yield;
   /* ---- the tower ---- */
   const BASE = 34, TOP = 420, CEIL = 210;
   const rAt = (y: number) => 10 - (3 * (y - BASE)) / (TOP - BASE);
@@ -231,6 +235,7 @@ export function buildCliff(kit: PsxKit): SceneDef {
   }
   // A spiral ramp around the lower shaft, three turns.
   for (let i = 0; i < 90; i++) {
+    if (i % 15 === 0) yield;
     const a = i * 0.21, y = BASE + 2 + i * 0.95, R = rAt(y) + 3.4;
     b.add(box(5, 0.8, 3.4, 0.05), mTower2, Math.cos(a) * R, y, Math.sin(a) * R, 0, Math.atan2(-Math.cos(a), -Math.sin(a)));
   }
@@ -294,10 +299,15 @@ export function buildCliff(kit: PsxKit): SceneDef {
     b.add(box(8, 6, 8, 0.3), mTower2, sx, sy - 2, sz, 0, ry);
     return { at, n, ry, dir: new THREE.Vector3(dx, dy, dz).normalize() };
   };
+  yield;
   const near = bridge(96, 250, 58);
+  yield;
   bridge(-150, -40, 84);
+  yield;
   bridge(165, -170, 112, [5, 7]);
+  yield;
   bridge(-120, -300, 138);
+  yield;
 
   /* ---- four seal pillars on the floor, glyphs and beams into the ceiling ---- */
   const glyphs: V3[] = [];
@@ -344,7 +354,7 @@ export function buildCliff(kit: PsxKit): SceneDef {
   [-3.2, 3.2].forEach((ex) => kit.mesh(new THREE.BoxGeometry(3, 1.4, 0.6), eyeMat, titan, ex, 6.5, 7.6));
   const titanEye = new THREE.Vector3();
 
-  b.flush(scene);
+  yield* b.flushing(scene);
 
   /* ---- the drifter on the near bridge ---- */
   const DRIFT_U = 0.22;

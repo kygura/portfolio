@@ -45,7 +45,7 @@ void main(){
   gl_FragColor = vec4(c, 1.0);
 }`;
 
-export function buildRift(kit: PsxKit): SceneDef {
+export function* buildRift(kit: PsxKit): Generator<void, SceneDef, void> {
   const { U, rnd, facet, tex, view } = kit;
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(54, 16 / 9, 0.5, 3000);
@@ -115,10 +115,12 @@ export function buildRift(kit: PsxKit): SceneDef {
       p.setY(i, y);
       // Skewed planar UVs with height in v, so the sheer walls keep their texture.
       uv.setXY(i, (x + z * 0.6) * 0.06, (z - x * 0.6) * 0.06 + y * 0.08);
+      if (i % 2000 === 1999) yield;
     }
     // Green forest floor on the valley bottom and the gentler lower slopes; bare rock on the
     // sheer faces and above the treeline (where the moss still catches on ledges).
     const g = facet(geo, 1), gp = g.attributes.position, gn = g.attributes.normal;
+    yield;
     const floor: number[] = [], rock: number[] = [];
     for (let t = 0; t < gp.count; t += 3) {
       const cx = (gp.getX(t) + gp.getX(t + 1) + gp.getX(t + 2)) / 3;
@@ -137,8 +139,11 @@ export function buildRift(kit: PsxKit): SceneDef {
       }
       return out;
     };
+    yield;
     kit.mesh(pick(floor), mFloor, scene);
+    yield;
     kit.mesh(pick(rock), mRock, scene);
+    yield;
   }
 
   /* ---- the forest: conifers on the floor and up the walls, thinning out to a treeline,
@@ -193,6 +198,7 @@ export function buildRift(kit: PsxKit): SceneDef {
       gx += st;
     }
     for (let z = 40; z > -820; z -= STEP) {
+      yield;
       for (const [gx, st] of cols) {
         const x = gx + (rnd() - 0.5) * st, zz = z + (rnd() - 0.5) * STEP, y = groundH(x, zz);
         const clear = Math.abs(x - riverX(zz)) - (5 + -zz * 0.006);
@@ -215,7 +221,7 @@ export function buildRift(kit: PsxKit): SceneDef {
         }
       }
     }
-    fb.flush(scene);
+    yield* fb.flushing(scene);
   }
 
   /* ---- undergrowth: bushes under the trees and along the clearing, and a meadow of grass
@@ -245,6 +251,7 @@ export function buildRift(kit: PsxKit): SceneDef {
     // A far bush is one low lump, unroughened for the same reason as the far trees.
     const bushFar = facet(new THREE.OctahedronGeometry(1.2, 0).scale(1.4, 0.8, 1.3).translate(0.3, 0, 0.1));
     for (let i = 0; i < 6500; i++) {
+      if (i % 300 === 0) yield;
       // Most on the floor, the rest scattered up the lower mountainsides.
       const z = between(-560, 50), x = (rnd() - 0.5) * (i % 3 ? 2.2 * Wv(z) : 360), y = groundH(x, z);
       if (y > 150) continue;
@@ -255,6 +262,7 @@ export function buildRift(kit: PsxKit): SceneDef {
     }
     // The meadow fills the clearing and spills under the first trees; nearer the eye it is denser.
     for (let i = 0; i < 5200; i++) {
+      if (i % 300 === 0) yield;
       const z = -Math.pow(rnd(), 1.6) * 520 + 50, half = 7 + -z * 0.006;
       const x = riverX(z) + (rnd() - 0.5) * 2 * half;
       if (Math.abs(x - riverX(z)) < 1.6) continue;
@@ -262,13 +270,14 @@ export function buildRift(kit: PsxKit): SceneDef {
       if (rnd() < 0.06) ub.add(bloom, mBloom, x, y + 0.5, z, rnd(), ry, rnd());
       else ub.add(rnd() < 0.8 ? tuft : fern, rnd() < 0.8 ? mGrass : mBush[0], x, y - 0.15, z, 0, ry, 0, between(0.8, 1.6));
     }
-    ub.flush(scene);
+    yield* ub.flushing(scene);
   }
 
   const b = W.batch();
   const side = () => (rnd() > 0.5 ? 1 : -1);
   // Spires crowning the slopes and ridges, in silhouette against the dusk.
   for (let i = 0; i < 90; i++) {
+    if (i % 10 === 0) yield;
     const s = side(), z = between(-950, 60), d = between(50, 170), x = s * (Wv(z) + d), h = between(14, 50) * (1 + d / 160);
     W.spire(b, x, groundH(x, z) - 3, z, h, [mSpire, mDark, mGlass], true, { lean: 1.6 });
   }
@@ -283,12 +292,13 @@ export function buildRift(kit: PsxKit): SceneDef {
     if (Math.abs(x - riverX(z)) < 8) continue;
     W.spire(b, x, groundH(x, z) - 1, z, between(26, 64), [mSpire, mDark], true);
   }
+  yield;
   for (let i = 0; i < 50; i++) {
     const z = between(-640, 34), x = (rnd() - 0.5) * 1.6 * Wv(z);
     W.junk(b, x, groundH(x, z), z, between(0.5, 2));
   }
   for (let i = 0; i < 6; i++) b.add(W.island(between(6, 14)), mSpire, (rnd() - 0.5) * 80, between(110, 200), between(-220, -720), 0, rnd() * 3, 0);
-  b.flush(scene);
+  yield* b.flushing(scene);
 
   // The glass river: a braid of small dark shards down the middle of the floor, some of them lit.
   {
@@ -297,7 +307,7 @@ export function buildRift(kit: PsxKit): SceneDef {
       const z = between(-820, 44), x = riverX(z) + (rnd() - 0.5) * (3 + -z * 0.004);
       rb.add(W.shard(between(0.25, 0.7), between(0.8, 3.6), 3), i % 7 ? mGlass : mRiver, x, groundH(x, z) - 0.2, z, (rnd() - 0.5) * 1.6, 0, (rnd() - 0.5) * 1.6);
     }
-    rb.flush(scene);
+    yield* rb.flushing(scene);
   }
 
   // The wedge: a colossal shard lying from wall to wall, caught at the height where the walls close on it.
