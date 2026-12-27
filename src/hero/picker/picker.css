@@ -1,0 +1,94 @@
+/* The still of the scene being tried on, over the canvas. */
+.hero__preview { animation: previewIn 0.24s steps(5) both; }
+@keyframes previewIn { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+/* ── Index: names in the colour block ── */
+.hero__find {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; flex: none;
+  font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--ink);
+  background: none; border: 1px solid var(--rule-2); cursor: pointer;
+}
+.hero__find:hover, .hero__find[aria-expanded="true"] { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+.hero__find kbd { padding: 0; font: inherit; color: var(--ink-3); background: none; border: 0; box-shadow: none; }
+.hero__find:hover kbd, .hero__find[aria-expanded="true"] kbd { color: inherit; }
+
+.hero__field.is-index .hero__tagline { visibility: hidden; }
+.sindex { position: absolute; inset: 0; --pad: calc(var(--slit) + 18px); --head: clamp(24px, 5svh, 56px); }
+/* An empty float the shape of the cut, so the lines of names stop short of it. */
+.sindex__cut {
+  float: right; width: 100%; height: 100%; pointer-events: none;
+  shape-outside: polygon(calc(var(--x) + var(--lean) - var(--pad)) 0, 100% 0, 100% 100%, calc(var(--x) - var(--pad)) 100%);
+}
+.sindex__head { position: absolute; z-index: 1; left: var(--page-gutter); top: var(--head); width: min(calc(var(--x) + 2vw), 30rem); }
+.sindex__field {
+  display: block; width: 100%; padding: 0 0 6px; border: 0; border-bottom: var(--line) solid var(--on-accent); border-radius: 0; outline: 0;
+  font: 600 clamp(1.1rem, 1.75vw, 1.6rem)/1.3 var(--f-body); color: var(--on-accent); background: none; caret-color: var(--on-accent);
+}
+.sindex__field::placeholder { color: var(--on-accent); opacity: 0.6; }
+.sindex__note { margin: 8px 0 0; font: var(--t-small)/1.4 var(--f-mono); color: var(--on-accent); }
+.sindex__names {
+  padding: calc(var(--head) + 88px) 0 0 var(--page-gutter);
+  /* Six and a half lines have to fit between the field and the name. */
+  font: 900 max(18px, min(4.5vw, (95svh - 14.2vw - 215px) / 6.6))/1.02 var(--f-body); letter-spacing: -0.045em; color: var(--on-accent);
+}
+.sindex__name {
+  display: inline-block; padding: 0 0.12em 0.06em; margin-left: -0.12em; white-space: nowrap; cursor: pointer;
+  transition: opacity 0.16s steps(3);
+}
+.sindex__name.is-now { text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.09em; }
+.sindex__name.is-out { opacity: 0.2; }
+.sindex__name[aria-selected="true"] { color: var(--accent); background: var(--on-accent); opacity: 1; }
+
+/* ── Film: stills in the strip ── */
+.sfilm { display: flex; align-items: center; gap: 16px; flex: 1 1 0; min-width: 0; }
+.sfilm__reel { display: flex; flex: 1 1 0; min-width: 0; height: 44px; }
+.sfilm__frame {
+  --s: 9px;
+  position: relative; flex: 1 1 0; min-width: 0; margin-right: calc(3px - var(--s)); overflow: hidden; cursor: pointer;
+  clip-path: polygon(var(--s) 0, 100% 0, calc(100% - var(--s)) 100%, 0 100%);
+  transition: flex-grow 0.22s steps(6), opacity 0.22s steps(4);
+}
+.sfilm__frame img { width: 100%; height: 100%; object-fit: cover; opacity: 0.7; }
+[data-duotone] .sfilm__frame { background: var(--accent); }
+.sfilm__frame.is-on { flex-grow: 2.2; }
+.sfilm__frame.is-on img { opacity: 1; }
+.sfilm__frame.is-now::after { content: ""; position: absolute; inset: auto 0 0; height: 5px; background: var(--accent); }
+[data-duotone] .sfilm__frame.is-now::after { background: var(--ink); }
+.sfilm__frame.is-out { flex-grow: 0.3; opacity: 0.3; }
+.sfilm__field {
+  flex: 0 0 9.5rem; width: 9.5rem; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid var(--rule-2); border-radius: 0; outline: 0;
+  font: var(--t-ui) var(--f-mono); color: var(--ink); background: var(--code);
+}
+.sfilm__field::placeholder { color: var(--ink-3); }
+.sfilm__field:focus { border-color: var(--accent); }
+.sindex .sindex__field:focus-visible, .hero__strip .sfilm__field:focus-visible { outline: 0; }
+
+@media (max-width: 1023px) {
+  /* Stills on a row of their own, over the arrows and the field. */
+  .hero__strip--film .hero__scene { order: 1; }
+  .hero__strip--film .sfilm { display: contents; }
+  .hero__strip--film .sfilm__reel { --over: calc(var(--hero-gutter) + 54px + 1rem - var(--page-gutter)); flex: 0 0 calc(100% + var(--over)); margin-right: calc(-1 * var(--over)); }
+  .hero__strip--film .sfilm__field { order: 2; flex: 1 1 0; }
+  .hero__strip--film .hero__cue { display: none; }
+}
+@media (max-width: 760px) {
+  .hero__find { width: 36px; padding: 0; justify-content: center; }
+  .hero__find span, .hero__find kbd { display: none; }
+  .sindex { --head: 18px; }
+  .sindex__cut { display: none; }
+  .sindex__head { width: auto; right: var(--page-gutter); }
+  .sindex__field { font-size: 1.25rem; padding-bottom: 2px; }
+  .sindex__names { padding: calc(var(--head) + 68px) var(--page-gutter) 0; font-size: min(9vw, 5svh); }
+  .sfilm__field { padding: 0 6px; font-size: 16px; }
+  .sfilm__field::placeholder { font-size: 12px; }
+  /* While typing, the field takes the name's room. */
+  .hero__strip--film:has(.sfilm__field:focus) .hero__scene-now { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__preview { animation: none; }
+  .sfilm__frame, .sindex__name { transition: none; }
+}
+
+/* The index spans the frame for its shape's sake; only its words take presses. */
+.sindex, .sindex__names { pointer-events: none; }
+.sindex__head, .sindex__name { pointer-events: auto; }
