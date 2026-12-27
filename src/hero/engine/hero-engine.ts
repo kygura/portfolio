@@ -485,6 +485,13 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
   /* Drag to orbit. Vertical pans stay with the page on touch (touch-action:
      pan-y), so a sideways swipe turns the scene and an up/down swipe scrolls. */
   const RAD_PER_PX = 0.0065;
+  /** Radians the view turns per CSS px of drag. Closer in = finer steering. */
+  const dragRate = () => {
+    const sc = scene(cur);
+    // A standing camera turns by what one pixel spans through its lens, so the view stays under the cursor.
+    if (sc.standing) return (2 * Math.tan((sc.cam.fov * Math.PI) / 360)) / (cssH * zoomT);
+    return RAD_PER_PX / Math.sqrt(zoomT);
+  };
   const interactive = (el: EventTarget | null) => el instanceof Element && el.closest("button, a, input, kbd, [data-no-orbit]");
   const pinchSpan = () => {
     const all = [...touches.values()], [a, b] = all, n = all.length;
@@ -553,7 +560,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
     if (pinch) {
       if (!tp) return;
       const n = pinchSpan();
-      const k = RAD_PER_PX / Math.sqrt(zoomT);
+      const k = dragRate();
       if (n.n !== pinch.n) {
         // A finger joined or left: start again from here.
       } else if (scene(cur).freeCam && n.n === 2) {
@@ -587,8 +594,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
       kick();
       return;
     }
-    // Closer in = finer steering.
-    const k = RAD_PER_PX / Math.sqrt(zoomT);
+    const k = dragRate();
     yawT += dx * k;
     pitchT += dy * k;
     yawV = dx * k * 0.6;

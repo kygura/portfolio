@@ -349,6 +349,7 @@ export function buildDrift(kit: PsxKit): SceneDef {
     fog,
     fov: [50, 66],
     limits: { pitch: [-0.22, 0.3], zoom: [0.85, 3.2], yaw: 0.25 },
+    standing: true,
     labels: [
       { name: "Train", sub: `${N} CARS, NO STOPS`, at: (v) => { onTrain(v, HALF - 6, 6); } },
       { name: "Sun", sub: "NOT SETTING", at: (v) => { v.copy(SUN).y += 60; } },
