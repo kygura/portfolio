@@ -1187,6 +1187,7 @@ export function buildRoom(kit: PsxKit): SceneDef {
     fog: [80, 160],
     fov: [52, 86],
     limits: { pitch: [-0.22, 0.3], zoom: [0.8, 1.8], yaw: 0.6 },
+    standing: true,
     labels: [],
     pointer: {
       aim: (r) => aim(r),
