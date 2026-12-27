@@ -2,9 +2,10 @@
  *  high on its quarter. Drag to come down beside it, or round it.
  *
  *  An original ship: an overlong needle nose with a knife edge down each side,
- *  small canards, the pilot far back under a faceted canopy, blade wings that curve
- *  forward and droop to a point, and a single big engine on a neck behind. Painted in
- *  tones of one colour that meet at hard edges, with a dark cockpit, spine and nozzle.
+ *  small canards, the pilot far back under a faceted canopy, straight blade wings swept
+ *  forward and drooping to a point, and a single engine on a neck behind. Every outline
+ *  is a straight line meeting the next at a hard angle. Painted in tones of
+ *  one colour that meet at hard edges, with a dark cockpit, spine and nozzle.
  *
  *  Tap the cockpit for a roll, the engine for the afterburner.
  *
@@ -14,9 +15,9 @@ import { burst, type PsxKit, type SceneDef } from "./psx";
 
 type P3 = [number, number, number];
 /** Paint slots, resolved to palette colours in the hull shader. */
-const HULL = 0, DARK = 2, GLASS = 3, GLOW = 4;
+const HULL = 0, DARK = 2, GLASS = 3, GLOW = 4, MID = 5, LOW = 8;
 /** Which part a triangle belongs to, so the shader knows what markings to draw on it. */
-const PLAIN = 0, NOSE = 1, FLANK = 2, WING = 3, FIN = 4, CANOPY = 5, SPINE = 6, CHEEK = 7, ENGINE = 8;
+const PLAIN = 0, NOSE = 1, FLANK = 2, CANOPY = 3, SPINE = 4, CHEEK = 5, ENGINE = 6;
 
 /** Flat-shaded triangles with one paint slot each, gathered into a single mesh. */
 function shell() {
@@ -50,18 +51,17 @@ function shell() {
       tri(last[0], last[j + 1], last[j], capSlot);
     }
   };
-  /** A thin blade between two chords, each [leading edge, trailing edge]: sharp edges, a ridge between them. */
-  const blade = (root: [P3, P3], tip: [P3, P3], thick: [number, number], up: P3, part = PLAIN, ridge = 0.42) => {
-    const mid = (c2: [P3, P3], t: number, s: number): P3 =>
-      [0, 1, 2].map((i) => c2[0][i] + (c2[1][i] - c2[0][i]) * ridge + up[i] * t * s) as P3;
+  /** A thin blade between two chords, each [leading edge, trailing edge]: dead-straight edges, a hard ridge
+   *  between them, and three tones along the chord. */
+  const blade = (root: [P3, P3], tip: [P3, P3], thick: [number, number], up: P3, tones = [HULL, MID, LOW], ridge = 0.36, step = 0.72) => {
+    const at = (c2: [P3, P3], f: number, t: number): P3 => [0, 1, 2].map((i) => c2[0][i] + (c2[1][i] - c2[0][i]) * f + up[i] * t) as P3;
     for (const s of [1, -1]) {
-      const r = mid(root, thick[0], s), t = mid(tip, thick[1], s);
-      const front: [P3, P3, P3, P3] = [root[0], tip[0], t, r], back: [P3, P3, P3, P3] = [r, t, tip[1], root[1]];
-      for (const f of [front, back]) {
-        // Wind each face to look along its own side of the blade.
+      const cuts = [0, ridge, step, 1], h = [0, 1, (1 - step) / (1 - ridge), 0];
+      for (let k = 0; k < 3; k++) {
+        const f: P3[] = [at(root, cuts[k], h[k] * thick[0] * s), at(tip, cuts[k], h[k] * thick[1] * s), at(tip, cuts[k + 1], h[k + 1] * thick[1] * s), at(root, cuts[k + 1], h[k + 1] * thick[0] * s)];
         n.crossVectors(b.set(...f[1]).sub(a.set(...f[0])), c.set(...f[2]).sub(a));
-        if (n.x * up[0] + n.y * up[1] + n.z * up[2] > 0 === s > 0) quad(...f, HULL, part);
-        else quad(f[3], f[2], f[1], f[0], HULL, part);
+        if (n.x * up[0] + n.y * up[1] + n.z * up[2] > 0 === s > 0) quad(f[0], f[1], f[2], f[3], tones[k]);
+        else quad(f[3], f[2], f[1], f[0], tones[k]);
       }
     }
   };
@@ -85,13 +85,9 @@ function buildShip() {
   ];
   S.loft(
     [
-      ring(9.4, 0.05, 0.03, 0.03, -0.16),
-      ring(6.2, 0.34, 0.2, 0.14, -0.12),
-      ring(5.6, 0.39, 0.23, 0.16, -0.11),
-      ring(1.4, 0.76, 0.42, 0.3, -0.03),
-      ring(-1.2, 1.02, 0.56, 0.42),
-      ring(-3.6, 1.18, 0.66, 0.46),
-      ring(-5.2, 0.72, 0.5, 0.36),
+      ring(10.2, 0.03, 0.02, 0.02, -0.14),
+      ring(-3.4, 0.86, 0.56, 0.42),
+      ring(-5.2, 0.6, 0.46, 0.34),
     ],
     (_, j) => (j >= 3 && j <= 4 ? DARK : HULL), DARK,
     (_, j) => (j === 0 || j === 7 ? NOSE : FLANK),
@@ -102,9 +98,9 @@ function buildShip() {
     [x, top, w * 0.34], [x, base, w], [x, base - 0.2, 0], [x, base, -w], [x, top, -w * 0.34],
   ];
   S.loft(
-    [hood(0.9, 0.12, 0.38, 0.42), hood(-0.55, 0.56, 0.44, 1.12), hood(-1.95, 0.62, 0.5, 1.34), hood(-2.25, 0.62, 0.5, 1.34), hood(-3.5, 0.48, 0.5, 1.08), hood(-5.3, 0.18, 0.42, 0.62)],
-    (i, j) => (i < 2 ? GLASS : i === 2 || j === 4 ? DARK : HULL), DARK,
-    (i) => (i < 2 ? CANOPY : i === 2 ? PLAIN : SPINE),
+    [hood(1.3, 0.05, 0.3, 0.32), hood(-1.5, 0.42, 0.4, 1.12), hood(-1.8, 0.42, 0.4, 1.12), hood(-5.3, 0.12, 0.36, 0.5)],
+    (i, j) => (i < 1 ? GLASS : i === 1 || j === 4 ? DARK : HULL), DARK,
+    (i) => (i < 1 ? CANOPY : i === 1 ? PLAIN : SPINE),
   );
 
   for (const s of [1, -1]) {
@@ -113,21 +109,18 @@ function buildShip() {
       const r: P3[] = [[x, y1, s * z0], [x - 0.35, y1 - 0.08, s * z1], [x - 0.5, y0, s * z1], [x - 0.15, y0, s * z0]];
       return s > 0 ? r : r.reverse();
     };
-    S.loft([cheek(-0.7, 0.62, 1.3, 0, 0.5), cheek(-3.4, 0.55, 1.42, -0.05, 0.62), cheek(-5, 0.4, 0.8, 0, 0.42)], () => HULL, DARK, () => CHEEK);
+    S.loft([cheek(-1.0, 0.45, 1.02, -0.05, 0.44), cheek(-4.9, 0.4, 0.72, -0.05, 0.4)], () => HULL, DARK, () => CHEEK);
 
-    /* Wing: one blade growing out of the hull, its leading edge curving forward as it droops to a point. */
+    /* Wing: one straight blade swept forward, drooping to a knife point. No bends anywhere on its outline. */
     const up: P3 = [0, 1, 0];
     const rib = (lead: number, trail: number, y: number, z: number): [P3, P3] => [[lead, y, s * z], [trail, y, s * z]];
-    const root = rib(-1.6, -5.1, 0.08, 0.9), inner = rib(-1.25, -3.75, -0.12, 3.2), outer = rib(0.2, -1.15, -0.5, 5.4), tip = rib(3.0, 2.85, -0.95, 7.7);
-    S.blade(root, inner, [0.18, 0.12], up, WING, 0.32);
-    S.blade(inner, outer, [0.12, 0.07], up, WING, 0.32);
-    S.blade(outer, tip, [0.07, 0.015], up, WING, 0.32);
+    S.blade(rib(-1.7, -4.9, 0.045, 0.5), rib(3.2, 3.05, -0.99, 7.4), [0.2, 0.01], up);
 
     /* Canards: small swept blades on the needle. */
-    S.blade([[4.9, -0.06, s * 0.35], [3.5, -0.06, s * 0.5]], [[3.6, 0.1, s * 2.0], [3.1, 0.1, s * 2.0]], [0.05, 0.015], up);
+    S.blade([[4.6, -0.04, s * 0.25], [3.5, -0.04, s * 0.3]], [[2.7, 0.06, s * 1.9], [2.6, 0.06, s * 1.9]], [0.05, 0.01], up, [HULL, HULL, MID]);
 
     /* Tail fins, canted out on the engine block. */
-    S.blade([[-6.1, 0.35, s * 0.8], [-7.9, 0.35, s * 0.85]], [[-9.2, 2.0, s * 2.0], [-9.5, 2.0, s * 2.02]], [0.1, 0.015], [0, 0.85, -0.5 * s], FIN);
+    S.blade([[-5.9, 0.3, s * 0.6], [-7.6, 0.3, s * 0.62]], [[-9.3, 2.1, s * 1.75], [-9.45, 2.1, s * 1.75]], [0.09, 0.01], [0, 0.85, -0.5 * s], [HULL, MID, MID]);
   }
 
   /* Engine: a dark neck, then a six-sided block wider than the hull, with a raked mouth. */
@@ -135,9 +128,9 @@ function buildShip() {
     [x + rake, h, w * 0.55], [x, 0, w], [x + rake * 0.4, -h * 0.8, w * 0.55],
     [x + rake * 0.4, -h * 0.8, -w * 0.55], [x, 0, -w], [x + rake, h, -w * 0.55],
   ];
-  S.loft([hex(-4.9, 0.55, 0.38), hex(-5.8, 0.6, 0.4)], () => DARK);
-  S.loft([hex(-5.45, 0.66, 0.42, 0.2), hex(-6.0, 1.0, 0.62, 0.1), hex(-7.6, 1.06, 0.62), hex(-8.4, 0.8, 0.48, -0.35)], (i) => (i === 0 ? DARK : i === 2 ? DARK : HULL), DARK, () => ENGINE);
-  S.loft([hex(-8.35, 0.66, 0.38, -0.35), hex(-8.5, 0.6, 0.34, -0.35)], () => GLOW, GLOW);
+  S.loft([hex(-4.9, 0.46, 0.34), hex(-5.8, 0.5, 0.36)], () => DARK);
+  S.loft([hex(-5.5, 0.5, 0.36, 0.2), hex(-5.9, 0.8, 0.52, 0.1), hex(-7.5, 0.8, 0.52), hex(-8.4, 0.66, 0.42, -0.35)], (i) => (i === 0 || i === 2 ? DARK : HULL), DARK, () => ENGINE);
+  S.loft([hex(-8.35, 0.58, 0.35, -0.35), hex(-8.5, 0.54, 0.32, -0.35)], () => GLOW, GLOW);
   return S.geometry();
 }
 
@@ -161,31 +154,18 @@ bool band(float x, float a, float b){ return x > a && x < b; }
 /** Markings, worked out from the place on the ship. All hard steps, none thinner than a pixel of the scene. */
 float mark(float slot, float part){
   float x = vP.x, z = abs(vP.z);
-  if (part < 0.5 || slot > 0.5 && part != 5.0) return slot;
+  if (part < 0.5 || slot > 0.5 && part != 3.0) return slot;
   if (part < 2.5) {
     // The needle: light on top, darker flanks, a deep point, an anti-glare panel ahead of the glass.
     if (x > 7.6) return LOW;
     if (part > 1.5) return MID;
     return band(x, 0.6, 3.6) && z < 0.12 ? 2.0 : 0.0;
   }
-  if (part < 3.5) {
-    // Leading and trailing edge at this point of the span, as the ribs have them.
-    float lead = z < 3.2 ? mix(-1.6, -1.25, (z - 0.9) / 2.3) : z < 5.4 ? mix(-1.25, 0.2, (z - 3.2) / 2.2) : mix(0.2, 3.0, (z - 5.4) / 2.3);
-    float trail = z < 3.2 ? mix(-5.1, -3.75, (z - 0.9) / 2.3) : z < 5.4 ? mix(-3.75, -1.15, (z - 3.2) / 2.2) : mix(-1.15, 2.85, (z - 5.4) / 2.3);
-    float c = (lead - x) / (lead - trail);
-    // Light ahead of the ridge, mid behind it, deep along the trailing edge.
-    if (c < 0.32) return 0.0;
-    return c > 0.72 ? LOW : MID;
-  }
-  if (part < 4.5) {
-    float h = (vP.y - 0.35) / 1.65, lead = mix(-6.1, -9.2, h), trail = mix(-7.9, -9.5, h);
-    return (lead - x) / (lead - trail) > 0.42 ? MID : 0.0;
-  }
-  // Canopy: two dark frames across the glass.
-  if (part < 5.5) return band(x, -0.63, -0.47) || band(x, -1.35, -1.2) ? INK : slot;
-  if (part < 6.5) return 0.0;
-  // A black intake mouth, the rear of the cheek a tone down.
-  if (part < 7.5) return x > -1.0 ? INK : x < -3.4 ? MID : 0.0;
+  // Canopy: one dark frame across the glass.
+  if (part < 3.5) return band(x, -0.75, -0.57) ? INK : slot;
+  if (part < 4.5) return 0.0;
+  // The rear of the cheek and of the engine a tone down.
+  if (part < 5.5) return x < -3.2 ? MID : 0.0;
   return band(x, -7.05, -6.88) ? INK : x < -7.05 ? MID : 0.0;
 }
 void main(){
@@ -296,6 +276,8 @@ export function buildSortie(k: PsxKit): SceneDef {
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(46, 16 / 9, 0.5, 500);
   const PIVOT = new THREE.Vector3(0, 0, 0);
+  /** The phone layout, at the same width as in index.css. */
+  const narrow = typeof window.matchMedia === "function" ? window.matchMedia("(max-width: 760px)") : null;
 
   const sky = new THREE.Mesh(
     new THREE.SphereGeometry(300, 32, 24),
@@ -429,12 +411,15 @@ export function buildSortie(k: PsxKit): SceneDef {
       cam.position.set(Math.cos(az) * Math.cos(el) * r, Math.sin(el) * r, Math.sin(az) * Math.cos(el) * r);
       cam.lookAt(PIVOT);
       k.orbit(cam, PIVOT);
-      // Off-centre, clear of the slanted cut and the name; in portrait it sits centred under the cut.
-      const tall = cam.aspect < 1;
+      // Off-centre, clear of the slanted cut and the name. On a phone the cut runs over the top of the scene,
+      // so the ship sits lower and a little further off, or a wingtip runs into it. An upright tablet has the
+      // cut down the side and little width beside it.
+      const tall = cam.aspect < 1, phone = narrow?.matches ?? false;
       low.value = THREE.MathUtils.smoothstep(-view.pitch, 0.1, 0.9);
       // Closer in, the shift shrinks with the distance; lower down, the ship comes to mid-frame.
-      cam.translateX((tall ? 0 : -2.2) / view.zoom);
-      cam.translateY((tall ? -1 : -2.6 + low.value * 1.4) / view.zoom);
+      cam.translateX((phone ? -0.5 : tall ? -3 : -2.2) / view.zoom);
+      cam.translateY((phone ? (tall ? -1.2 : -0.4) : tall ? -1 : -2.6 + low.value * 1.4) / view.zoom);
+      if (phone || tall) cam.translateZ((phone ? 1.5 : 6) / view.zoom);
       sky.position.copy(cam.position);
       stars.position.copy(cam.position);
     },
