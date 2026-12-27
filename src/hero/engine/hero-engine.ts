@@ -9,8 +9,8 @@
  *
  * Loaded with a dynamic import from useHeroStage (home hero, /scenes), so three.js stays out of every
  * other route's bundle. Each scene's builder is its own chunk (registry.ts). A switch to a scene
- * that is not built yet keeps drawing the current one while the next is fetched, built and its
- * shaders compiled, then dissolves across. The render loop only runs while there is something
+ * that is not ready yet keeps drawing the current one while the next is fetched, built, compiled
+ * and uploaded in short slices, then dissolves across. The scenes on either side are made ready early. The render loop only runs while there is something
  * to draw: it stops when the hero is offscreen, the tab is hidden, or motion
  * is paused and nothing is dirty.
  */
@@ -26,6 +26,8 @@ import { POST_F, POST_V, PS1_LOOK, PS1_PIXEL } from "./ps1-pass";
 const PRINT_LIGHT = { hex: "#bcc77c", deep: "#5d7a3a", fog: "#3b4c4b", zen: "#0f171b" };
 /** A new print wipes across in hard steps. */
 const WIPE_STEPS = 5;
+/** Seconds a dissolve or wipe takes: one step of the wipe is 80 ms. */
+const MIX_TIME = 0.4;
 
 export interface HeroEngineOptions {
   canvas: HTMLCanvasElement;
@@ -37,9 +39,7 @@ export interface HeroEngineOptions {
   compass: SVGGElement | null;
   accent: Accent;
   sheet: number;
-  /** Builder for `sheet`, already loaded, so the first frame needs no wait. */
-  initial: SceneBuilder;
-  /** Fetches the builder of any other sheet. */
+  /** Fetches a sheet's builder. */
   load: (id: (typeof SHEETS)[number]["id"]) => Promise<SceneBuilder>;
   /** A sheet's first frame has been drawn (after a switch, or on start). */
   onShown?: (sheet: number) => void;
@@ -57,6 +57,8 @@ export interface HeroEngineOptions {
 export interface HeroEngine {
   setAccent: (a: Accent) => void;
   setSheet: (i: number) => void;
+  /** Get a sheet ready in the background, so switching to it does not wait. */
+  warm: (i: number) => void;
   setPsx: (on: boolean) => void;
   setDuotone: (on: boolean) => void;
   setMotion: (on: boolean) => void;
@@ -75,9 +77,11 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
 
   const kit = createKit(o.accent);
   const { U } = kit;
-  /* A scene is built the first time it is shown and kept. Nothing is built in the
-     background: the heavy builders (Rift, Beach) hold the main thread for a few
-     hundred ms, which read as a freeze when it landed mid-view. */
+  // Reading a shader's log back waits for the driver to finish compiling it.
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
+  /* A scene is built once and kept. The heavy ones (Rift, Beach) take a few hundred ms, so
+     a build runs in short slices between frames and never holds the page up. Once a scene
+     has settled, its neighbours are made ready the same way, so the arrows go straight to them. */
   const built: (SceneDef | undefined)[] = new Array(SHEETS.length);
   let accent = o.accent;
   let duo = o.duotone;
@@ -88,9 +92,9 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
     s.cam.fov = s.cam.aspect < 1 ? s.fov[1] : s.fov[0];
     s.cam.updateProjectionMatrix();
   };
-  const make = (i: number, build: SceneBuilder) => {
-    kit.reseed(SHEETS[i].id);
-    const s = build(kit);
+  /** Built, compiled and uploaded: `cur` and `prev` always are. */
+  const ready: boolean[] = [];
+  const keep = (i: number, s: SceneDef) => {
     s.moteMat?.color.set(light().hex);
     built[i] = s;
     fitCam(s);
@@ -98,34 +102,129 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
       console.warn(`sheets.ts lists ${SHEETS[i].eggs ?? 0} eggs for ${SHEETS[i].id}; the scene has ${s.eggs?.length ?? 0}`);
     return s;
   };
-  /** Only ever called for a built sheet: `cur` and `prev` are always built. */
   const scene = (i: number): SceneDef => built[i]!;
   const builtScenes = () => built.filter((s): s is SceneDef => Boolean(s));
-  /* Fetch, build, then compile the shaders off the draw path (parallel where the
-     driver allows), so the first frame of the new scene does not stall. The wait
-     before the build lets the page paint whatever it shows meanwhile. */
+
+  /* ---- getting a scene ready off the draw path ---- */
+  /** ms of work at a time: for the scene being waited for, and for one made ready ahead of time. */
+  const SLICE = 10, SLICE_AHEAD = 6;
+  const naps = new Set<() => void>();
+  /** Lets the page run for at least `ms`. Asking for a scene cuts every nap short. */
+  const nap = (ms: number) =>
+    new Promise<void>((done) => {
+      const end = () => { window.clearTimeout(id); naps.delete(end); done(); };
+      const id = window.setTimeout(end, ms);
+      naps.add(end);
+    });
+  /** Nothing is moving that a slice of work could make stutter. */
+  const calm = () => want === cur && mixT >= 1 && !drag && !pinch;
+  /** Between two slices. Work ahead of time also gives way to drags, dissolves and the scene asked for. */
+  const rest = async (i: number) => {
+    await nap(want === i ? 0 : 16);
+    while (!dead && want !== i && !calm()) await nap(120);
+  };
+  const sliceEnd = (i: number) => performance.now() + (want === i ? SLICE : SLICE_AHEAD);
+
+  /** Runs a builder, over many slices if it pauses. Undefined if the engine went away meanwhile. */
+  const assemble = async (i: number, build: SceneBuilder): Promise<SceneDef | undefined> => {
+    kit.reseed(SHEETS[i].id);
+    const made = build(kit);
+    if (!("next" in made)) return made;
+    // Another build may run between two slices, so each one carries its own place in the random stream.
+    let at = kit.stream.get();
+    for (;;) {
+      kit.stream.set(at);
+      const end = sliceEnd(i);
+      let r = made.next();
+      while (!r.done && performance.now() < end) r = made.next();
+      at = kit.stream.get();
+      if (r.done) return r.value;
+      await rest(i);
+      if (dead) return;
+    }
+  };
+
+  /* Draws each shape once into a tiny target, a few at a time. Buffers, textures and the
+     driver's own pipelines are otherwise made on a scene's first frame, all at once. */
+  const WARM = 31;
+  const warmUp = async (i: number, s: SceneDef) => {
+    const seen = new Set<string>(), parts: THREE.Object3D[] = [];
+    s.scene.traverse((obj) => {
+      const { geometry, material } = obj as THREE.Mesh;
+      if (!geometry || !material) return;
+      const key = `${geometry.id}:${(Array.isArray(material) ? material : [material]).map((m) => m.id)}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      parts.push(obj);
+    });
+    const eye = new THREE.PerspectiveCamera(50, 1, 0.1, 10);
+    eye.layers.set(WARM);
+    const target = new THREE.WebGLRenderTarget(4, 4, rtOpt);
+    try {
+      for (let n = 0; n < parts.length; ) {
+        const end = sliceEnd(i);
+        do {
+          const obj = parts[n++], culled = obj.frustumCulled;
+          obj.layers.enable(WARM);
+          obj.frustumCulled = false;
+          renderer.setRenderTarget(target);
+          renderer.render(s.scene, eye);
+          renderer.setRenderTarget(null);
+          obj.layers.disable(WARM);
+          obj.frustumCulled = culled;
+        } while (n < parts.length && performance.now() < end);
+        await rest(i);
+        if (dead) return;
+      }
+    } finally {
+      target.dispose();
+    }
+  };
+
   const preparing = new Map<number, Promise<void>>();
-  const afterPaint = () => new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+  /** Fetches, builds, compiles (in parallel where the driver can) and uploads a scene. */
   const prepare = (i: number): Promise<void> => {
-    if (built[i]) return Promise.resolve();
+    if (ready[i]) return Promise.resolve();
     let p = preparing.get(i);
     if (!p) {
       p = (async () => {
         const build = await o.load(SHEETS[i].id);
-        if (dead || built[i]) return;
-        await afterPaint();
-        if (dead || built[i]) return;
-        const s = make(i, build);
+        if (dead) return;
+        await rest(i);
+        if (dead) return;
+        const s = await assemble(i, build);
+        if (dead || !s) return;
+        keep(i, s);
         try {
           await renderer.compileAsync(s.scene, s.cam);
+          if (dead) return;
+          await warmUp(i, s);
         } catch {
-          /* compiled on first draw instead */
+          /* finished on first draw instead */
         }
+        ready[i] = true;
       })();
       p.finally(() => preparing.delete(i)).catch(() => {});
       preparing.set(i, p);
     }
     return p;
+  };
+
+  /* The scenes either side of this one, once it has been up for a moment. A touch device gets
+     only the next (less memory), and Save-Data turns this off. */
+  let aheadTimer = 0;
+  const getAhead = () => {
+    window.clearTimeout(aheadTimer);
+    if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    const at = cur, n = SHEETS.length;
+    aheadTimer = window.setTimeout(async () => {
+      const sides = window.matchMedia?.("(pointer: coarse)").matches ? [1] : [1, n - 1];
+      for (const d of sides) {
+        if (dead || want !== at) return;
+        // A failed fetch is tried again when the scene is asked for.
+        await prepare((at + d) % n).catch(() => {});
+      }
+    }, 700);
   };
 
   /* ---- post: two low-res targets, dissolve + dither/quantize blit ---- */
@@ -166,12 +265,17 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
   /* ---- state ---- */
   let motion = o.motion;
   let psxOn = o.psx;
-  let cur = Math.max(0, Math.min(SHEETS.length - 1, o.sheet));
-  let prev = cur;
+  /** Stands in for a scene until the first one is ready; never drawn. */
+  const BLANK = SHEETS.length;
+  built[BLANK] = {
+    scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(), fog: [1, 2], fov: [50, 50],
+    limits: { pitch: [0, 0], zoom: [1, 1] }, labels: [], update() {}, readout: () => [],
+  };
+  let cur = BLANK, prev = BLANK;
   /** Sheet asked for most recently; differs from `cur` while it is being prepared. */
-  let want = cur;
+  let want = BLANK;
   /** Sheet whose first frame is still to be reported. */
-  let announce = cur;
+  let announce = -1;
   let mixT = 1;
   let t = 18;
   let last = performance.now();
@@ -315,6 +419,23 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
     if (softOn(sc)) return 1;
     return sc.clean ? Math.min(dpr, CLEAN_RATIO[ratioStep]) : Math.min(dpr, 2);
   };
+  /* A low-res scene's canvas holds exactly its own pixels and the stylesheet scales it up, so a
+     dense screen does not run the post pass on every one of its pixels. The pixel ratio stays
+     that of the screen, because three sizes points by it. */
+  const bufferSize = (): [number, number] => {
+    if (psxOn && !duo && !scene(cur).clean) return [lw, lh];
+    const r = wantRatio();
+    return [Math.floor(cssW * r), Math.floor(cssH * r)];
+  };
+  const sizeBuffer = () => {
+    const r = wantRatio(), [w, h] = bufferSize();
+    // Three rounds down; the sliver keeps a whole number from landing just under itself.
+    renderer.setDrawingBufferSize((w + 0.01) / r, (h + 0.01) / r, r);
+  };
+  const bufferStale = () => {
+    const [w, h] = bufferSize();
+    return canvas.width !== w || canvas.height !== h || renderer.getPixelRatio() !== wantRatio();
+  };
   const sizeSoft = () => {
     const f = scene(cur).soft ?? 0.5;
     const w = Math.max(1, Math.round(cssW * f)), h = Math.max(1, Math.round(cssH * f));
@@ -326,7 +447,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
   const sizeInk = () => {
     if (!duo) return;
     ink ??= createInkPass(renderer);
-    iw = Math.round(Math.max(Math.min(cssW, 340), Math.min(820, cssW * 0.6)) * (SHEETS[cur].res ?? 1));
+    iw = Math.round(Math.max(Math.min(cssW, 340), Math.min(820, cssW * 0.6)) * (SHEETS[cur]?.res ?? 1));
     ih = Math.max(120, Math.round((iw * cssH) / cssW));
     ink.resize(iw, ih, cssW, cssH);
     ink.setPaper(accent.hex);
@@ -334,11 +455,10 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
   const resize = () => {
     cssW = Math.max(1, host.clientWidth);
     cssH = Math.max(1, host.clientHeight);
-    renderer.setPixelRatio(wantRatio());
-    renderer.setSize(cssW, cssH, false);
     builtScenes().forEach(fitCam);
     lw = Math.max(200, Math.min(360, Math.round(cssW / PS1_PIXEL)));
     lh = Math.max(120, Math.round((lw * cssH) / cssW));
+    sizeBuffer();
     rtA.setSize(lw, lh);
     rtB.setSize(lw, lh);
     postMat.uniforms.uLow.value.set(lw, lh);
@@ -370,7 +490,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
       const split = mixT >= 1 ? 1 : (Math.floor(mixT * WIPE_STEPS) + 1) / (WIPE_STEPS + 1);
       if (split < 1) drawForPrint(prev, split, 1);
       drawForPrint(cur, 0, split);
-      ink.print(SHEETS[cur].print, SHEETS[prev].print, split);
+      ink.print(SHEETS[cur].print, SHEETS[prev]?.print, split);
     } else if (psxOn && !sc.clean) {
       if (mixT < 1) {
         const ps = scene(prev);
@@ -401,6 +521,12 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
   const wants = () => visible && !document.hidden && (motion || dirty || mixT < 1 || !viewSettled() || Boolean(scene(cur).pointer?.busy()));
   function loop(now: number) {
     raf = 0;
+    // Nothing to draw yet, or the next scene's still hides the old one: leave the time to the build.
+    if (cur === BLANK || (want !== cur && o.covered?.())) {
+      last = lastLoop = now;
+      if (cur !== BLANK && wants()) raf = requestAnimationFrame(loop);
+      return;
+    }
     const sc0 = scene(cur), gap = now - lastLoop;
     lastLoop = now;
     // With only ambient motion to show, a scene may ask for a lower frame rate.
@@ -417,14 +543,14 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
       if (slow > 30 && wantRatio() > CLEAN_RATIO[ratioStep + 1]) {
         ratioStep++;
         slow = 0;
-        renderer.setPixelRatio(wantRatio());
-        renderer.setSize(cssW, cssH, false);
+        sizeBuffer();
       }
     }
-    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
+    const real = Math.max(0, (now - last) / 1000), dt = Math.min(0.05, real);
     last = now;
     if (motion) t += dt;
-    if (mixT < 1) mixT = Math.min(1, mixT + dt / 0.7);
+    // By the clock, so slow frames make it coarser, not longer.
+    if (mixT < 1) mixT = Math.min(1, mixT + Math.min(0.12, real) / MIX_TIME);
     kit.view.px += (tpx - kit.view.px) * 0.05;
     kit.view.py += (tpy - kit.view.py) * 0.05;
     if (!drag && !pinch && (yawV || pitchV)) {
@@ -450,6 +576,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
     if (announce === cur) {
       announce = -1;
       o.onShown?.(cur);
+      getAhead();
     }
     placeLabels(scene(cur));
     if (frameN++ % 6 === 0 || dirty) readouts(scene(cur));
@@ -713,15 +840,12 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
   ro.observe(host);
 
   // The stylesheet upscales the canvas with nearest-neighbour; a clean scene wants it smooth.
-  make(cur, o.initial);
-
   function setCrisp() {
     canvas.style.imageRendering = duo || (scene(cur).clean && !softOn(scene(cur))) ? "auto" : "";
     // A free-camera scene draws with the plain drag, so the grab hand would mislead.
     host.style.cursor = scene(cur).freeCam ? "crosshair" : "";
   }
   setCrisp();
-  buildLabels(scene(cur));
   resize();
 
   /** Points the shared uniforms at the light in use: the theme's, or the print's fixed one. */
@@ -756,9 +880,11 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
       i = ((i % SHEETS.length) + SHEETS.length) % SHEETS.length;
       want = i;
       if (i === cur) return;
-      if (!built[i]) {
+      if (!ready[i]) {
+        // It may be under way at the slower pace.
+        [...naps].forEach((wake) => wake());
         prepare(i).then(
-          () => { if (!dead && want === i && built[i]) api.setSheet(i); },
+          () => { if (!dead && want === i && ready[i]) api.setSheet(i); },
           () => { if (!dead && want === i) o.onContextLost(); },
         );
         return;
@@ -776,17 +902,20 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
       ratioStep = slow = 0;
       sizeSoft();
       sizeInk();
-      if (renderer.getPixelRatio() !== wantRatio()) resize();
+      if (bufferStale()) resize();
       buildLabels(scene(cur));
       announce = cur;
       dirty = true;
       kick();
     },
+    warm(i) {
+      prepare(i).catch(() => {});
+    },
     setPsx(on) {
       psxOn = on;
       setSnap();
       setCrisp();
-      if (renderer.getPixelRatio() !== wantRatio()) resize();
+      if (bufferStale()) resize();
       dirty = true;
       kick();
     },
@@ -811,6 +940,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
     },
     dispose() {
       dead = true;
+      window.clearTimeout(aheadTimer);
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
       io.disconnect();
@@ -855,5 +985,6 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
       o.labelLayer?.replaceChildren();
     },
   };
+  api.setSheet(o.sheet);
   return api;
 }

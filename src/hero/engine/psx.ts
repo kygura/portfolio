@@ -177,6 +177,8 @@ export function createKit(accent: Accent) {
     for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
     seed = h | 0;
   };
+  /** Where the random stream stands, so a build that pauses can pick it up again. */
+  const stream = { get: () => seed, set: (v: number) => { seed = v; } };
   const rnd = () => {
     seed = (seed + 0x6d2b79f5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
@@ -368,6 +370,8 @@ export function createKit(accent: Accent) {
      cloning and transforming every copy first (Rift places ~20k) took most of a build.
      With a floor, every vertex below it is pressed up onto it. */
   const batcher = (floor: number | null = null) => {
+    /** Vertices written between two pauses of `flushing`. */
+    const CHUNK = 12000;
     type Placed = { geo: THREE.BufferGeometry; m: THREE.Matrix4 };
     const batches = new Map<THREE.Material, Placed[]>();
     const q = new THREE.Quaternion(), eu = new THREE.Euler();
@@ -384,39 +388,55 @@ export function createKit(accent: Accent) {
       for (let i = 0; i < p.count; i++) if (p.getY(i) < floor) p.setY(i, floor);
       return g;
     };
-    const bake = (list: Placed[]) => {
+    const copy = (name: string, size: number, src: Float32Array, m: THREE.Matrix4, arr: Float32Array, at: number) => {
+      if (name === "position" && size === 3) {
+        const e = m.elements;
+        for (let i = 0; i < src.length; i += 3) {
+          const x = src[i], y = src[i + 1], z = src[i + 2];
+          const wy = e[1] * x + e[5] * y + e[9] * z + e[13];
+          arr[at + i] = e[0] * x + e[4] * y + e[8] * z + e[12];
+          arr[at + i + 1] = floor !== null && wy < floor ? floor : wy;
+          arr[at + i + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+        }
+      } else if (name === "normal" && size === 3) {
+        const e = nm.getNormalMatrix(m).elements;
+        for (let i = 0; i < src.length; i += 3) {
+          const x = src[i], y = src[i + 1], z = src[i + 2];
+          const nx = e[0] * x + e[3] * y + e[6] * z, ny = e[1] * x + e[4] * y + e[7] * z, nz = e[2] * x + e[5] * y + e[8] * z;
+          const l = Math.hypot(nx, ny, nz) || 1;
+          arr[at + i] = nx / l;
+          arr[at + i + 1] = ny / l;
+          arr[at + i + 2] = nz / l;
+        }
+      } else arr.set(src, at);
+    };
+    const bake = function* (list: Placed[]): Generator<void, THREE.BufferGeometry, void> {
       const out = new THREE.BufferGeometry();
       const verts = list.reduce((n, { geo }) => n + geo.attributes.position.count, 0);
       for (const name of Object.keys(list[0].geo.attributes)) {
         const first = list[0].geo.attributes[name] as THREE.BufferAttribute, size = first.itemSize;
         const arr = new (first.array.constructor as Float32ArrayConstructor)(verts * size);
-        let at = 0;
+        let at = 0, since = 0;
         for (const { geo, m } of list) {
           const src = (geo.attributes[name] as THREE.BufferAttribute).array as Float32Array;
-          if (name === "position" && size === 3) {
-            const e = m.elements;
-            for (let i = 0; i < src.length; i += 3) {
-              const x = src[i], y = src[i + 1], z = src[i + 2];
-              const wy = e[1] * x + e[5] * y + e[9] * z + e[13];
-              arr[at + i] = e[0] * x + e[4] * y + e[8] * z + e[12];
-              arr[at + i + 1] = floor !== null && wy < floor ? floor : wy;
-              arr[at + i + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
-            }
-          } else if (name === "normal" && size === 3) {
-            const e = nm.getNormalMatrix(m).elements;
-            for (let i = 0; i < src.length; i += 3) {
-              const x = src[i], y = src[i + 1], z = src[i + 2];
-              const nx = e[0] * x + e[3] * y + e[6] * z, ny = e[1] * x + e[4] * y + e[7] * z, nz = e[2] * x + e[5] * y + e[8] * z;
-              const l = Math.hypot(nx, ny, nz) || 1;
-              arr[at + i] = nx / l;
-              arr[at + i + 1] = ny / l;
-              arr[at + i + 2] = nz / l;
-            }
-          } else arr.set(src, at);
+          copy(name, size, src, m, arr, at);
           at += src.length;
+          since += src.length / size;
+          if (since > CHUNK) { since = 0; yield; }
         }
         out.setAttribute(name, new THREE.BufferAttribute(arr, size, first.normalized));
       }
+      return out;
+    };
+    /** Merges what was added into one mesh per material, pausing between chunks of the work. */
+    const flushing = function* (parent: THREE.Object3D): Generator<void, THREE.Mesh[], void> {
+      const out: THREE.Mesh[] = [];
+      for (const [m, list] of batches) {
+        const merged = plain(list) ? yield* bake(list) : mergeGeometries(list.map(({ geo, m }) => clamp(geo.clone().applyMatrix4(m))));
+        if (merged) out.push(mesh(merged, m, parent));
+        yield;
+      }
+      batches.clear();
       return out;
     };
     return {
@@ -425,15 +445,8 @@ export function createKit(accent: Accent) {
         list.push({ geo, m: new THREE.Matrix4().compose(pv.set(x, y, z), q.setFromEuler(eu.set(rx, ry, rz)), sv.set(s, s, s)) });
         batches.set(m, list);
       },
-      flush(parent: THREE.Object3D) {
-        const out: THREE.Mesh[] = [];
-        for (const [m, list] of batches) {
-          const merged = plain(list) ? bake(list) : mergeGeometries(list.map(({ geo, m }) => clamp(geo.clone().applyMatrix4(m))));
-          if (merged) out.push(mesh(merged, m, parent));
-        }
-        batches.clear();
-        return out;
-      },
+      flushing,
+      flush: (parent: THREE.Object3D) => finish(flushing(parent)),
     };
   };
   const segs = (pts: V3[], mat: THREE.Material) =>
@@ -561,13 +574,21 @@ export function createKit(accent: Accent) {
     pad(Math.max(1, Math.min(9, Math.floor((z + span) / (span / 4)) + 1)));
 
   return {
-    U, rnd, reseed,
+    U, rnd, reseed, stream,
     tex: { tStone, tMoss, tBark, tLeaf, tGround, tPlain, tWater, tSand, tGlass },
     psx, lineMat, facet, wallUV, mesh, batcher, segs, circle, skyDome, sunDisc, flare, M,
     view,
     orbit, look,
     pad, dms, bearing, gridRef,
   };
+}
+
+/** Runs a build that pauses between chunks straight through, and gives what it returns. */
+export function finish<T>(steps: Generator<void, T, void>): T {
+  for (;;) {
+    const r = steps.next();
+    if (r.done) return r.value;
+  }
 }
 
 /** Spin-up that eases to rest: extra angle after `e` seconds of a burst starting at speed `v0` and stopping at `T`. */

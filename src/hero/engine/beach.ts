@@ -207,7 +207,7 @@ void main(){
    sunlight onto the sand, filled into a top-down mask, then softened. The sand samples it by world x/z.
    Filling a mask, not drawing dark geometry, keeps overlapping shadows from stacking darker. */
 const SHADOW_BOX: [number, number, number, number] = [-48, -14, 96, 52]; // x0, z0, width, depth
-function bakeShadows(casters: THREE.BufferGeometry[]) {
+function* bakeShadows(casters: THREE.BufferGeometry[]): Generator<void, THREE.Texture, void> {
   const W = 1024, H = 512, [x0, z0, bw, bd] = SHADOW_BOX;
   const make = () => {
     const c = document.createElement("canvas");
@@ -228,6 +228,7 @@ function bakeShadows(casters: THREE.BufferGeometry[]) {
     return [((x + dx * t - x0) / bw) * W, ((z + dz * t - z0) / bd) * H];
   };
   for (const geo of casters) {
+    yield;
     const p = (geo.index ? geo.toNonIndexed() : geo).attributes.position;
     for (let i = 0; i + 2 < p.count; i += 3) {
       g.beginPath();
@@ -240,6 +241,7 @@ function bakeShadows(casters: THREE.BufferGeometry[]) {
       g.fill();
     }
   }
+  yield;
   const [soft, g2] = make();
   g2.filter = "blur(2px)";
   g2.drawImage(sharp, 0, 0);
@@ -291,7 +293,7 @@ function sandTex() {
   return t;
 }
 
-export function buildBeach(k: PsxKit): SceneDef {
+export function* buildBeach(k: PsxKit): Generator<void, SceneDef, void> {
   const { rnd, facet, tex, view, U } = k;
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(56, 16 / 9, 0.1, 760);
@@ -352,7 +354,9 @@ export function buildBeach(k: PsxKit): SceneDef {
     const x = Math.sign(u) * Math.abs(u) ** 1.4 * 150, z = -30 + v * 80;
     sp.setXYZ(i, x, hs(x, z), z);
   }
+  yield;
   const sand = facet(sg, 0.02);
+  yield;
   const spos = sand.attributes.position, suv = sand.attributes.uv;
   for (let i = 0; i < spos.count; i++) suv.setXY(i, spos.getX(i) / 3, spos.getZ(i) / 3);
   const sandMat = new THREE.ShaderMaterial({
@@ -379,6 +383,7 @@ export function buildBeach(k: PsxKit): SceneDef {
     const z = v > 0.5 ? 9 - (1 - v) * 2 * 32 : -23 - ((0.5 - v) * 2) ** 2.2 * 640;
     wp.setXYZ(i, Math.sign(u) * Math.abs(u) ** 1.6 * 680, 0, z);
   }
+  yield;
   const water = new THREE.Mesh(
     wg,
     new THREE.ShaderMaterial({
@@ -409,7 +414,7 @@ export function buildBeach(k: PsxKit): SceneDef {
   }
 
   /* ---- props ---- */
-  const { add, flush } = k.batcher();
+  const { add, flush, flushing } = k.batcher();
   // Everything that casts a shadow on the sand goes through here as well, already placed in the world.
   const casters: THREE.BufferGeometry[] = [];
   const cm = new THREE.Matrix4(), cq = new THREE.Quaternion(), ce = new THREE.Euler(), cp = new THREE.Vector3(), cs = new THREE.Vector3();
@@ -480,8 +485,10 @@ export function buildBeach(k: PsxKit): SceneDef {
   palm(-9, 5, 0.85, 0.7, 2.4);
   palm(8.8, 3.8, 0.95, 2.05, 3.8);
   palm(12.5, 5.6, 0.8, 2.4, 2.2);
+  yield;
   palm(-7.6, 1.8, 0.75, 0.95, 3.2);
   palm(6.4, 2.6, 0.7, 2.3, 2.6);
+  yield;
   palm(-12, 6.2, 0.9, 0.5, 1.4);
 
   // driftwood: a bleached trunk with a broken limb, lying across the slope
@@ -494,6 +501,7 @@ export function buildBeach(k: PsxKit): SceneDef {
   const stump = facet(new THREE.DodecahedronGeometry(0.34, 0), 0.08);
   add(stump, m.drift, dB.x + 0.15, dB.y, dB.z + 0.05, 0, 0, 0, 0.7);
 
+  yield;
   // rocks at the water's edge, half buried
   const rock = facet(new THREE.DodecahedronGeometry(1, 0), 0.32);
   ([[-15, -0.6, 1.3], [-13.4, 0.4, 0.8], [-16.6, 0.9, 0.6], [16, -2.4, 0.9], [17.2, -1.5, 0.55]] as const).forEach(([x, z, s]) =>
@@ -609,24 +617,26 @@ export function buildBeach(k: PsxKit): SceneDef {
   // On the beach, a line of them further along the sand on both sides, past the near palms
   for (const side of [-1, 1]) {
     for (let i = 0; i < 14; i++) {
+      yield;
       const x = side * (16 + Math.pow(rnd(), 0.8) * 46), z = 5 + rnd() * 13;
       featherPalm(new THREE.Vector3(x, hs(x, z), z), 0.95 + rnd() * 0.4, 1 + rnd() * 2.4, (side < 0 ? 0.6 : 2.5) + (rnd() - 0.5) * 0.8, true);
     }
   }
   // and on the horizon either side of the sun: a stand along the headland on the right and its stack,
   // and on the low island to the left, drawn large enough to read at that distance.
-  const onLump = ([x, z, sx, sy, sz]: readonly number[], count: number, s0: number) => {
+  const onLump = function* ([x, z, sx, sy, sz]: readonly number[], count: number, s0: number) {
     for (let i = 0; i < count; i++) {
+      yield;
       const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 0.7, dx = Math.cos(a) * r * sx, dz = Math.sin(a) * r * sz;
       const y = -sy * 0.25 + sy * Math.sqrt(Math.max(0, 1 - (dx / sx) ** 2 - (dz / sz) ** 2)) - 1.5;
       featherPalm(new THREE.Vector3(x + dx, y, z + dz), s0 * (0.8 + rnd() * 0.45), 1 + rnd() * 2.5, rnd() * 6.28);
     }
   };
-  onLump([190, -300, 70, 26, 40], 22, 2.6);
-  onLump([130, -280, 36, 14, 22], 10, 2.4);
-  onLump([-260, -340, 60, 9, 30], 18, 2.8);
-  flush(scene);
-  sandMat.uniforms.uShadow.value = bakeShadows(casters);
+  yield* onLump([190, -300, 70, 26, 40], 22, 2.6);
+  yield* onLump([130, -280, 36, 14, 22], 10, 2.4);
+  yield* onLump([-260, -340, 60, 9, 30], 18, 2.8);
+  yield* flushing(scene);
+  sandMat.uniforms.uShadow.value = yield* bakeShadows(casters);
 
   /* ---- the bottle, adrift in the shallows ---- */
   const bottle = new THREE.Group();

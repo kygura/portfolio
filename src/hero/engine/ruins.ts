@@ -2,10 +2,10 @@
 import * as THREE from "three";
 import { burst, pulse, type PsxKit, type SceneDef } from "./psx";
 
-export function buildRuins(k: PsxKit): SceneDef {
+export function* buildRuins(k: PsxKit): Generator<void, SceneDef, void> {
   const { rnd, facet, mesh, psx, M, tex, view, U } = k;
   const PIVOT = new THREE.Vector3(0, 3.1, 0);
-  const { add, flush } = k.batcher();
+  const { add, flush, flushing } = k.batcher();
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(64, 16 / 9, 0.1, 260);
   const sky = k.skyDome(0, 0.6, 1.2, 0.2);
@@ -38,6 +38,7 @@ export function buildRuins(k: PsxKit): SceneDef {
   const leaf = () => mat.canopy[Math.floor(rnd() * 3)];
   const blob = [0, 1, 2].map((i) => facet(new THREE.IcosahedronGeometry(1, 0), 0.25 + i * 0.05));
 
+  yield;
   /* ---- plaza and shrine ---- */
   const slab = facet(new THREE.BoxGeometry(1.1, 0.2, 1.1), 0.07);
   for (let sx = -5; sx <= 5; sx++) for (let sz = -5; sz <= 5; sz++) {
@@ -91,6 +92,7 @@ export function buildRuins(k: PsxKit): SceneDef {
     facet(new THREE.CylinderGeometry(r, r, 1.5, 10).rotateZ(Math.PI / 2 + (rnd() - 0.5) * 0.3).rotateY((rnd() - 0.5) * 0.4).translate(-1.7 + d * 1.6, 0, 0.4 + d * 0.3), 0.1), stone(), r - 0.05,
   ]).concat([[facet(new THREE.BoxGeometry(r * 3, r * 0.7, r * 3).rotateZ(0.5).translate(2.9, 0, 1.2), 0.07), mat.rock, r * 0.9]]);
 
+  yield;
   /* ---- outer circle: eleven mixed pieces, slot 1 left to the old tree ---- */
   const SR = 10.5;
   const circleTop: THREE.Vector3[] = [];
@@ -124,6 +126,7 @@ export function buildRuins(k: PsxKit): SceneDef {
   });
 
 
+  yield;
   /* ---- collapsed arch on the north path ---- */
   const AZ = -13, AY = ground(0, AZ);
   add(facet(new THREE.BoxGeometry(1.2, 5.2, 1.3), 0.12), mat.rock, -2.9, AY + 2.6, AZ);
@@ -162,6 +165,7 @@ export function buildRuins(k: PsxKit): SceneDef {
     }
   };
   for (let tr = 0; tr < 170; tr++) {
+    if (tr % 30 === 0) yield;
     const ta = rnd() * Math.PI * 2, trr = 18.5 + Math.pow(rnd(), 0.8) * 32, x = Math.cos(ta) * trr, z = Math.sin(ta) * trr;
     if (Math.abs(x) < 2.5 && z < -10 && z > -20) continue; // keep the arch path open
     if (rnd() < 0.55) conifer(x, z, 1 + rnd() * 1.4);
@@ -191,7 +195,7 @@ export function buildRuins(k: PsxKit): SceneDef {
     add(stemG, mat.stem, x, y + 0.11 * s, z, 0, 0, 0, s);
     add(capG, M.glyph, x, y + 0.25 * s, z, 0, 0, 0, s);
   }
-  flush(scene);
+  yield* flushing(scene);
 
   /* ---- the ward: floating crystal, rune ring, halo ---- */
   const CY = 3.4;
@@ -211,6 +215,7 @@ export function buildRuins(k: PsxKit): SceneDef {
   scene.add(glow);
   [1.4, 2.6].forEach((r) => glow.add(new THREE.Mesh(new THREE.CircleGeometry(r, 12), glowMat)));
 
+  yield;
   /* ---- mist: drifting translucent layers, plus shafts of light ---- */
   const mc = document.createElement("canvas");
   mc.width = mc.height = 64;

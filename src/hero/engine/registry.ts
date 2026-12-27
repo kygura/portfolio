@@ -6,7 +6,10 @@
 import type { SheetMeta } from "../sheets";
 import type { PsxKit, SceneDef } from "./psx";
 
-export type SceneBuilder = (k: PsxKit) => SceneDef;
+/** A heavy scene is a generator: it yields between chunks of the work, so the engine can spread its
+ *  build over many frames. Yielding changes nothing in the scene that comes out. */
+export type SteppedBuild = Generator<void, SceneDef, void>;
+export type SceneBuilder = (k: PsxKit) => SceneDef | SteppedBuild;
 
 const LOADERS: Record<SheetMeta["id"], () => Promise<SceneBuilder>> = {
   cipher: () => import("./void").then((m) => () => m.buildVoid()),
