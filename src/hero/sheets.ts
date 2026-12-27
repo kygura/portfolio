@@ -134,7 +134,7 @@ const ALL_SHEETS: SheetMeta[] = [
     id: "cruise",
     eggs: 3,
     name: "Cruise",
-    aria: "Animated low-poly space scene: a small one-seat racing ship, barrel-nosed and worn, in scalloped cream and petrol paint with the number 5 on its cowl, cruises low over the rings of a huge banded planet. Ice streams past beneath it, the rings' shadow lies across the planet's face, and an ore barge with blinking lights and a small moon keep it company.",
+    aria: "Animated low-poly space scene: a small, worn single-seat fighter, sharp-edged and faceted, with forward-swept wings, canted fins, guns and missiles, cruises on two engines low over the rings of a huge banded planet. Ice streams past beneath it, the rings' shadow lies across the planet's face, and an ore barge with blinking lights and a small moon keep it company.",
   },
 ];
 

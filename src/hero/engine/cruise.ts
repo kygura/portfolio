@@ -1,18 +1,19 @@
-/** Sheet · Cruise: an old racing machine, still flown, low over the rings of a giant planet.
+/** Sheet · Cruise: a worn single-seat fighter, low over the rings of a giant planet.
  *
- *  The ship is our own, put together from real aeroplanes: the barrel nose, stub wings,
- *  scalloped paint and cockpit pushed back against the fin of a 1932 Gee Bee racer, the
- *  canted tail of NASA's HL-10, the forward sweep of the X-29. One seat, one big engine,
- *  a borrowed tank and a patch of primer where somebody mended it.
+ *  The ship is our own: a faceted dart cut from flat panels with a hard edge between every
+ *  two. A needle nose with canards, blade wings swept forward past the cockpit like the X-29's,
+ *  raked intakes on the shoulders feeding two engines too big for it, canted fins, guns and
+ *  missiles. It has been flown hard: soot, rubbed edges, one canard off another ship.
  *
  *  The place is Cassini's Saturn: ring plane edge to edge under the ship, the planet
  *  standing in it with the rings' shadow across its face. The rings run the way the ship
  *  flies, so their grain and ice streaming past give the speed.
  *
- *  The paint and the planet keep their own colours. The palette tints the haze in the
- *  sky, the exhaust and the running lights.
+ *  The hull and the planet keep their own colours. The palette paints the flashes on the
+ *  hull and tints the haze in the sky, the exhaust and the running lights.
  *  Tap the ship to roll it, the ore barge to have it signal, the moon to light it. */
 import * as THREE from "three";
+import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { pulse, type PsxKit, type SceneDef } from "./psx";
 
 /** Metres of ring going by each second. */
@@ -37,10 +38,11 @@ float belts(float r, float px){
   float c = mix(0.5, vn(vec2(r * 0.42, 27.0)), smoothstep(3.0, 1.0, px));
   float d = smoothstep(0.30, 0.72, a * 0.46 + b * 0.36 + c * 0.18);
   d *= 1.0 - 0.95 * smoothstep(6.0, 4.5, abs(r - 296.0)) * smoothstep(12.0, 6.0, px);
-  return d * smoothstep(196.0, 214.0, r) * smoothstep(760.0, 640.0, r);
+  return d * smoothstep(196.0, 214.0, r) * smoothstep(690.0, 560.0, r);
 }`;
 
-/** A one-seater's bodywork: lit by the sun, by the rings from below and by the planet from behind. */
+/** Hull panels, lit by the sun, by the rings from below and by the planet from behind.
+ *  Magenta in the paint is a mask: it comes out in the palette's accent. */
 const HULL_V = `
 uniform vec2 uSnap; varying vec2 vUv; varying vec3 vN; varying vec3 vWP;
 void main(){
@@ -56,84 +58,82 @@ varying vec2 vUv; varying vec3 vN; varying vec3 vWP;
 void main(){
   vec3 n = normalize(vN), v = normalize(cameraPosition - vWP);
   if (!gl_FrontFacing) n = -n;
-  vec3 c = texture2D(uMap, vUv).rgb * uTint;
+  vec3 c = texture2D(uMap, vUv).rgb;
+  float flash = clamp(min(c.r, c.b) - c.g, 0.0, 1.0);
+  c = (c - vec3(flash, 0.0, flash) + uGlow * 0.92 * flash) * uTint;
   float sun = max(dot(n, uSunDir), 0.0);
-  vec3 lit = vec3(0.17, 0.19, 0.27)
-    + vec3(1.0, 0.94, 0.82) * sun * 1.02
+  vec3 lit = vec3(0.15, 0.17, 0.25)
+    + vec3(1.0, 0.95, 0.86) * sun * 1.15
     + vec3(0.36, 0.29, 0.22) * max(-n.y, 0.0)
     + vec3(0.40, 0.25, 0.15) * max(dot(n, uPlanetDir), 0.0);
   vec3 o = c * lit;
   o += vec3(1.0, 0.93, 0.8) * pow(max(dot(reflect(-uSunDir, n), v), 0.0), 22.0) * uGloss;
   o += vec3(0.62, 0.44, 0.30) * pow(1.0 - max(dot(n, v), 0.0), 3.0) * 0.45 * smoothstep(-0.3, 0.6, n.y);
   o += uGlow * uHeat * smoothstep(0.7, 1.0, vUv.x);
-  // In the halftone print the dark paint would sink into the sky, so the whole ship is lifted.
-  o = mix(o, pow(max(o, 0.0), vec3(0.55)) * 1.1, uInk);
+  // The halftone print has two tones, so there the light alone draws the ship: panels that face the
+  // sun come out bare, the rest in dots, and only the darkest parts stay black.
+  float tone = dot(lit, vec3(0.33)) * mix(0.45, 1.0, smoothstep(0.02, 0.3, dot(texture2D(uMap, vUv).rgb * uTint, vec3(0.33))));
+  o = mix(o, vec3(smoothstep(0.08, 0.62, tone)), uInk);
   gl_FragColor = vec4(o, mix(clamp(0.12 + dot(o, vec3(0.32)), 0.0, 1.0), 1.0, uSolid));
 }`;
 
-type Section = { x: number; y: number; h: number; w: number; pow?: number };
+/** A corner of a cross-section: height, distance out, and how far it is raked ahead of the rest. */
+type Corner = [y: number, z: number, dx?: number];
+interface Cut { x: number; at: Corner[] }
 
-/** Skin over a row of rounded cross-sections, nose first. u runs nose to tail, v round the body from the keel, so 0.5 is the spine. */
-function loft(sections: Section[], around = 20) {
-  const pos: number[] = [], uv: number[] = [], idx: number[] = [];
-  const x0 = sections[0].x, span = x0 - sections[sections.length - 1].x;
-  for (const s of sections) {
-    const e = 2 / (s.pow ?? 2);
-    for (let j = 0; j <= around; j++) {
-      const a = (j / around) * Math.PI * 2, sn = Math.sin(a), cs = -Math.cos(a);
-      pos.push(s.x, s.y + Math.sign(cs) * Math.abs(cs) ** e * s.h, Math.sign(sn) * Math.abs(sn) ** e * s.w);
-      uv.push((x0 - s.x) / span, j / around);
-    }
+/** Flat panels between a row of cross-sections, nose first, closed at both ends. Each side of the
+ *  section gets its own strip of the paint: u runs nose to tail, v is (strip + across) / sides. */
+function panels(cuts: Cut[], mirror = false) {
+  const n = cuts[0].at.length, x0 = cuts[0].x, span = x0 - cuts[cuts.length - 1].x;
+  const pt = (c: Cut, j: number) => { const [y, z, dx = 0] = c.at[j % n]; return new THREE.Vector3(c.x + dx, y, mirror ? -z : z); };
+  const tri: [THREE.Vector3, number, number][] = [];
+  const u = (c: Cut) => (x0 - c.x) / span;
+  for (let i = 0; i < cuts.length - 1; i++) for (let j = 0; j < n; j++) {
+    const a = cuts[i], b = cuts[i + 1], v0 = (j + 0.02) / n, v1 = (j + 0.98) / n;
+    tri.push([pt(a, j), u(a), v0], [pt(b, j), u(b), v0], [pt(a, j + 1), u(a), v1], [pt(b, j), u(b), v0], [pt(b, j + 1), u(b), v1], [pt(a, j + 1), u(a), v1]);
   }
-  const row = around + 1;
-  for (let i = 0; i < sections.length - 1; i++)
-    for (let j = 0; j < around; j++) {
-      const a = i * row + j, b = a + row;
-      idx.push(a, a + 1, b, b, a + 1, b + 1);
-    }
-  return finish(pos, uv, idx, row, sections.length);
+  for (const c of [cuts[0], cuts[cuts.length - 1]]) for (let j = 1; j < n - 1; j++) for (const q of [0, j, j + 1]) tri.push([pt(c, q), u(c), 0.5 / n]);
+  return faceted(tri);
 }
 
-/** Skin over a row of aerofoils, root first: `at` is the quarter chord. u runs leading to trailing edge over the top and back, v root to tip. */
-type Rib = { x: number; y: number; z: number; chord: number; thick: number; up?: [number, number] };
-const FOIL: [number, number][] = [[1, 0], [0.72, 0.045], [0.4, 0.09], [0.14, 0.075], [0.03, 0.04], [0, 0], [0.03, -0.028], [0.14, -0.045], [0.4, -0.05], [0.72, -0.028], [1, 0]];
-function wing(ribs: Rib[]) {
-  const pos: number[] = [], uv: number[] = [], idx: number[] = [];
-  ribs.forEach((r, i) => {
-    const [uy, uz] = r.up ?? [1, 0];
-    for (const [c, t] of FOIL) {
-      const d = t * r.chord * r.thick;
-      pos.push(r.x + (0.25 - c) * r.chord, r.y + d * uy, r.z + d * uz);
-      uv.push(c, i / (ribs.length - 1));
-    }
+/** A blade: a thin diamond section from root to tip. u runs leading to trailing edge, v root to tip. */
+interface Rib { lead: number; trail: number; y: number; z: number; thick: number }
+function blade(ribs: Rib[], up: [number, number] = [1, 0]) {
+  const tri: [THREE.Vector3, number, number][] = [];
+  const row = (r: Rib) => [[0, 0], [0.32, 1], [1, 0], [0.32, -1], [0, 0]].map(([c, t]) =>
+    [new THREE.Vector3(r.lead + (r.trail - r.lead) * c, r.y + t * r.thick * up[0], r.z + t * r.thick * up[1]), c] as const);
+  ribs.slice(1).forEach((r, i) => {
+    const a = row(ribs[i]), b = row(r), va = i / (ribs.length - 1), vb = (i + 1) / (ribs.length - 1);
+    for (let j = 0; j < 4; j++) for (const [q, v] of [[a[j], va], [b[j], vb], [a[j + 1], va], [b[j], vb], [b[j + 1], vb], [a[j + 1], va]] as const) tri.push([q[0], q[1], v]);
   });
-  const row = FOIL.length;
-  for (let i = 0; i < ribs.length - 1; i++)
-    for (let j = 0; j < row - 1; j++) {
-      const a = i * row + j, b = a + row;
-      idx.push(a, b, a + 1, b, b + 1, a + 1);
-    }
-  return finish(pos, uv, idx, 0, 0);
+  return faceted(tri);
 }
 
-function finish(pos: number[], uv: number[], idx: number[], row: number, rows: number) {
+/** Flat-shaded triangles, each turned to face away from the middle of its piece. */
+function faceted(tri: [THREE.Vector3, number, number][]) {
+  const mid = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), c = new THREE.Vector3();
+  tri.forEach(([p]) => mid.add(p));
+  mid.divideScalar(tri.length);
+  const pos: number[] = [], uv: number[] = [];
+  for (let i = 0; i < tri.length; i += 3) {
+    const a = tri[i];
+    let b = tri[i + 1], d = tri[i + 2];
+    const n = e1.subVectors(b[0], a[0]).cross(e2.subVectors(d[0], a[0]));
+    if (n.lengthSq() < 1e-10) continue;
+    // Long pieces: measure from the middle at this triangle's own station, not from the far centre.
+    c.copy(a[0]).add(b[0]).add(d[0]).divideScalar(3).sub(mid);
+    c.x *= 0.15;
+    if (n.dot(c) < 0) [b, d] = [d, b];
+    for (const [p, u, v] of [a, b, d]) { pos.push(p.x, p.y, p.z); uv.push(u, v); }
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(idx);
   g.computeVertexNormals();
-  // Close the shading over the keel seam, where the first and last column meet.
-  const n = g.attributes.normal;
-  for (let i = 0; i < rows; i++) {
-    const a = i * row, b = a + row - 1;
-    const x = n.getX(a) + n.getX(b), y = n.getY(a) + n.getY(b), z = n.getZ(a) + n.getZ(b), l = Math.hypot(x, y, z) || 1;
-    n.setXYZ(a, x / l, y / l, z / l);
-    n.setXYZ(b, x / l, y / l, z / l);
-  }
   return g;
 }
 
-const BONE = "#dccfb2", PETROL = "#1d5a66", PETROL_DK = "#174650", STEEL = "#8d8b84", PRIMER = "#b4623a", SOOT = "#241f1d";
+const PALE = "#c9ccd0", MID = "#8f959c", DARK = "#33383f", INK = "#15171b", FLASH = "#ff00ff";
 
 export function buildCruise(k: PsxKit): SceneDef {
   const { U, rnd, view, tex } = k;
@@ -173,94 +173,80 @@ export function buildCruise(k: PsxKit): SceneDef {
     for (let i = 0; i < chips; i++) g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 4, 1 + rnd() * 2);
   };
 
-  const HW = 512, HH = 256;
-  const hullMap = canvas(HW, HH, (g) => {
-    g.fillStyle = BONE;
-    g.fillRect(0, 0, HW, HH);
-    // The scallop: dark round the cowl, thrown back along each flank to a point, with a hairline round it.
-    const scallop = (grow: number, colour: string) => {
-      g.fillStyle = colour;
-      g.beginPath();
-      g.moveTo(-9, -9);
-      for (let j = 0; j <= 128; j++) {
-        const v = j / 128, side = Math.min(Math.abs(v - 0.27), Math.abs(v - 0.73)) / 0.23;
-        g.lineTo((0.21 + 0.5 * Math.max(0, 1 - side) ** 1.7) * HW + grow, v * HH);
-      }
-      g.lineTo(-9, HH + 9);
-      g.fill();
-    };
-    scallop(13, PETROL_DK);
-    scallop(8, BONE);
-    scallop(0, PETROL);
-    // Panel joints, and a run of rivets beside each.
-    g.fillStyle = "rgba(20,18,16,.5)";
-    for (const u of [0.125, 0.26, 0.41, 0.56, 0.71, 0.85]) g.fillRect(u * HW, 0, 1.5, HH);
-    for (const v of [0.12, 0.36, 0.64, 0.88]) g.fillRect(0.125 * HW, v * HH, HW, 1.2);
-    // A panel out of somebody else's yard, never painted.
-    g.fillStyle = PRIMER;
-    g.fillRect(0.565 * HW, 0.645 * HH, 0.14 * HW, 0.1 * HH);
-    // Soot behind the exhaust stubs, both sides.
-    for (const v of [0.35, 0.65]) {
-      const s = g.createLinearGradient(0.38 * HW, 0, 0.72 * HW, 0);
-      s.addColorStop(0, "rgba(22,16,14,.72)");
-      s.addColorStop(1, "rgba(22,16,14,0)");
-      g.fillStyle = s;
-      g.fillRect(0.38 * HW, v * HH - 4, 0.34 * HW, 9);
+  /** Light caught along the edge between two panels, broken where the paint has gone. */
+  const edges = (g: CanvasRenderingContext2D, w: number, h: number, n: number) => {
+    for (let j = 0; j <= n; j++) for (let x = 0; x < w; x += 6) {
+      g.fillStyle = rnd() > 0.25 ? "#eef0f0" : "#70757a";
+      g.fillRect(x, (j * h) / n - 1.5, 6, 3);
     }
-    // Race number in a roundel on each side of the cowl.
-    for (const [v, up] of [[0.27, -1], [0.73, 1]] as const) {
-      g.save();
-      g.translate(0.27 * HW, v * HH);
-      // The skin is unrolled: a metre along it is wider in pixels than a metre round it, and the port side reads upside down.
-      g.scale(up, up);
-      g.fillStyle = BONE;
-      g.beginPath();
-      g.ellipse(0, 0, 35, 25, 0, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = PETROL_DK;
-      g.scale(1.43, 1);
-      g.font = "900 42px Arial, sans-serif";
-      g.textAlign = "center";
-      g.textBaseline = "middle";
-      g.fillText("5", 0, 2);
-      g.restore();
-    }
-    wear(g, HW, HH, 90, 46);
-    // The cowl lip is worn back to bright metal.
-    g.fillStyle = "#b9b4a6";
-    g.fillRect(0, 0, 10, HH);
-  });
-  /** u across the chord, v root to tip. */
-  const wingMap = canvas(128, 256, (g) => {
-    g.fillStyle = BONE;
-    g.fillRect(0, 0, 128, 256);
-    g.fillStyle = PETROL_DK;
-    g.fillRect(0, 168, 128, 5);
-    g.fillStyle = PETROL;
-    g.fillRect(0, 180, 128, 76);
+  };
+  const poly = (g: CanvasRenderingContext2D, colour: string, pts: [number, number][]) => {
+    g.fillStyle = colour;
     g.beginPath();
-    g.moveTo(0, 0); g.lineTo(38, 0); g.lineTo(9, 180); g.lineTo(0, 180);
+    pts.forEach(([x, y]) => g.lineTo(x, y));
     g.fill();
-    g.fillStyle = "rgba(20,18,16,.55)";
-    g.fillRect(92, 20, 2, 210);
-    for (const y of [20, 88, 150, 230]) g.fillRect(0, y, 128, 1.5);
-    wear(g, 128, 256, 40, 16);
-    g.fillStyle = "#b9b4a6";
-    for (let i = 0; i < 46; i++) g.fillRect(rnd() * 4, rnd() * 256, 2 + rnd() * 4, 2 + rnd() * 9);
+  };
+  // Six strips, one a panel: upper and lower starboard, belly, lower and upper port, spine.
+  const W = 512, S = 40;
+  const hullMap = canvas(W, S * 6, (g) => {
+    [PALE, MID, DARK, MID, PALE, PALE].forEach((c, j) => { g.fillStyle = c; g.fillRect(0, j * S, W, S); });
+    // A dark tip, and an anti-glare panel ahead of the glass.
+    g.fillStyle = DARK;
+    g.fillRect(0, 0, 26, 5 * S);
+    g.fillStyle = INK;
+    g.fillRect(0, 5 * S, 190, S);
+    // Two raked flashes behind the cockpit.
+    for (const j of [0, 1, 3, 4]) for (const [x, w] of [[122, 30], [162, 10]]) {
+      const lean = j === 0 || j === 3 ? 34 : -34, x1 = j === 0 || j === 3 ? x : x + 34;
+      poly(g, FLASH, [[x1, j * S], [x1 + w, j * S], [x1 + w + lean, (j + 1) * S], [x1 + lean, (j + 1) * S]]);
+    }
+    g.fillStyle = "rgba(12,13,16,.6)";
+    for (const x of [214, 268, 330, 402, 460]) g.fillRect(x, 0, 2, S * 6);
+    wear(g, W, S * 6, 60, 50);
+    edges(g, W, S * 6, 6);
   });
-  const finMap = canvas(128, 128, (g) => {
-    g.fillStyle = BONE;
-    g.fillRect(0, 0, 128, 128);
-    g.fillStyle = PETROL;
-    g.fillRect(0, 92, 128, 36);
-    g.fillStyle = PETROL_DK;
-    g.fillRect(0, 84, 128, 3);
-    g.fillStyle = "rgba(20,18,16,.55)";
-    g.fillRect(82, 0, 2, 128);
-    wear(g, 128, 128, 26, 14);
+  const podMap = canvas(256, 192, (g) => {
+    g.fillStyle = PALE;
+    g.fillRect(0, 0, 256, 192);
+    [0, 1, 2, 3, 4, 5].forEach((j) => { if (j === 2 || j === 3) { g.fillStyle = j === 3 ? DARK : MID; g.fillRect(0, j * 32, 256, 32); } });
+    g.fillStyle = DARK;
+    g.fillRect(150, 0, 106, 192);
+    g.fillStyle = FLASH;
+    g.fillRect(138, 0, 7, 192);
+    g.fillStyle = "rgba(12,13,16,.6)";
+    for (const x of [44, 96, 188, 222]) g.fillRect(x, 0, 2, 192);
+    wear(g, 256, 192, 40, 40);
+    edges(g, 256, 192, 6);
+  });
+  /** u leading to trailing edge, v root to tip. */
+  const wingMap = canvas(128, 256, (g) => {
+    g.fillStyle = PALE;
+    g.fillRect(0, 0, 128, 256);
+    poly(g, DARK, [[40, 0], [128, 0], [128, 120], [40, 70]]);
+    poly(g, FLASH, [[0, 158], [128, 120], [128, 146], [0, 184]]);
+    poly(g, DARK, [[0, 196], [128, 158], [128, 256], [0, 256]]);
+    g.fillStyle = "rgba(12,13,16,.6)";
+    g.fillRect(96, 10, 2, 220);
+    for (const y of [44, 100, 210]) g.fillRect(0, y, 128, 2);
+    wear(g, 128, 256, 34, 16);
+    g.fillStyle = "#eef0f0";
+    g.fillRect(0, 0, 4, 256);
+    g.fillRect(39, 0, 2, 256);
+  });
+  const finMap = canvas(64, 128, (g) => {
+    g.fillStyle = PALE;
+    g.fillRect(0, 0, 64, 128);
+    g.fillStyle = DARK;
+    g.fillRect(0, 0, 64, 30);
+    poly(g, FLASH, [[0, 70], [64, 52], [64, 98], [0, 116]]);
+    g.fillStyle = "rgba(12,13,16,.6)";
+    g.fillRect(44, 0, 2, 128);
+    wear(g, 64, 128, 16, 10);
+    g.fillStyle = "#eef0f0";
+    g.fillRect(0, 0, 3, 128);
   });
   const metalMap = canvas(64, 64, (g) => {
-    g.fillStyle = "#cfcac0";
+    g.fillStyle = "#cfd0d0";
     g.fillRect(0, 0, 64, 64);
     g.fillStyle = "rgba(20,18,16,.45)";
     for (const x of [14, 32, 50]) g.fillRect(x, 0, 2, 64);
@@ -268,118 +254,130 @@ export function buildCruise(k: PsxKit): SceneDef {
   });
 
   const uPlanetDir = { value: PLANET.clone().setY(10).normalize() };
-  const uGlow = { value: U.uAccent.value };
+  const uGlow = U.uAccent;
   const skin = (map: THREE.Texture, tint: string, gloss: number, heat = 0, side: THREE.Side = THREE.FrontSide) =>
     new THREE.ShaderMaterial({
       vertexShader: HULL_V, fragmentShader: HULL_F, side,
       uniforms: { uSnap: U.uSnap, uMap: { value: map }, uTint: { value: new THREE.Color(tint) }, uGloss: { value: gloss }, uHeat: { value: heat }, uSolid: { value: 1 }, uInk: U.uInk, uSunDir, uPlanetDir, uGlow },
     });
-  const mHull = skin(hullMap, "#ffffff", 0.3);
-  const mWing = skin(wingMap, "#ffffff", 0.22, 0, THREE.DoubleSide);
-  const mFin = skin(finMap, "#ffffff", 0.22, 0, THREE.DoubleSide);
-  const mSteel = skin(metalMap, STEEL, 0.5);
-  const mDark = skin(metalMap, "#38332f", 0.15, 0, THREE.DoubleSide);
-  const mSoot = skin(metalMap, SOOT, 0.05, 0, THREE.DoubleSide);
-  const mBrass = skin(metalMap, "#c08a45", 0.6);
-  const mPrimer = skin(metalMap, "#c9774a", 0.15);
-  const mBone = skin(metalMap, BONE, 0.3);
-  const mBell = skin(metalMap, "#5a5149", 0.35, 0.7, THREE.DoubleSide);
-  const mGlass = skin(k.tex.tPlain, "#5b8d98", 1.5);
+  const mHull = skin(hullMap, "#ffffff", 0.35);
+  const mPod = skin(podMap, "#ffffff", 0.35);
+  const mWing = skin(wingMap, "#ffffff", 0.3);
+  const mFin = skin(finMap, "#ffffff", 0.3);
+  const mSteel = skin(metalMap, "#7d8289", 0.5);
+  const mPale = skin(metalMap, PALE, 0.3);
+  const mBare = skin(metalMap, "#8f8980", 0.5);
+  const mDark = skin(metalMap, "#2f333a", 0.25);
+  const mSoot = skin(metalMap, "#0d0e11", 0);
+  const mBell = skin(metalMap, "#4a4b50", 0.4, 0.8, THREE.DoubleSide);
+  const mHot = new THREE.MeshBasicMaterial({ color: "#fff1dc" });
+  const mGlass = skin(k.tex.tPlain, "#4c7f96", 1.8);
   mGlass.uniforms.uSolid.value = 0;
   mGlass.transparent = true;
   mGlass.depthWrite = false;
-  const mSuit = skin(metalMap, "#d98a3c", 0.1);
+  const mSuit = skin(metalMap, "#e0a04a", 0.1);
 
-  /* ---- the ship: nose along +x, about nine metres long ---- */
+  /* ---- the ship: nose along +x, fifteen metres long ---- */
   const ship = new THREE.Group();
   scene.add(ship);
-  const part = (g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => k.mesh(g, m, ship, x, y, z, rx, ry, rz);
-  const HULL: Section[] = [
-    { x: 4.92, y: 0, h: 0.72, w: 0.72 },
-    { x: 5.0, y: 0, h: 0.8, w: 0.8 },
-    { x: 4.75, y: 0, h: 0.93, w: 0.92 },
-    { x: 4.0, y: 0, h: 1.07, w: 1.04 },
-    { x: 3.0, y: 0, h: 1.14, w: 1.1 },
-    { x: 1.8, y: 0, h: 1.12, w: 1.05 },
-    { x: 0.4, y: 0.02, h: 1.02, w: 0.92 },
-    { x: -1.2, y: 0.05, h: 0.87, w: 0.76 },
-    { x: -2.8, y: 0.09, h: 0.7, w: 0.6 },
-    { x: -4.2, y: 0.12, h: 0.57, w: 0.51 },
-    { x: -5.1, y: 0.13, h: 0.5, w: 0.47 },
-  ];
-  part(loft(HULL, 24), mHull);
+  const parts = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  const part = (g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0) => {
+    const f = g.index ? g.toNonIndexed() : g;
+    f.translate(x, y, z);
+    parts.set(m, [...(parts.get(m) ?? []), f]);
+  };
+  /** A six-sided section: flat top `t` wide at `top`, widest `w` at `chine`, flat belly `b` wide at `low`. */
+  const hex = (x: number, top: number, t: number, chine: number, w: number, low: number, b: number): Cut =>
+    ({ x, at: [[top, t], [chine, w], [low, b], [low, -b], [chine, -w], [top, -t]] });
 
-  // Air inlet: a dark throat round a long shock cone, bare metal at the point.
-  part(new THREE.CylinderGeometry(0.74, 0.5, 1.1, 20, 1, true), mSoot, 4.42, 0, 0, 0, 0, -Math.PI / 2);
-  part(new THREE.CircleGeometry(0.7, 18), mSoot, 4.0, 0, 0, 0, Math.PI / 2, 0);
-  part(new THREE.ConeGeometry(0.46, 1.7, 14), mBone, 5.0, 0, 0, 0, 0, -Math.PI / 2);
-  part(new THREE.ConeGeometry(0.17, 0.62, 10), mBrass, 5.58, 0, 0, 0, 0, -Math.PI / 2);
-  // Exhaust stubs low behind the cowl, three a side.
-  for (const s of [-1, 1]) for (let i = 0; i < 3; i++)
-    part(new THREE.CylinderGeometry(0.06, 0.09, 0.4, 6), mSoot, 1.5 - i * 0.36, 0.52, s * 0.95, 0, 0, Math.PI / 2 - 0.3);
+  part(panels([
+    hex(8.6, -0.16, 0.01, -0.17, 0.02, -0.18, 0.01),
+    hex(6.4, 0.1, 0.07, -0.14, 0.36, -0.28, 0.12),
+    hex(4.3, 0.34, 0.2, -0.1, 0.68, -0.46, 0.26),
+    hex(1.8, 0.6, 0.34, -0.04, 1.0, -0.6, 0.44),
+    hex(-1.4, 0.72, 0.42, 0, 1.12, -0.66, 0.55),
+    hex(-4.9, 0.5, 0.4, 0, 0.95, -0.5, 0.5),
+  ]), mHull);
+  // Spine: a ridge from the back of the cockpit down between the engines.
+  part(panels([
+    { x: 1.0, at: [[1.22, 0], [0.5, 0.34], [0.5, -0.34]] },
+    { x: -1.6, at: [[1.16, 0], [0.6, 0.36], [0.6, -0.36]] },
+    { x: -5.2, at: [[0.62, 0], [0.4, 0.2], [0.4, -0.2]] },
+  ]), mDark);
 
-  // Cockpit: hard up against the fin, with the pilot in it.
-  const canopy: Section[] = [
-    { x: 0.15, y: 0.86, h: 0.04, w: 0.06 }, { x: -0.4, y: 0.84, h: 0.4, w: 0.33 }, { x: -1.1, y: 0.78, h: 0.7, w: 0.43 },
-    { x: -1.8, y: 0.68, h: 0.72, w: 0.41 }, { x: -2.6, y: 0.58, h: 0.55, w: 0.29 }, { x: -3.3, y: 0.5, h: 0.32, w: 0.14 },
-  ];
-  const glass = part(loft(canopy, 14), mGlass);
+  // Cockpit: a cut-glass wedge with the pilot under it.
+  part(new THREE.SphereGeometry(0.21, 8, 6), mSuit, 2.35, 0.86, 0);
+  part(new THREE.BoxGeometry(0.1, 0.12, 0.28), mSoot, 2.54, 0.88, 0);
+  part(new THREE.BoxGeometry(0.5, 0.4, 0.5), mDark, 2.2, 0.55, 0);
+  part(new THREE.BoxGeometry(0.16, 0.8, 0.4), mDark, 1.86, 0.78, 0);
+  const pane = (x: number, top: number, t: number, base: number, w: number): Cut => ({ x, at: [[top, t], [base, w], [base, -w], [top, -t]] });
+  const glass = new THREE.Mesh(panels([pane(4.5, 0.34, 0.04, 0.3, 0.12), pane(3.1, 0.98, 0.16, 0.4, 0.38), pane(2.0, 1.24, 0.17, 0.5, 0.44), pane(0.9, 1.2, 0.06, 0.6, 0.36)]), mGlass);
   glass.renderOrder = 3;
-  for (const i of [1, 2, 3]) {
-    const s = canopy[i], bar = new THREE.TorusGeometry(1, 0.055, 4, 12, Math.PI);
-    bar.scale(s.w * 1.03, s.h * 1.03, 1);
-    part(bar, mBone, s.x, s.y, 0, 0, Math.PI / 2, 0);
+  ship.add(glass);
+  for (const [x, top, t, base, w] of [[3.1, 0.98, 0.16, 0.4, 0.38], [2.0, 1.24, 0.17, 0.5, 0.44]])
+    part(panels([pane(x + 0.05, top + 0.03, t + 0.02, base, w + 0.03), pane(x - 0.05, top + 0.03, t + 0.02, base, w + 0.03)]), mDark);
+
+  for (const m of [false, true]) {
+    const s = m ? -1 : 1;
+    // Shoulder: a raked intake running back into an engine bigger round than the fuselage.
+    const pod = (x: number, top: number, low: number, inn: number, out: number, rake = 0): Cut => {
+      const mid = (top + low) / 2, c = 0.26 * (out - inn);
+      return { x, at: [[top, out - c, rake], [mid + 0.06, out, rake * 0.4], [low, out - c * 1.3, -rake], [low, inn + c, -rake], [mid, inn, rake * 0.2], [top, inn + c * 0.6, rake]] };
+    };
+    part(panels([pod(1.5, 0.46, -0.56, 0.84, 1.92, 0.5), pod(-0.6, 0.62, -0.74, 0.7, 2.14), pod(-3.2, 0.74, -0.8, 0.5, 2.2), pod(-5.1, 0.6, -0.64, 0.62, 2.0)], m), mPod);
+    part(panels([pod(1.56, 0.36, -0.46, 0.94, 1.8, 0.45), pod(1.2, 0.36, -0.46, 0.94, 1.8, 0.45)], m), mSoot);
+    // Six-sided bell, scorched to the lip.
+    const bell = (x: number, q: number): Cut => ({ x, at: [0, 1, 2, 3, 4, 5].map((i): Corner => [-0.02 + Math.cos((i / 6) * Math.PI * 2) * q, 1.31 + Math.sin((i / 6) * Math.PI * 2) * q]) });
+    part(panels([bell(-5.0, 0.56), bell(-5.5, 0.52), bell(-6.5, 0.76)], m), mBell);
+    part(panels([bell(-6.51, 0.6), bell(-6.53, 0.6)], m), mHot);
+
+    // Wing: a blade swept forward past the intakes, drooping to a point.
+    part(blade([
+      { lead: 0.1, trail: -4.6, y: -0.02, z: s * 1.8, thick: 0.17 },
+      { lead: 0.5, trail: -2.9, y: -0.2, z: s * 3.6, thick: 0.11 },
+      { lead: 2.0, trail: 0.0, y: -0.58, z: s * 5.9, thick: 0.06 },
+      { lead: 3.7, trail: 3.3, y: -0.92, z: s * 7.5, thick: 0.015 },
+    ]), mWing);
+    // Canards; the port one is a paler spare.
+    part(blade([{ lead: 5.0, trail: 3.5, y: -0.06, z: s * 0.55, thick: 0.05 }, { lead: 3.7, trail: 3.05, y: 0.12, z: s * 2.25, thick: 0.015 }]), m ? mPale : mSteel);
+    // Fins canted out, and a pair of strakes under the engines.
+    part(blade([{ lead: -2.3, trail: -5.3, y: 0.55, z: s * 1.55, thick: 0.09 }, { lead: -4.3, trail: -6.0, y: 1.9, z: s * 2.15, thick: 0.06 }, { lead: -5.7, trail: -6.5, y: 2.95, z: s * 2.6, thick: 0.02 }], [-s * 0.41 * s, s * 0.91]), mFin);
+    part(blade([{ lead: -3.0, trail: -5.2, y: -0.6, z: s * 1.7, thick: 0.05 }, { lead: -4.6, trail: -5.6, y: -1.4, z: s * 2.2, thick: 0.015 }], [0.5, s * 0.86]), mDark);
+
+    // A long gun under each shoulder, and two missiles on each wing.
+    const bar = (x: number, h: number, w: number): Cut => ({ x, at: [[h, w], [-h, w], [-h, -w], [h, -w]] });
+    part(panels([bar(1.5, 0.05, 0.05), bar(1.3, 0.17, 0.14), bar(-1.4, 0.2, 0.17), bar(-1.9, 0.05, 0.08)]), mDark, 1.2, -0.78, s * 1.32);
+    part(panels([bar(1.5, 0.055, 0.055), bar(0, 0.055, 0.055)]), mSteel, 4.1, -0.78, s * 1.32);
+    part(panels([bar(0.2, 0.1, 0.1), bar(-0.25, 0.1, 0.1)]), mSoot, 5.5, -0.78, s * 1.32);
+    for (const [x, y, z] of [[0.1, -0.52, 3.3], [1.1, -0.74, 4.7]]) {
+      part(panels([bar(1.75, 0.01, 0.01), bar(1.2, 0.12, 0.12), bar(-1.1, 0.12, 0.12), bar(-1.3, 0.06, 0.06)]), mPod, x, y, s * z);
+      part(blade([{ lead: -0.6, trail: -1.25, y: 0, z: -0.42, thick: 0.02 }, { lead: -0.5, trail: -1.25, y: 0, z: 0.42, thick: 0.02 }]), mDark, x, y, s * z);
+      part(new THREE.BoxGeometry(0.9, 0.3, 0.06), mDark, x - 0.2, y + 0.2, s * z);
+    }
   }
-  part(new THREE.SphereGeometry(0.23, 10, 8), mSuit, -1.3, 1.16, 0);
-  part(new THREE.BoxGeometry(0.1, 0.13, 0.3), mSoot, -1.1, 1.17, 0);
-  part(new THREE.BoxGeometry(0.5, 0.5, 0.5), mSuit, -1.4, 0.8, 0);
-  part(new THREE.BoxGeometry(0.16, 0.95, 0.42), mDark, -1.75, 0.95, 0, 0, 0, 0.2);
-
-  // Wings: low, short, swept forward, bent up at the root and down at the tip.
-  const wingR = (s: number): Rib[] => [
-    { x: -0.55, y: -0.5, z: s * 0.6, chord: 3.3, thick: 0.85 },
-    { x: -0.2, y: -0.12, z: s * 1.7, chord: 2.7, thick: 0.8 },
-    { x: 0.35, y: -0.05, z: s * 3.1, chord: 2.0, thick: 0.75 },
-    { x: 0.95, y: -0.3, z: s * 4.6, chord: 1.4, thick: 0.7 },
-    { x: 1.2, y: -0.46, z: s * 5.25, chord: 1.05, thick: 0.7 },
-  ];
-  for (const s of [-1, 1]) {
-    part(wing(wingR(s)), mWing);
-    // A slim pod of attitude jets closes each tip; a gun sits in each leading edge.
-    part(loft([
-      { x: 1.3, y: 0, h: 0.02, w: 0.02 }, { x: 0.85, y: 0, h: 0.13, w: 0.13 }, { x: 0.2, y: 0, h: 0.18, w: 0.18 },
-      { x: -0.8, y: 0, h: 0.16, w: 0.16 }, { x: -1.15, y: 0, h: 0.11, w: 0.11 },
-    ], 8), mSteel, 1.15, -0.47, s * 5.32);
-    part(new THREE.CylinderGeometry(0.055, 0.055, 1.6, 6), mSoot, 1.7, -0.1, s * 2.5, 0, 0, Math.PI / 2);
-    part(new THREE.CylinderGeometry(0.1, 0.14, 0.7, 6), mSteel, 1.1, -0.1, s * 2.5, 0, 0, -Math.PI / 2);
+  /* One mesh a material. In the halftone print a black shell stands round the whole ship, so its
+     outline holds against the rings, which print in the same two tones. */
+  const solid: THREE.BufferGeometry[] = [];
+  for (const [m, list] of parts) {
+    ship.add(new THREE.Mesh(mergeGeometries(list)!, m));
+    for (const g of list) {
+      const bare = new THREE.BufferGeometry().setAttribute("position", g.attributes.position);
+      const welded = mergeVertices(bare, 1e-3);
+      welded.computeVertexNormals();
+      solid.push(welded);
+    }
   }
-  // Drop tanks: one is the ship's own, the other came off something else.
-  const tank = (l: number, r: number): Section[] => [
-    { x: l * 0.5, y: 0, h: 0.02, w: 0.02 }, { x: l * 0.42, y: 0, h: r * 0.6, w: r * 0.6 }, { x: l * 0.25, y: 0, h: r, w: r },
-    { x: -l * 0.15, y: 0, h: r, w: r }, { x: -l * 0.4, y: 0, h: r * 0.55, w: r * 0.55 }, { x: -l * 0.5, y: 0, h: 0.03, w: 0.03 },
-  ];
-  part(loft(tank(3.4, 0.29), 10), mPrimer, 0.1, -0.78, 1.9);
-  part(loft(tank(2.9, 0.34), 10), mBone, 0.1, -0.8, -1.9);
-  for (const s of [-1, 1]) part(new THREE.BoxGeometry(0.8, 0.45, 0.07), mDark, 0, -0.42, s * 1.9);
-
-  // Tail: a tall rounded fin rising out of the canopy, and two canted planes.
-  const z = 0, up: [number, number] = [0, 1];
-  part(wing([
-    { x: -3.35, y: 0.4, z, chord: 2.9, thick: 0.6, up }, { x: -3.95, y: 1.25, z, chord: 2.0, thick: 0.6, up },
-    { x: -4.6, y: 2.1, z, chord: 1.35, thick: 0.55, up }, { x: -4.95, y: 2.5, z, chord: 1.0, thick: 0.5, up },
-  ]), mFin);
-  for (const s of [-1, 1]) part(wing([
-    { x: -4.0, y: 0.15, z: s * 0.35, chord: 1.9, thick: 0.6, up: [0.85, -s * 0.52] }, { x: -4.45, y: 0.72, z: s * 1.25, chord: 1.35, thick: 0.6, up: [0.85, -s * 0.52] },
-    { x: -4.95, y: 1.25, z: s * 2.1, chord: 0.85, thick: 0.55, up: [0.85, -s * 0.52] },
-  ]), mFin);
-
-  // The engine bell, scorched to the lip.
-  part(loft([{ x: -4.9, y: 0.13, h: 0.38, w: 0.38 }, { x: -5.2, y: 0.13, h: 0.4, w: 0.4 }, { x: -5.5, y: 0.13, h: 0.5, w: 0.5 }, { x: -5.85, y: 0.13, h: 0.58, w: 0.58 }], 16), mBell);
+  const shell = new THREE.Mesh(mergeGeometries(solid)!, new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    vertexShader: `void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position + normal * 0.2, 1.0); }`,
+    fragmentShader: `void main(){ gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); }`,
+  }));
+  ship.add(shell);
 
   /* ---- fire: a hot core and a longer sheath, stepped on the site's 80 ms beat ---- */
   const uBoost = { value: 0 };
-  const plume = (len: number, r: number, gain: number) => {
-    const g = new THREE.CylinderGeometry(r * 0.12, r, len, 12, 8, true);
+  const plume = (len: number, r: number, gain: number, z: number) => {
+    const g = new THREE.CylinderGeometry(r * 0.12, r, len, 6, 8, true);
     g.rotateZ(Math.PI / 2);
     g.translate(-len / 2, 0, 0);
     const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
@@ -394,11 +392,13 @@ export function buildCruise(k: PsxKit): SceneDef {
         void main(){ float a = pow(1.0 - vA, 1.6) * uGain * (0.8 + 0.35 * sin(vA * 26.0));
           gl_FragColor = vec4(mix(uAccent, vec3(1.0, 0.95, 0.86), 0.25 + 0.6 * pow(1.0 - vA, 3.0)) * a, 1.0); }`,
     }));
-    m.position.set(-5.6, 0.13, 0);
+    m.position.set(-6.45, -0.02, z);
     ship.add(m);
   };
-  plume(8.5, 0.52, 0.55);
-  plume(3.6, 0.34, 1);
+  for (const z of [-1.31, 1.31]) {
+    plume(9.5, 0.62, 0.5, z);
+    plume(4.2, 0.42, 1, z);
+  }
 
   const lamp = (x: number, y: number, z: number, r: number, colour: THREE.Color) => {
     const m = new THREE.Mesh(new THREE.OctahedronGeometry(r), new THREE.MeshBasicMaterial({ color: colour }));
@@ -406,7 +406,7 @@ export function buildCruise(k: PsxKit): SceneDef {
     ship.add(m);
     return m;
   };
-  const lamps = [lamp(1.2, -0.44, 5.55, 0.13, U.uAccent.value), lamp(1.2, -0.44, -5.55, 0.13, U.uAccent.value), lamp(-5.1, 2.6, 0, 0.12, U.uAccent.value)];
+  const lamps = [lamp(3.4, -0.9, 7.45, 0.15, U.uAccent.value), lamp(3.4, -0.9, -7.45, 0.15, U.uAccent.value), lamp(-6.1, 2.95, 2.6, 0.13, U.uAccent.value)];
 
   /* ---- sky: warm dust along one band, the palette in the haze ---- */
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1200, 32, 20), new THREE.ShaderMaterial({
@@ -480,10 +480,10 @@ export function buildCruise(k: PsxKit): SceneDef {
   ringGeo.rotateX(-Math.PI / 2);
   const rings = new THREE.Mesh(ringGeo, new THREE.ShaderMaterial({
     transparent: true, side: THREE.DoubleSide, depthWrite: false,
-    uniforms: { uTime: U.uTime, uSunDir, uC: { value: PLANET } },
+    uniforms: { uTime: U.uTime, uInk: U.uInk, uSunDir, uC: { value: PLANET } },
     vertexShader: `varying vec3 vWP; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vWP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: `${NOISE}${RINGS}
-      uniform float uTime; uniform vec3 uSunDir; uniform vec3 uC; varying vec3 vWP;
+      uniform float uTime; uniform float uInk; uniform vec3 uSunDir; uniform vec3 uC; varying vec3 vWP;
       void main(){
         vec3 rel = vWP - uC; float r = length(rel.xz), eye = distance(cameraPosition, vWP);
         float d = belts(r, fwidth(r));
@@ -501,6 +501,8 @@ export function buildCruise(k: PsxKit): SceneDef {
         // Dimmer and thinner underfoot: it is a sheet of ice with space below it, not a floor.
         float under = smoothstep(150.0, 30.0, eye);
         c *= 1.0 - 0.45 * under;
+        // In print the rings behind the ship go down to their brightest lines, to leave it clear.
+        c *= 1.0 - 0.62 * uInk * smoothstep(330.0, 180.0, eye);
         gl_FragColor = vec4(c, clamp(d * 1.1 - 0.04 - 0.1 * under, 0.0, 0.92));
       }`,
   }));
@@ -551,7 +553,7 @@ export function buildCruise(k: PsxKit): SceneDef {
   scene.add(iceMesh);
 
   /* ---- company: a shepherd moon, and an ore barge going the same way ---- */
-  const MOON = new THREE.Vector3(-385, 92, -470);
+  const MOON = new THREE.Vector3(-430, 34, -470);
   const mMoon = k.psx({ map: k.tex.tPlain, tint: "#cfc2ae", amb: "#1c1d28", sun: "#fff0d6", fogAmt: 0, uv: 2 });
   mMoon.uniforms.uLightDir = uSunDir;
   const moon = k.mesh(k.facet(new THREE.IcosahedronGeometry(15, 3), 1.4), mMoon, scene, MOON.x, MOON.y, MOON.z);
@@ -561,8 +563,8 @@ export function buildCruise(k: PsxKit): SceneDef {
   scene.add(barge);
   const box = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z = 0) => k.mesh(new THREE.BoxGeometry(w, h, d), m, barge, x, y, z);
   box(30, 0.8, 1.6, mDark, 0, 0);
-  for (let i = 0; i < 6; i++) box(3.6, 2.6 + (i % 3) * 0.5, 3.4, [mPrimer, mSteel, mBone][(i * 2) % 3], -9 + i * 4.1, 1.4 + (i % 3) * 0.2);
-  box(3.2, 4.6, 3.2, mBone, 16, 1.4);
+  for (let i = 0; i < 6; i++) box(3.6, 2.6 + (i % 3) * 0.5, 3.4, [mBare, mSteel, mPale][(i * 2) % 3], -9 + i * 4.1, 1.4 + (i % 3) * 0.2);
+  box(3.2, 4.6, 3.2, mPale, 16, 1.4);
   box(1.4, 1.2, 1.4, mDark, 16.4, 4.2);
   box(4, 3.2, 3.6, mSteel, -15.5, 0.6);
   const bargeLamps = [[17.6, 2.4], [16.4, 5.1], [-9, 4], [3.4, 4.2], [-17.6, 0.6]].map(([x, y]) => {
@@ -586,23 +588,24 @@ export function buildCruise(k: PsxKit): SceneDef {
     labels: [],
     eggs: [
       { id: "cruise-roll", r: 70, at: (v) => { v.copy(ship.position); }, fire: (t) => { if (t - tRoll > ROLL) tRoll = t; } },
-      { id: "cruise-barge", r: 34, at: (v) => { v.copy(barge.position); }, fire: (t) => { tCall = t; } },
+      { id: "cruise-barge", r: 38, at: (v) => { v.copy(barge.position); }, fire: (t) => { tCall = t; } },
       { id: "cruise-moon", r: 30, at: (v) => { v.copy(MOON); }, fire: (t) => { tMoon = t; } },
     ],
     update(t) {
+      shell.visible = U.uInk.value > 0;
       // Flown by hand: it wanders, and banks into the way it is wandering.
       const e = Math.min(1, Math.max(0, (t - tRoll) / ROLL)), roll = e * e * (3 - 2 * e) * Math.PI * 2;
       const kick = pulse(t - tRoll, ROLL + 0.8);
       const bank = Math.sin(t * 0.37) * 0.13 + Math.sin(t * 0.91 + 1) * 0.035;
       ship.position.set(Math.sin(t * 0.21) * 0.5 + kick * 1.6, Math.sin(t * 0.43) * 0.28 + kick * 0.5, Math.sin(t * 0.37 - 1.2) * 0.45);
-      ship.rotation.set(bank + roll, Math.sin(t * 0.29) * 0.035, Math.cos(t * 0.43) * 0.03 + kick * 0.06, "YZX");
+      ship.rotation.set(0.2 + bank + roll, Math.sin(t * 0.29) * 0.035, Math.cos(t * 0.43) * 0.03 + kick * 0.06, "YZX");
       uBoost.value = kick;
       // Running lights: two short winks on the tips, the fin on the off beat.
       const beat = Math.floor(t * 12.5) % 20;
       lamps[0].visible = lamps[1].visible = beat < 2 || beat === 4 || beat === 5;
       lamps[2].visible = beat > 9 && beat < 13;
 
-      barge.position.set(-92 - ((t * 0.45) % 190), 7, -230);
+      barge.position.set(-92 - ((t * 0.45) % 190), -11, -230);
       const call = t - tCall < 3.2;
       bargeLamps.forEach((m, i) => {
         const b = Math.floor(t * 12.5);
@@ -616,11 +619,11 @@ export function buildCruise(k: PsxKit): SceneDef {
 
       // Alongside and a little ahead, looking back across the nose, swinging slowly.
       const tall = cam.aspect < 1;
-      const a = 0.44 + Math.sin(t * 0.05) * 0.2 + view.px * 0.12 - view.yaw;
-      const dist = tall ? 24 : 22;
-      eye.set(Math.sin(a) * dist, 4.2 - view.py * 0.8, Math.cos(a) * dist);
+      const a = 0.62 + Math.sin(t * 0.05) * 0.18 + view.px * 0.12 - view.yaw;
+      const dist = tall ? 26.5 : 24.5;
+      eye.set(Math.sin(a) * dist, 6 - view.py * 0.8, Math.cos(a) * dist);
       cam.position.copy(eye);
-      pivot.set(-0.6, 0.9, 0);
+      pivot.set(tall ? 0.4 : -0.5, 0.2, 0);
       cam.up.set(0.1, 1, 0).normalize();
       cam.lookAt(pivot);
       k.orbit(cam, pivot);
