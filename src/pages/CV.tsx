@@ -27,9 +27,7 @@ const CV = () => {
   return (
     <div className="page-shell page-shell--wide animate-fade-in">
       <PageHead
-        no="04"
         page="cv"
-        label="CV"
         title="Curriculum Vitae"
         em={9.73}
         emNarrow={6.6}

@@ -1520,16 +1520,16 @@
    PAGE HEAD — one head for every index page
    ───────────────────────────────────────────── */
 /* Home is cut on the slant; every page under it is square: the title as a slab
-   of the colour set wall to wall, standing on the rule, over a row of ruled
+   of the colour set wall to wall, standing on the rule, over one low strip of ruled
    cells. The rules are the paper-coloured ground showing between the cells. */
 .page-head, .lost {
   display: grid;
   gap: var(--line);
-  margin: calc(var(--page-block) * -1) calc(50% - 50vw) clamp(2.5rem, 6vw, 5rem);
+  margin: calc(var(--page-block) * -1) calc(50% - 50vw) clamp(1.5rem, 2.5vw, 2.25rem);
   border-bottom: var(--line) solid var(--ink);
   background: var(--ink);
 }
-.page-head { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); }
+.page-head { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
 .page-head > *, .lost > * { background: var(--bg); }
 /* --em is how many ems wide the word sets, so dividing by it fills the line exactly.
    The bottom padding puts the baseline on the rule. */
@@ -1544,26 +1544,14 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
-.page-head__no {
-  display: flex;
-  align-items: flex-end;
-  overflow: hidden;
-  padding: 1.5rem 1.5rem 0.045em var(--page-gutter);
-  font: 900 clamp(7rem, 13vw, 15rem)/0.745 var(--f-body);
-  letter-spacing: -0.055em;
-  color: var(--accent);
-}
-.page-head__text { display: flex; flex-direction: column; min-height: clamp(13rem, 32svh, 21rem); padding: clamp(1.25rem, 2vw, 2rem); }
-.page-head__eyebrow { margin-bottom: auto; padding-bottom: 1.5rem; font: var(--t-label) var(--f-pixel); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2); }
-.page-head__lede { font-size: clamp(1.15rem, 1.7vw, 1.5rem); font-weight: 600; line-height: 1.3; text-wrap: pretty; }
-.page-head__facts { display: flex; flex-wrap: wrap; gap: 0.3rem 1.5rem; margin-top: 1.1rem; font: var(--t-small)/1.6 var(--f-mono); color: var(--ink-2); }
+.page-head__text { display: flex; flex-direction: column; justify-content: center; min-height: 7rem; padding: 0.9rem clamp(1.25rem, 2vw, 2rem) 0.9rem var(--page-gutter); }
+.page-head__lede { font-size: clamp(1.05rem, 1.5vw, 1.35rem); font-weight: 600; line-height: 1.3; text-wrap: pretty; }
+.page-head__facts { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 0.5rem; font: var(--t-small)/1.6 var(--f-mono); color: var(--ink-2); }
 .page-head__facts a { text-decoration: underline; text-underline-offset: 3px; }
 .page-head__facts a:hover { background: var(--accent); color: var(--on-accent); }
 @media (max-width: 760px) {
-  .page-head { grid-template-columns: auto minmax(0, 1fr); }
-  .page-head__no { padding: 1rem 1.25rem 0.045em var(--page-gutter); font-size: 7.5rem; }
-  .page-head__text { grid-row: 3; grid-column: 1 / -1; min-height: 0; padding: 1.25rem var(--page-gutter) 1.5rem; }
-  .page-head__eyebrow { padding-bottom: 1rem; }
+  .page-head { grid-template-columns: minmax(0, 1fr) 30%; }
+  .page-head__text { min-height: 6rem; padding: 0.75rem 1rem 0.75rem var(--page-gutter); }
   /* Two words fill two lines. */
   .slab.slab[data-narrow] { font-size: calc((100vw - 2 * var(--page-gutter)) / var(--em-narrow)); line-height: 0.8; padding-bottom: 0.02em; white-space: normal; }
 }
@@ -1708,7 +1696,9 @@
    CV — a ledger: label in the margin, content beside it
    ───────────────────────────────────────────── */
 .cv-headline { font-weight: 400; }
-.cv-contact .cv-download-btn { margin-top: 1.25rem; }
+/* The PDF button stands beside the lines, so the strip stays low. */
+.cv-contact { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1.5rem; margin-top: 0.5rem; }
+.cv-contact .page-head__facts { flex: 1 1 18rem; margin-top: 0; }
 
 .cv-sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-block: clamp(1.75rem, 4vw, 2.5rem); }
 .cv-sec + .cv-sec { border-top: var(--line) solid var(--ink); }
@@ -3279,6 +3269,7 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
 .ledger__rows { display: grid; gap: 1.5rem; align-content: start; }
 /* Each cluster: a giant numeral and its name on the left, held in view while its essays scroll past. */
 .ledger__group { display: grid; gap: 1.5rem 5vw; padding-block: clamp(2.5rem, 6vw, 5rem); }
+.ledger__group:first-child { padding-top: 0.5rem; }
 .ledger__cluster-numeral { display: block; margin-bottom: 0.12em; font: 900 clamp(5rem, 13vw, 13rem)/0.74 var(--f-body); letter-spacing: -0.06em; color: var(--accent); }
 .ledger__cluster-name { font-size: clamp(2rem, 3.4vw, 3.25rem); font-weight: 900; line-height: 0.96; letter-spacing: -0.04em; text-wrap: balance; }
 .ledger__cluster-facts { margin-top: 0.9rem; font: var(--t-small)/1.6 var(--f-mono); color: var(--ink-2); }
@@ -3607,7 +3598,7 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
   }
   html, body { background: #fff !important; }
   article :is(p, li, h2, h3, h4, blockquote, td, th, strong, em) { color: var(--ink) !important; }
-  .nav-bar, .skip-link, footer, .post-toc, .print, .page-head__no, .page-head__eyebrow, .cv-download-btn, .post-translate__trigger, .post-steps { display: none !important; }
+  .nav-bar, .skip-link, footer, .post-toc, .print, .cv-download-btn, .post-translate__trigger, .post-steps { display: none !important; }
   .page-head { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0 0 1.5rem; }
   .page-head__text { grid-area: auto; min-height: 0; padding: 1rem 0; }
   .slab.slab { padding-inline: 0; background: none; color: var(--ink); }

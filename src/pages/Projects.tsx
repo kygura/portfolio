@@ -83,9 +83,7 @@ const Projects = () => {
   return (
     <div className="page-shell page-shell--wide">
       <PageHead
-        no="02"
         page="software"
-        label="Software"
         title="Software"
         em={5.52}
         lede="Things I've built, live from GitHub."

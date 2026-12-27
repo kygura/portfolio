@@ -40,7 +40,7 @@ const Writings = () => {
 
   return (
     <div className="page-shell page-shell--wide">
-      <PageHead em={5.14} page="writings" no="01" label="Writings" title="Writings" lede="Thoughts on philosophy, the arts, and engineering.">
+      <PageHead em={5.14} page="writings" title="Writings" lede="Thoughts on philosophy, the arts, and engineering.">
         {posts.length > 0 && (
           <p className="page-head__facts">
             <span>{pad(posts.length)} entries</span>

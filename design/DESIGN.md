@@ -51,7 +51,7 @@ Hero scenes belong to the hero, `/scenes` and the 404. Each other page has a pla
 
 - **Literata** (opsz 7–72): body and every heading. Headings are upright, never italic: 900 with tight tracking on page titles and the home name, 800 below that. The old faces are gone: everything that used Instrument Serif or Newsreader (Tailwind `font-display`/`font-serif`/`font-body`/`font-sans` all map to it). Post body and lists 19px / 1.68 in a 40rem column (about 66 characters a line); 17px at 560px and under.
 - **Fragment Mono**: code, data, nav links, buttons, terminal, labels (`font-mono`).
-- **Silkscreen** (`font-pixel`): page eyebrows `( 0x — … )`, the hero strip and runway marker, help-sheet headings, and the "NCA" of the wordmark. Nowhere else.
+- **Silkscreen** (`font-pixel`): the hero strip and runway marker, help-sheet headings, and the "NCA" of the wordmark. Nowhere else.
 
 The files are self-hosted in `src/assets/fonts/`, the ones Google Fonts serves, split by script (`src/fonts.css`). `index.html` preloads the three Latin ones; the rest load only when a page shows that alphabet.
 
@@ -97,7 +97,7 @@ Colour: three's colour management is off and output is linear, matching the r128
 
 ## Page heads
 
-Home is slanted; the pages under it are square. Every index page opens with the same head (`src/components/PageHead.tsx`): the title in Literata 900 capitals, black, set wall to wall on a slab of the theme colour and standing on its rule. `em` is the width of the word in ems at that setting, so the type size is the line width divided by it. Under the slab, a row of cells parted by 4px rules: the page's number (nav order), its Silkscreen eyebrow with lede and mono facts, and the page's own place as a print. On phones the number and picture share a row and the text goes under them. Loading, empty and error states share one `.notice` box (dashed hairline, mono).
+Home is slanted; the pages under it are square. Every index page opens with the same head (`src/components/PageHead.tsx`): the title in Literata 900 capitals, black, set wall to wall on a slab of the theme colour and standing on its rule. `em` is the width of the word in ems at that setting, so the type size is the line width divided by it. Under the slab, one strip about 115px tall: the lede and mono facts on the left, the page's own place on the right, cropped low and wide on its one bright thing (`FOCUS` in `Print.tsx`). Phones keep the same strip with a narrower picture. Content starts right below, so Writings shows two essays on a 1440x900 screen. Loading, empty and error states share one `.notice` box (dashed hairline, mono).
 
 An essay is one calm column, 640px wide, title included: two plain mono links (Writings, Translate), the section in the accent with the read time, the title in Literata 900 in ink (68px, stepping down for longer ones), a 75 by 4px bar of the accent, then the text, which starts within 400px of the top at 1440x900. Its ground is lifted slightly from the theme's own and tinted by the accent, its ink is softer, and every rule on the page is 1px (`--essay-*` in `src/index.css`, put on `<body>` while an `.essay` is on the page). Body text is over 10:1 in every theme.
 

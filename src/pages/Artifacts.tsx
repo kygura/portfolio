@@ -57,7 +57,7 @@ const Artifacts = () => {
   usePageTitle("Artifacts");
   return (
     <div className="page-shell page-shell--wide animate-fade-in">
-      <PageHead em={5.55} no="03" label="Artifacts" title="Artifacts" lede="A collection of digital objects and experiments." page="artifacts" />
+      <PageHead em={5.55} title="Artifacts" lede="A collection of digital objects and experiments." page="artifacts" />
 
       <div className="repo-grid">
         {ARTIFACTS.map((artifact, i) => (
