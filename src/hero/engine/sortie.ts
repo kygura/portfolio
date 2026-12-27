@@ -4,9 +4,11 @@
  *  wings swept forward, one long gun slung off-centre to starboard and a single
  *  big engine on a neck behind.
  *
+ *  Tap the cockpit for a roll, the engine for the afterburner.
+ *
  *  Ship space: +x forward, +y up, +z starboard. */
 import * as THREE from "three";
-import type { PsxKit, SceneDef } from "./psx";
+import { burst, type PsxKit, type SceneDef } from "./psx";
 
 type P3 = [number, number, number];
 /** Paint slots, resolved to palette colours in the hull shader. */
@@ -169,10 +171,70 @@ void main(){
   gl_FragColor = vec4(c, 1.0);
 }`;
 
+const STAR_V = `
+uniform float uTime; uniform float uInk; attribute float lum; varying float vL;
+void main(){
+  vL = (0.35 + 0.65 * lum) * (0.85 + 0.15 * sin(uTime * 1.6 + lum * 90.0));
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_PointSize = uInk > 0.5 ? (lum > 0.72 ? 3.6 + 7.0 * (lum - 0.72) : 0.0) : (lum > 0.95 ? 2.0 : 1.0);
+  if (uInk > 0.5) { vL = 1.0; if (lum <= 0.72) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }
+}`;
+const STAR_F = `varying float vL; void main(){ gl_FragColor = vec4(vec3(0.95, 0.92, 0.86) * vL, 1.0); }`;
+
+/* Streaks are ribbons widened on screen, never thinner than a pixel (about four, in the print). */
+const DUST_V = `
+uniform float uTravel; uniform vec2 uPort; uniform float uInk; uniform float uBurn; attribute vec3 end; varying float vL;
+void main(){
+  float x = fract(position.x - uTravel / 150.0) * 150.0 - 75.0;
+  float fade = smoothstep(75.0, 55.0, abs(x));
+  vec4 a = projectionMatrix * viewMatrix * vec4(x, position.yz, 1.0);
+  vec4 b = projectionMatrix * viewMatrix * vec4(x + max(end.x, 0.0) * (1.0 + uBurn * 2.5) + 1e-3, position.yz, 1.0);
+  vec4 h = projectionMatrix * viewMatrix * vec4(x + 1.0, position.yz, 1.0);
+  vL = end.z * fade;
+  if (a.w < 1.0 || b.w < 1.0 || h.w < 1.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+  vec2 d = normalize((h.xy / h.w - a.xy / a.w) * uPort + 1e-5);
+  vec4 p = end.x > 0.0 ? b : a;
+  float px = max(abs(end.y) * projectionMatrix[1][1] / p.w * uPort.y, uInk > 0.5 ? 3.8 : 1.0) * mix(1.0, fade, uInk);
+  p.xy += vec2(-d.y, d.x) * sign(end.y) * px / uPort * p.w;
+  gl_Position = p;
+}`;
+const DUST_F = `
+uniform vec3 uAccent; uniform float uInk; varying float vL;
+void main(){
+  vec3 c = mix(uAccent, vec3(0.95, 0.91, 0.83), 0.7);
+  gl_FragColor = vec4(c, uInk > 0.5 ? smoothstep(0.1, 0.36, vL) : vL);
+}`;
+
+const FLAME_V = `
+uniform float uTime; uniform float uBurn; varying float vT;
+void main(){
+  vT = -position.x / 10.0;
+  vec3 p = position;
+  p.x *= 1.0 + 0.06 * sin(uTime * 31.0) + 0.04 * sin(uTime * 47.0) + uBurn * 0.7;
+  p.yz *= 1.0 + uBurn * 0.35;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+}`;
+const FLAME_F = `
+uniform vec3 uAccent; uniform float uBurn; uniform float uInk; varying float vT;
+// In the print the flame stays a field of dots, so the diamonds stand out of it.
+void main(){ gl_FragColor = vec4(mix(uAccent, vec3(1.0, 0.93, 0.82), 0.35 * (1.0 - vT)), (0.7 + 0.3 * uBurn) * pow(1.0 - vT, 1.5) * mix(1.0, 0.42, uInk)); }`;
+const SHOCK_V = `
+uniform float uTime; uniform float uBurn; attribute float idx; varying float vK;
+void main(){
+  vec3 p = position;
+  float c = -0.35 - idx * 1.18, s = 1.0 + 0.12 * sin(uTime * 38.0 + idx * 2.1) + uBurn * 0.45;
+  p = vec3(c * (1.0 + uBurn * 0.55) + (p.x - c) * s, p.yz * s);
+  vK = idx / 5.0;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+}`;
+const SHOCK_F = `
+uniform vec3 uAccent; varying float vK;
+void main(){ gl_FragColor = vec4(mix(vec3(1.0, 0.97, 0.9), uAccent, vK * 0.75), 1.0); }`;
+
 const SKY_V = `varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 /* Open space: near-black, one long bank of dust across the frame, stars. */
 const SKY_F = `
-uniform vec3 uFogColor; uniform vec3 uAccent2; uniform vec3 uZen; varying vec3 vDir;
+uniform vec3 uFogColor; uniform vec3 uAccent2; uniform vec3 uZen; uniform float uTime; varying vec3 vDir;
 float h3(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
 float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
@@ -180,6 +242,7 @@ float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
 float fbm(vec3 p){ return vn(p) * 0.5 + vn(p * 2.1 + 7.0) * 0.27 + vn(p * 4.3 + 3.0) * 0.15 + vn(p * 8.7) * 0.08; }
 void main(){
   vec3 d = normalize(vDir);
+  d.x += (uTime - 18.0) * 0.004;
   float f = fbm(d * 3.2 + fbm(d * 2.4) * 1.3);
   float bank = smoothstep(0.42, 0.78, f);
   vec3 c = uZen * 0.55;
@@ -191,24 +254,31 @@ void main(){
 export function buildSortie(k: PsxKit): SceneDef {
   const { U, rnd, view } = k;
   const scene = new THREE.Scene();
-  const cam = new THREE.PerspectiveCamera(32, 16 / 9, 0.5, 500);
+  const cam = new THREE.PerspectiveCamera(46, 16 / 9, 0.5, 500);
   const PIVOT = new THREE.Vector3(0, 0, 0);
 
   const sky = new THREE.Mesh(
     new THREE.SphereGeometry(300, 32, 24),
-    new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { uFogColor: U.uFogColor, uAccent2: U.uAccent2, uZen: U.uZen }, vertexShader: SKY_V, fragmentShader: SKY_F }),
+    new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { uFogColor: U.uFogColor, uAccent2: U.uAccent2, uZen: U.uZen, uTime: U.uTime }, vertexShader: SKY_V, fragmentShader: SKY_F }),
   );
   sky.renderOrder = -1;
   scene.add(sky);
 
-  const starPos: number[] = [];
+  /* Stars: hard square points sized in pixels of whatever target is being drawn. The print smooths
+     anything under about three pixels away, so there the brightest ones are drawn larger. */
+  const starPos: number[] = [], starLum: number[] = [];
   for (let i = 0; i < 1400; i++) {
     const y = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = Math.sqrt(1 - y * y);
     starPos.push(Math.cos(a) * r * 280, y * 280, Math.sin(a) * r * 280);
+    starLum.push(rnd());
   }
   const starGeo = new THREE.BufferGeometry();
   starGeo.setAttribute("position", new THREE.Float32BufferAttribute(starPos, 3));
-  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: "#e9e4d8", size: 1 / Math.min(window.devicePixelRatio || 1, 2), sizeAttenuation: false, depthWrite: false }));
+  starGeo.setAttribute("lum", new THREE.Float32BufferAttribute(starLum, 1));
+  const stars = new THREE.Points(starGeo, new THREE.ShaderMaterial({
+    depthWrite: false, uniforms: { uTime: U.uTime, uInk: U.uInk }, vertexShader: STAR_V, fragmentShader: STAR_F,
+  }));
+  stars.frustumCulled = false;
   scene.add(stars);
 
   const hull = new THREE.ShaderMaterial({
@@ -223,53 +293,107 @@ export function buildSortie(k: PsxKit): SceneDef {
   ship.add(new THREE.Mesh(buildShip(), hull));
   scene.add(ship);
 
-  /* Exhaust: two nested spikes with a hard-edged section, drawn additively. */
-  const plume = (len: number, w: number, h: number, o: number, pale: number) => {
-    const g = new THREE.ConeGeometry(1, len, 6, 1, true).rotateZ(Math.PI / 2).translate(-len / 2, 0, 0).scale(1, h, w);
-    const m = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      uniforms: { uAccent: U.uAccent, uLen: { value: len }, uO: { value: o }, uPale: { value: pale } },
-      vertexShader: `uniform float uLen; varying float vT; void main(){ vT = -position.x / uLen; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: `uniform vec3 uAccent; uniform float uO; uniform float uPale; varying float vT; void main(){ gl_FragColor = vec4(mix(uAccent, vec3(1.0, 0.95, 0.86), uPale * (1.0 - vT)), uO * pow(1.0 - vT, 2.4)); }`,
-    });
-    const mesh = new THREE.Mesh(g, m);
-    mesh.position.set(-8.5, -0.02, 0);
-    ship.add(mesh);
-  };
-  plume(17, 0.62, 0.36, 0.42, 0.3);
-  plume(7, 0.42, 0.24, 0.6, 1);
-
-  /* Dust going by: streaks along the flight line, at every depth. */
-  const dust: number[] = [];
-  for (let i = 0; i < 90; i++) {
-    const x = (rnd() - 0.5) * 90, y = -34 + rnd() * 30, z = (rnd() - 0.5) * 70, l = 0.8 + rnd() * 3;
-    dust.push(x, y, z, x - l, y, z);
+  /* Exhaust: a tapering flame with a chain of hard shock diamonds burning down the middle of it. */
+  const burn = { value: 0 };
+  const flameU = { uAccent: U.uAccent, uTime: U.uTime, uBurn: burn, uInk: U.uInk };
+  const flame = new THREE.LatheGeometry([[0.5, 0], [0.56, 0.6], [0.34, 2.4], [0.14, 5.4], [0, 10]].map(([r, l]) => new THREE.Vector2(r, l)), 6)
+    .rotateZ(Math.PI / 2).scale(1, 0.6, 1);
+  const flameMesh = new THREE.Mesh(flame, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: flameU, vertexShader: FLAME_V, fragmentShader: FLAME_F,
+  }));
+  const shocks = new THREE.BufferGeometry();
+  const shockPos: number[] = [], shockI: number[] = [];
+  for (let i = 0; i < 6; i++) {
+    const oct = new THREE.OctahedronGeometry(1, 0).scale(0.62 - i * 0.05, 0.27 - i * 0.034, 0.42 - i * 0.055).translate(-0.35 - i * 1.18, 0, 0);
+    shockPos.push(...oct.attributes.position.array);
+    for (let v = 0; v < oct.attributes.position.count; v++) shockI.push(i);
+    oct.dispose();
   }
-  const dustGeo = new THREE.BufferGeometry();
-  dustGeo.setAttribute("position", new THREE.Float32BufferAttribute(dust, 3));
-  scene.add(new THREE.LineSegments(dustGeo, new THREE.LineBasicMaterial({ color: "#d8d1c2", transparent: true, opacity: 0.45, depthWrite: false })));
+  shocks.setAttribute("position", new THREE.Float32BufferAttribute(shockPos, 3));
+  shocks.setAttribute("idx", new THREE.Float32BufferAttribute(shockI, 1));
+  const shockMesh = new THREE.Mesh(shocks, new THREE.ShaderMaterial({ uniforms: flameU, vertexShader: SHOCK_V, fragmentShader: SHOCK_F }));
+  for (const m of [flameMesh, shockMesh]) {
+    m.position.set(-8.55, -0.02, 0);
+    m.frustumCulled = false;
+    ship.add(m);
+  }
 
-  // Early camera trial: window.__cam = "az,el,dist,bank,ox,oy,fov"
-  const trial = import.meta.env.DEV ? ((window as unknown as { __cam?: string }).__cam ?? "").split(",").map(Number) : [];
-  const [az, el, dist, bank, ox, oy, fov] = trial.length === 7 ? trial : [142, 52, 23, 18, 2.2, 2.6, 46];
+  /* Dust going by in three layers. All of it moves at one speed, so depth alone sets how fast each
+     layer crosses the frame. The near layer passes between the ship and the lens, clear of the hull. */
+  const travel = { value: 0 }, port = { value: new THREE.Vector2(320, 180) };
+  const dBase: number[] = [], dEnd: number[] = [], dIdx: number[] = [];
+  const streak = (y: number, z: number, len: number, w: number, lum: number) => {
+    const x = rnd(), n = dBase.length / 3;
+    for (const [e, side] of [[0, -1], [0, 1], [1, 1], [1, -1]]) {
+      dBase.push(x, y, z);
+      dEnd.push(e * len, side * w, lum);
+    }
+    dIdx.push(n, n + 1, n + 2, n, n + 2, n + 3);
+  };
+  for (let i = 0; i < 110; i++) streak(-70 + rnd() * 38, (rnd() - 0.5) * 130, 1.5 + rnd() * 3, 0.05, 0.28 + rnd() * 0.25);
+  for (let i = 0; i < 70; i++) streak(-28 + rnd() * 22, (rnd() - 0.5) * 80, 1.4 + rnd() * 2.6, 0.045, 0.5 + rnd() * 0.35);
+  for (let i = 0; i < 9; i++) streak(7 + rnd() * 5, i % 2 ? 9 + rnd() * 6 : -3 - rnd() * 10, 1.6 + rnd() * 1.4, 0.03, 0.9);
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute("position", new THREE.Float32BufferAttribute(dBase, 3));
+  dustGeo.setAttribute("end", new THREE.Float32BufferAttribute(dEnd, 3));
+  dustGeo.setIndex(dIdx);
+  const dust = new THREE.Mesh(dustGeo, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: { uTravel: travel, uPort: port, uInk: U.uInk, uAccent: U.uAccent, uBurn: burn }, vertexShader: DUST_V, fragmentShader: DUST_F,
+  }));
+  dust.frustumCulled = false;
+  const vp = new THREE.Vector4();
+  dust.onBeforeRender = (r) => {
+    r.getCurrentViewport(vp);
+    port.value.set(vp.z, vp.w);
+    dust.material.uniformsNeedUpdate = true;
+  };
+  scene.add(dust);
+
   const D = Math.PI / 180;
+  let tRoll = -99, tBurn = -99;
+  /** Extra distance flown on earlier burns, so a second one carries on from where the dust is. */
+  let flown = 0;
+  const surge = (e: number) => burst(e, 42, 3.2);
 
   return {
-    scene, cam, fog: [80, 300], fov: [fov, fov * 1.3], limits: { pitch: [-0.9, 0.7], zoom: [0.6, 1.8] },
-    labels: [],
+    scene, cam, fog: [80, 300], fov: [46, 60], limits: { pitch: [-0.9, 0.5], zoom: [0.6, 1.8] },
+    labels: [{ name: "Sortie", sub: "single seat", at: (v) => { v.set(-1.5, 2, 0); ship.localToWorld(v); } }],
+    eggs: [
+      { id: "sortie-roll", r: 46, at: (v) => { v.set(-1, 0.8, 0); ship.localToWorld(v); }, fire: (t) => { if (t - tRoll > 1.7) tRoll = t; } },
+      { id: "sortie-burn", r: 40, at: (v) => { v.set(-8, 0, 0); ship.localToWorld(v); }, fire: (t) => { flown += surge(t - tBurn); tBurn = t; } },
+    ],
     update(t) {
-      ship.rotation.set(bank * D, 0, 0);
-      ship.position.y = Math.sin(t * 0.6) * 0.1;
-      const a = az * D + view.yaw;
-      cam.position.set(Math.cos(a) * Math.cos(el * D) * dist, Math.sin(el * D) * dist, Math.sin(a) * Math.cos(el * D) * dist);
+      // The clock starts at 18 and stands there under reduced motion, so that instant is the composed frame.
+      const c = t - 18, sway = Math.sin(c * 0.33);
+      const er = Math.min(1, Math.max(0, (t - tRoll) / 1.7)), roll = er * er * (3 - 2 * er) * Math.PI * 2;
+      const eb = t - tBurn;
+      burn.value = eb > 0 && eb < 3.2 ? Math.min(1, eb * 5) * (1 - THREE.MathUtils.smoothstep(eb, 1.6, 3.2)) : 0;
+      travel.value = (c * 11 + flown + surge(eb)) % 150;
+
+      // Cruise: a slow bank from side to side, the nose following it round a little.
+      ship.rotation.set((18 + 10 * sway) * D + roll, -0.07 * Math.sin(c * 0.33 - 0.5) - 0.034, 0.035 * Math.sin(c * 0.47));
+      ship.position.set(0.5 * Math.sin(c * 0.21) + burn.value * 1.6, 0.35 * Math.sin(c * 0.6), 0.5 * sway);
+
+      // Camera: high on the port quarter, drifting round it a few degrees either way.
+      const az = (142 + 7 * Math.sin(c * 0.08) + view.px * 9) * D + view.yaw;
+      const el = (52 + 4 * Math.sin(c * 0.057) - view.py * 6) * D, r = 23 + 1.2 * Math.sin(c * 0.071);
+      cam.position.set(Math.cos(az) * Math.cos(el) * r, Math.sin(el) * r, Math.sin(az) * Math.cos(el) * r);
       cam.lookAt(PIVOT);
       k.orbit(cam, PIVOT);
-      // Portrait: the ship sits centred under the cut instead of right of it.
-      cam.translateX(cam.aspect < 1 ? 0 : -ox);
-      cam.translateY(cam.aspect < 1 ? -1 : -oy);
+      // Off-centre, clear of the slanted cut and the name; in portrait it sits centred under the cut.
+      const tall = cam.aspect < 1;
+      cam.translateX(tall ? 0 : -2.2);
+      cam.translateY(tall ? -1 : -2.6);
       sky.position.copy(cam.position);
       stars.position.copy(cam.position);
     },
-    readout: () => [["", ""], ["", ""], ["", ""], ["", ""], ["", ""]],
+    readout: () => [
+      ["Hdg", `${k.pad(Math.round(k.bearing(cam)), 3)}°`],
+      ["Bank", `${Math.round((ship.rotation.x / D) % 360)}°`],
+      ["Burn", burn.value > 0 ? "max" : "cruise"],
+      ["Crew", "1"],
+      ["Sector", "open"],
+    ],
   };
 }
