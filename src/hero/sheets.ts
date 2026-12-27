@@ -137,7 +137,7 @@ const ALL_SHEETS: SheetMeta[] = [
     print: { auto: 0, lo: 0.2, hi: 0.5 },
     eggs: 2,
     name: "Sortie",
-    aria: "Interactive low-poly scene: a small, sharp-edged fighter with a needle nose, blade wings that curve forward and droop to a point, one long gun slung to its right side and a single engine cruises through open space, seen from above on a diagonal, banking slowly while dust streams past below it. Drag to bring the camera down beside the ship or round it.",
+    aria: "Interactive low-poly scene: a small, sharp-edged fighter with a needle nose, blade wings that curve forward and droop to a point, pale stripes and a single engine cruises through open space, seen from above on a diagonal, banking slowly while dust streams past below it. Drag to bring the camera down beside the ship or round it.",
   },
 ];
 

@@ -3,8 +3,8 @@
  *
  *  An original ship: an overlong needle nose with a knife edge down each side,
  *  small canards, the pilot far back under a faceted canopy, blade wings that curve
- *  forward and droop to a point, one long gun slung off-centre to starboard and a
- *  single big engine on a neck behind.
+ *  forward and droop to a point, and a single big engine on a neck behind. Hard-edged
+ *  paint: every fold catches the light, with dark roots and spine and pale stripes.
  *
  *  Tap the cockpit for a roll, the engine for the afterburner.
  *
@@ -14,33 +14,40 @@ import { burst, type PsxKit, type SceneDef } from "./psx";
 
 type P3 = [number, number, number];
 /** Paint slots, resolved to palette colours in the hull shader. */
-const HULL = 0, PALE = 1, DARK = 2, GLASS = 3, GLOW = 4, DEEP = 5;
+const HULL = 0, PALE = 1, DARK = 2, GLASS = 3, GLOW = 4;
+/** Which part a triangle belongs to, so the shader knows what markings to draw on it. */
+const PLAIN = 0, NOSE = 1, FLANK = 2, WING = 3, FIN = 4, CANOPY = 5, SPINE = 6, CHEEK = 7, ENGINE = 8;
 
 /** Flat-shaded triangles with one paint slot each, gathered into a single mesh. */
 function shell() {
-  const pos: number[] = [], nor: number[] = [], paint: number[] = [];
+  const pos: number[] = [], nor: number[] = [], paint: number[] = [], rim: number[] = [];
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
-  const tri = (p: P3, q: P3, r: P3, slot: number) => {
+  /** `edge`: for each corner, how far it is from the two long edges of its panel. */
+  const tri = (p: P3, q: P3, r: P3, slot: number, part = PLAIN, edge = [9, 9, 9, 9, 9, 9]) => {
     n.crossVectors(b.set(...q).sub(a.set(...p)), c.set(...r).sub(a));
     if (n.lengthSq() < 1e-10) return;
     n.normalize();
     for (const v of [p, q, r]) {
       pos.push(...v);
       nor.push(n.x, n.y, n.z);
-      paint.push(slot);
+      paint.push(slot, part);
     }
+    rim.push(...edge);
   };
-  const quad = (p: P3, q: P3, r: P3, s: P3, slot: number) => {
-    tri(p, q, r, slot);
-    tri(p, r, s, slot);
+  const quad = (p: P3, q: P3, r: P3, s: P3, slot: number, part = PLAIN, e?: [number, number]) => {
+    const [a0, b0] = e ?? [9, 9];
+    // Corners run p, q across the back of the panel and r, s across the front.
+    tri(p, q, r, slot, part, e ? [0, a0, a0, 0, b0, 0] : undefined);
+    tri(p, r, s, slot, part, e ? [0, a0, b0, 0, 0, b0] : undefined);
   };
+  const gap = (p: P3, q: P3) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
   /** Skin over rings of equal length, closed at both ends. Rings run front to back, each clockwise seen from the front. */
-  const loft = (rings: P3[][], slot: (seg: number, side: number) => number, capSlot = DARK) => {
+  const loft = (rings: P3[][], slot: (seg: number, side: number) => number, capSlot = DARK, part: (seg: number, side: number) => number = () => PLAIN) => {
     const m = rings[0].length;
     for (let i = 0; i < rings.length - 1; i++)
       for (let j = 0; j < m; j++) {
         const k = (j + 1) % m;
-        quad(rings[i + 1][j], rings[i + 1][k], rings[i][k], rings[i][j], slot(i, j));
+        quad(rings[i + 1][j], rings[i + 1][k], rings[i][k], rings[i][j], slot(i, j), part(i, j), [gap(rings[i + 1][j], rings[i + 1][k]), gap(rings[i][j], rings[i][k])]);
       }
     const first = rings[0], last = rings[rings.length - 1];
     for (let j = 1; j < m - 1; j++) {
@@ -49,17 +56,17 @@ function shell() {
     }
   };
   /** A thin blade between two chords, each [leading edge, trailing edge]: sharp edges, a ridge between them. */
-  const blade = (root: [P3, P3], tip: [P3, P3], thick: [number, number], up: P3, slots: [number, number], ridge = 0.42) => {
+  const blade = (root: [P3, P3], tip: [P3, P3], thick: [number, number], up: P3, part = PLAIN, ridge = 0.42) => {
     const mid = (c2: [P3, P3], t: number, s: number): P3 =>
       [0, 1, 2].map((i) => c2[0][i] + (c2[1][i] - c2[0][i]) * ridge + up[i] * t * s) as P3;
     for (const s of [1, -1]) {
       const r = mid(root, thick[0], s), t = mid(tip, thick[1], s);
       const front: [P3, P3, P3, P3] = [root[0], tip[0], t, r], back: [P3, P3, P3, P3] = [r, t, tip[1], root[1]];
-      for (const [f, slot] of [[front, slots[0]], [back, slots[1]]] as const) {
+      for (const f of [front, back]) {
         // Wind each face to look along its own side of the blade.
         n.crossVectors(b.set(...f[1]).sub(a.set(...f[0])), c.set(...f[2]).sub(a));
-        if (n.x * up[0] + n.y * up[1] + n.z * up[2] > 0 === s > 0) quad(...f, slot);
-        else quad(f[3], f[2], f[1], f[0], slot);
+        if (n.x * up[0] + n.y * up[1] + n.z * up[2] > 0 === s > 0) quad(...f, HULL, part);
+        else quad(f[3], f[2], f[1], f[0], HULL, part);
       }
     }
   };
@@ -67,7 +74,8 @@ function shell() {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
-    g.setAttribute("paint", new THREE.Float32BufferAttribute(paint, 1));
+    g.setAttribute("paint", new THREE.Float32BufferAttribute(paint, 2));
+    g.setAttribute("rim", new THREE.Float32BufferAttribute(rim, 2));
     return g;
   };
   return { loft, blade, geometry };
@@ -91,8 +99,8 @@ function buildShip() {
       ring(-3.6, 1.18, 0.66, 0.46),
       ring(-5.2, 0.72, 0.5, 0.36),
     ],
-    // A pale band round the needle, a dark belly.
-    (i, j) => (i === 1 ? PALE : j >= 3 && j <= 4 ? DARK : HULL),
+    (_, j) => (j >= 3 && j <= 4 ? DARK : HULL), DARK,
+    (_, j) => (j === 0 || j === 7 ? NOSE : FLANK),
   );
 
   /* Canopy: a faceted wedge, far back, running into a spine. */
@@ -101,7 +109,8 @@ function buildShip() {
   ];
   S.loft(
     [hood(0.9, 0.12, 0.38, 0.42), hood(-0.55, 0.56, 0.44, 1.12), hood(-1.95, 0.62, 0.5, 1.34), hood(-2.25, 0.62, 0.5, 1.34), hood(-3.5, 0.48, 0.5, 1.08), hood(-5.3, 0.18, 0.42, 0.62)],
-    (i) => (i < 2 ? GLASS : i === 2 ? PALE : HULL),
+    (i, j) => (i < 2 ? GLASS : i === 2 ? PALE : j === 4 ? DARK : HULL), DARK,
+    (i) => (i < 2 ? CANOPY : i === 2 ? PLAIN : SPINE),
   );
 
   for (const s of [1, -1]) {
@@ -110,30 +119,22 @@ function buildShip() {
       const r: P3[] = [[x, y1, s * z0], [x - 0.35, y1 - 0.08, s * z1], [x - 0.5, y0, s * z1], [x - 0.15, y0, s * z0]];
       return s > 0 ? r : r.reverse();
     };
-    S.loft([cheek(-0.7, 0.62, 1.3, 0, 0.5), cheek(-3.4, 0.55, 1.42, -0.05, 0.62), cheek(-5, 0.4, 0.8, 0, 0.42)], () => HULL);
+    S.loft([cheek(-0.7, 0.62, 1.3, 0, 0.5), cheek(-3.4, 0.55, 1.42, -0.05, 0.62), cheek(-5, 0.4, 0.8, 0, 0.42)], () => HULL, DARK, () => CHEEK);
 
     /* Wing: one blade growing out of the hull, its leading edge curving forward as it droops to a point. */
     const up: P3 = [0, 1, 0];
     const rib = (lead: number, trail: number, y: number, z: number): [P3, P3] => [[lead, y, s * z], [trail, y, s * z]];
     const root = rib(-1.6, -5.1, 0.08, 0.9), inner = rib(-1.25, -3.75, -0.12, 3.2), outer = rib(0.2, -1.15, -0.5, 5.4), tip = rib(3.0, 2.85, -0.95, 7.7);
-    S.blade(root, inner, [0.18, 0.12], up, [HULL, HULL], 0.32);
-    S.blade(inner, outer, [0.12, 0.07], up, [HULL, DEEP], 0.32);
-    S.blade(outer, tip, [0.07, 0.015], up, [PALE, PALE], 0.32);
+    S.blade(root, inner, [0.18, 0.12], up, WING, 0.32);
+    S.blade(inner, outer, [0.12, 0.07], up, WING, 0.32);
+    S.blade(outer, tip, [0.07, 0.015], up, WING, 0.32);
 
     /* Canards: small swept blades on the needle. */
-    S.blade([[4.9, -0.06, s * 0.35], [3.5, -0.06, s * 0.5]], [[3.6, 0.1, s * 2.0], [3.1, 0.1, s * 2.0]], [0.05, 0.015], up, [HULL, HULL]);
+    S.blade([[4.9, -0.06, s * 0.35], [3.5, -0.06, s * 0.5]], [[3.6, 0.1, s * 2.0], [3.1, 0.1, s * 2.0]], [0.05, 0.015], up);
 
     /* Tail fins, canted out on the engine block. */
-    S.blade([[-6.1, 0.35, s * 0.8], [-7.9, 0.35, s * 0.85]], [[-9.2, 2.0, s * 2.0], [-9.5, 2.0, s * 2.02]], [0.1, 0.015], [0, 0.85, -0.5 * s], [HULL, DEEP]);
+    S.blade([[-6.1, 0.35, s * 0.8], [-7.9, 0.35, s * 0.85]], [[-9.2, 2.0, s * 2.0], [-9.5, 2.0, s * 2.02]], [0.1, 0.015], [0, 0.85, -0.5 * s], FIN);
   }
-
-  /* Gun: a slab housing under the starboard root and a long barrel, alone on that side. */
-  const box = (x: number, z: number, y: number, w: number, h: number): P3[] => [
-    [x, y + h, z - w], [x, y + h, z + w], [x, y - h, z + w], [x, y - h, z - w],
-  ];
-  S.loft([box(1.5, 1.55, -0.2, 0.12, 0.1), box(0.6, 1.55, -0.18, 0.27, 0.24), box(-3.2, 1.5, -0.18, 0.3, 0.27), box(-4.2, 1.3, -0.1, 0.1, 0.1)], (i) => (i === 1 ? PALE : HULL));
-  S.loft([box(6.3, 1.55, -0.2, 0.1, 0.1), box(0.9, 1.55, -0.2, 0.13, 0.12)], () => PALE);
-  S.loft([box(6.8, 1.55, -0.2, 0.16, 0.14), box(5.9, 1.55, -0.2, 0.17, 0.15)], () => HULL);
 
   /* Engine: a dark neck, then a six-sided block wider than the hull, with a raked mouth. */
   const hex = (x: number, w: number, h: number, rake = 0): P3[] => [
@@ -141,16 +142,16 @@ function buildShip() {
     [x + rake * 0.4, -h * 0.8, -w * 0.55], [x, 0, -w], [x + rake, h, -w * 0.55],
   ];
   S.loft([hex(-4.9, 0.55, 0.38), hex(-5.8, 0.6, 0.4)], () => DARK);
-  S.loft([hex(-5.45, 0.66, 0.42, 0.2), hex(-6.0, 1.0, 0.62, 0.1), hex(-7.6, 1.06, 0.62), hex(-8.4, 0.8, 0.48, -0.35)], (i) => (i === 0 ? DARK : i === 2 ? DARK : HULL));
+  S.loft([hex(-5.45, 0.66, 0.42, 0.2), hex(-6.0, 1.0, 0.62, 0.1), hex(-7.6, 1.06, 0.62), hex(-8.4, 0.8, 0.48, -0.35)], (i) => (i === 0 ? DARK : i === 2 ? DARK : HULL), DARK, () => ENGINE);
   S.loft([hex(-8.35, 0.66, 0.38, -0.35), hex(-8.5, 0.6, 0.34, -0.35)], () => GLOW, GLOW);
   return S.geometry();
 }
 
 const HULL_V = `
-uniform vec2 uSnap; attribute float paint; varying vec3 vN; varying vec3 vWP; varying float vPaint;
+uniform vec2 uSnap; attribute vec2 paint; attribute vec2 rim; varying vec3 vN; varying vec3 vWP; varying vec3 vP; varying vec2 vPaint; varying vec2 vRim;
 void main(){
   vec4 wp = modelMatrix * vec4(position, 1.0);
-  vN = normalize(mat3(modelMatrix) * normal); vWP = wp.xyz; vPaint = paint;
+  vN = normalize(mat3(modelMatrix) * normal); vWP = wp.xyz; vP = position; vPaint = paint; vRim = rim;
   vec4 p = projectionMatrix * viewMatrix * wp;
   p.xy = floor(p.xy / p.w * uSnap + 0.5) / uSnap * p.w;
   gl_Position = p;
@@ -158,20 +159,83 @@ void main(){
 /* One hard key, a weak fill in the palette's deep colour from the other side, a tight glint. */
 const HULL_F = `
 uniform vec3 uAccent; uniform vec3 uAccent2; uniform vec3 uFogColor; uniform vec3 uZen; uniform vec3 uKey; uniform vec3 uFill; uniform float uLow; uniform float uInk;
-varying vec3 vN; varying vec3 vWP; varying float vPaint;
+varying vec3 vN; varying vec3 vWP; varying vec3 vP; varying vec2 vPaint; varying vec2 vRim;
+// Paint slots past the modelled ones: two darker tones of the accent, black line, light along an edge.
+// Large dark areas take the deep tone, not grey: against open space grey reads as a hole in the ship.
+const float MID = 5.0, INK = 6.0, TRIM = 7.0, LOW = 8.0;
+bool band(float x, float a, float b){ return x > a && x < b; }
+/** Markings, worked out from the place on the ship. All hard steps, none thinner than a pixel of the scene. */
+float mark(float slot, float part){
+  float x = vP.x, z = abs(vP.z), rim = min(vRim.x, vRim.y);
+  if (part < 0.5) return slot;
+  if (part < 2.5) {
+    if (slot > 0.5) return slot;
+    if (x > 8.0) return 1.0;
+    bool top = part < 1.5;
+    // Two raked flashes on the needle, an anti-glare panel ahead of the glass.
+    if (top && band(x, 0.6, 3.6) && z < 0.12) return 2.0;
+    float k = x + z * 1.5;
+    if (band(k, 5.0, 5.75) || band(k, 4.4, 4.68)) return 1.0;
+    if (rim < 0.075) return TRIM;
+    if (band(x, 1.9, 2.07) || band(x, -0.4, -0.23) || band(x, -2.9, -2.73)) return INK;
+    return top ? 0.0 : MID;
+  }
+  if (part < 3.5) {
+    // Leading and trailing edge at this point of the span, as the ribs have them.
+    float lead = z < 3.2 ? mix(-1.6, -1.25, (z - 0.9) / 2.3) : z < 5.4 ? mix(-1.25, 0.2, (z - 3.2) / 2.2) : mix(0.2, 3.0, (z - 5.4) / 2.3);
+    float trail = z < 3.2 ? mix(-5.1, -3.75, (z - 0.9) / 2.3) : z < 5.4 ? mix(-3.75, -1.15, (z - 3.2) / 2.2) : mix(-1.15, 2.85, (z - 5.4) / 2.3);
+    float c = (lead - x) / (lead - trail), out_ = z + 1.0 * c;
+    if (out_ > 6.35) return 1.0;
+    if (lead - x < 0.17) return TRIM;
+    if (band(out_, 5.3, 5.95)) return 1.0;
+    if (abs(c - 0.32) * (lead - trail) < 0.08) return TRIM;
+    if (c > 0.32 && z < 1.9 + 1.0 * c) return LOW;
+    if (c > 0.32 && band(z - 1.0 * c, 1.9, 2.07)) return INK;
+    if (c > 0.32 && band(z, 3.85, 4.02)) return INK;
+    if (c < 0.32 && band(z, 2.6, 2.77)) return INK;
+    if (band(c, 0.74, 0.8) && z < 3.9) return INK;
+    return c > 0.32 ? MID : 0.0;
+  }
+  if (part < 4.5) {
+    float h = (vP.y - 0.35) / 1.65, lead = mix(-6.1, -9.2, h);
+    if (band(h + (lead - x) * 0.12, 0.5, 0.74)) return 1.0;
+    if (lead - x < 0.2) return TRIM;
+    return h < 0.16 ? LOW : 0.0;
+  }
+  // Canopy: dark frames round each pane.
+  if (part < 5.5) return rim < 0.07 || band(x, -0.63, -0.47) || band(x, -1.35, -1.2) ? INK : slot;
+  if (part < 6.5) {
+    if (slot > 0.5) return slot;
+    return rim < 0.09 ? TRIM : 0.0;
+  }
+  if (part < 7.5) {
+    // A pale lip on the intake, a band further back.
+    if (x > -1.12 || band(x, -3.75, -3.55)) return 1.0;
+    if (band(x, -2.4, -2.23)) return INK;
+    return rim < 0.075 ? TRIM : 0.0;
+  }
+  if (slot > 0.5) return slot;
+  if (band(x, -6.5, -6.25)) return 1.0;
+  if (band(x, -7.05, -6.88)) return INK;
+  return rim < 0.09 ? TRIM : 0.0;
+}
 void main(){
   vec3 n = normalize(vN), v = normalize(cameraPosition - vWP);
   float key = max(dot(n, uKey), 0.0), fill = max(dot(n, uFill), 0.0);
   vec3 r = reflect(-v, n);
   float glint = pow(max(dot(r, uKey), 0.0), 18.0);
+  float paint = mark(floor(vPaint.x + 0.5), floor(vPaint.y + 0.5));
   vec3 base = uAccent; float gloss = 0.25;
-  if (vPaint > 4.5) { base = mix(uAccent2, uAccent, 0.25); }
-  else if (vPaint > 3.5) { gl_FragColor = vec4(mix(uAccent, vec3(1.0, 0.97, 0.9), 0.75), 1.0); return; }
-  else if (vPaint > 2.5) { base = mix(uZen, vec3(0.75, 0.85, 0.9), 0.22 + 0.5 * pow(1.0 - max(dot(n, v), 0.0), 2.0)); gloss = 1.2; }
-  else if (vPaint > 1.5) { base = mix(uFogColor, vec3(0.2), 0.5) * 0.75; gloss = 0.2;
+  if (paint > 7.5) { base = uAccent * mix(0.36, 0.72, uInk); }
+  else if (paint > 6.5) { base = mix(uAccent, vec3(1.0, 0.95, 0.88), 0.62); }
+  else if (paint > 5.5) { base = vec3(0.035); gloss = 0.0; }
+  else if (paint > 4.5) { base = uAccent * 0.6; }
+  else if (paint > 3.5) { gl_FragColor = vec4(mix(uAccent, vec3(1.0, 0.97, 0.9), 0.75), 1.0); return; }
+  else if (paint > 2.5) { base = mix(uZen, vec3(0.75, 0.85, 0.9), 0.34 + 0.5 * pow(1.0 - max(dot(n, v), 0.0), 2.0)); gloss = 1.2; }
+  else if (paint > 1.5) { base = mix(uFogColor, vec3(0.2), 0.5) * 0.75; gloss = 0.2;
     // In the print the dark parts stay a field of dots, or the neck would vanish and leave the engine adrift.
     base = mix(base, vec3(0.55), uInk); }
-  else if (vPaint > 0.5) { base = vec3(0.9, 0.87, 0.8); }
+  else if (paint > 0.5) { base = vec3(0.9, 0.87, 0.8); }
   // Brought down beside the ship, the camera carries a light, or the flanks would sit in the dark.
   vec3 c = base * (0.24 + 0.92 * key + uLow * (0.1 + 0.5 * max(dot(n, v), 0.0))) + mix(base, uAccent2, 0.6) * fill * 0.35 + vec3(1.0, 0.95, 0.86) * glint * gloss;
   gl_FragColor = vec4(c, 1.0);
