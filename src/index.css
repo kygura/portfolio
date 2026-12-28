@@ -204,13 +204,25 @@
   min-height: 560px;
   background: var(--bg);
 }
-/* A block of colour and a picture, parted by one slanted cut. --x is where the
-   cut meets the floor, --lean how far it has travelled by the top. */
-.hero__frame { position: relative; flex: 1; min-height: 0; overflow: hidden; --x: 35%; --lean: 15vh; --slit: clamp(8px, 1vw, 14px); }
+/* A block of colour and a picture, parted by one slanted cut that crosses the O
+   of the name through its middle. --ox / --oy is that middle, in ems of the name
+   (measured on Literata 900). The cut is the line through two points well past
+   the frame, one above and one below. --lean is how far it goes across for each
+   step down, the tangent of its angle: 0.287 is 16 degrees, 0.404 is 22, 0.532 is 28. */
+.hero__frame {
+  position: relative; flex: 1; min-height: 0; overflow: hidden;
+  --name: 15.8vw;
+  --slit: clamp(8px, 1vw, 14px);
+  --ox: calc(var(--page-gutter) + 2.088 * var(--name) + var(--slit) / 2);
+  --oy: calc(100% - 0.372 * var(--name));
+  --lean: 0.404;
+  --hi-x: calc(var(--ox) + var(--lean) * 200vh); --hi-y: calc(var(--oy) - 200vh);
+  --lo-x: calc(var(--ox) - var(--lean) * 200vh); --lo-y: calc(var(--oy) + 200vh);
+}
 .hero__field, .hero__pic, .hero__slit { position: absolute; inset: 0; }
 .hero__field { background: var(--accent); color: var(--on-accent); }
-.hero__slit { background: var(--ink); clip-path: polygon(calc(var(--x) + var(--lean) - var(--slit)) 0, 100% 0, 100% 100%, calc(var(--x) - var(--slit)) 100%); }
-.hero__pic { background: var(--bg); clip-path: polygon(calc(var(--x) + var(--lean)) 0, 100% 0, 100% 100%, var(--x) 100%); }
+.hero__slit { background: var(--ink); clip-path: polygon(calc(var(--hi-x) - var(--slit)) var(--hi-y), 100% var(--hi-y), 100% var(--lo-y), calc(var(--lo-x) - var(--slit)) var(--lo-y)); }
+.hero__pic { background: var(--bg); clip-path: polygon(var(--hi-x) var(--hi-y), 100% var(--hi-y), 100% var(--lo-y), var(--lo-x) var(--lo-y)); }
 .hero__stage {
   position: absolute;
   inset: 0 0 0 24%;
@@ -229,7 +241,7 @@
   left: var(--page-gutter);
   bottom: 0.03em;
   margin: 0;
-  font: 900 15.8vw/0.8 var(--f-body);
+  font: 900 var(--name)/0.8 var(--f-body);
   letter-spacing: -0.055em;
   white-space: nowrap;
   pointer-events: none;
@@ -241,7 +253,7 @@
 .hero__cut {
   --pad: calc(var(--slit) + 18px);
   float: right; width: 100%; height: 100%;
-  shape-outside: polygon(calc(var(--x) + var(--lean) - var(--pad)) 0, 100% 0, 100% 100%, calc(var(--x) - var(--pad)) 100%);
+  shape-outside: polygon(calc(var(--hi-x) - var(--pad)) var(--hi-y), 100% var(--hi-y), 100% var(--lo-y), calc(var(--lo-x) - var(--pad)) var(--lo-y));
 }
 .hero__tagline {
   padding: clamp(20px, 4svh, 44px) 0 0 var(--page-gutter);
@@ -277,20 +289,24 @@
   text-transform: uppercase;
 }
 .hero__strip .hero__cue { margin-left: auto; }
+/* Upright tablets: the full lean would run into C.A. */
+@media (max-aspect-ratio: 1/1) {
+  .hero__frame { --lean: 0.287; }
+}
 @media (max-width: 760px) {
-  .hero__frame { --top: 36%; --drop: 56px; }
+  .hero__frame { --name: 16.5vw; --top: 36%; --drop: 56px; }
   .hero__pic { clip-path: polygon(0 calc(var(--top) + var(--drop)), 100% var(--top), 100% 100%, 0 100%); }
   .hero__slit { clip-path: polygon(0 calc(var(--top) + var(--drop) - var(--slit)), 100% calc(var(--top) - var(--slit)), 100% 100%, 0 100%); }
   .hero__stage { inset: 36% 0 0; }
   .hero__cut { display: none; }
   .hero__tagline { padding: 18px var(--page-gutter) 0; font-size: min(9.4vw, 5svh); }
   .hero__mark { top: calc(var(--top) + 28px); font-size: 3.4rem; }
-  .hero__name { font-size: 16.5vw; left: 16px; }
+  .hero__name { left: 16px; }
 }
 /* Landscape phones: the name gives way to the line above it. */
 @media (max-height: 620px) and (min-width: 640px) {
   .hero { min-height: 340px; }
-  .hero__name { font-size: 12.8vw; }
+  .hero__frame { --name: 12.8vw; }
 }
 
 /* ─────────────────────────────────────────────
