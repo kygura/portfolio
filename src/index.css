@@ -206,16 +206,18 @@
 }
 /* A block of colour and a picture, parted by one slanted cut that crosses the O
    of the name through its middle. --ox / --oy is that middle, in ems of the name
-   (measured on Literata 900). The cut starts at a set place along the top and
-   runs through that middle to a point as far again below it, past the frame. */
+   (measured on Literata 900). The cut is the line through two points well past
+   the frame, one above and one below. --lean is how far it goes across for each
+   step down, the tangent of its angle: 0.287 is 16 degrees, 0.404 is 22, 0.532 is 28. */
 .hero__frame {
   position: relative; flex: 1; min-height: 0; overflow: hidden;
   --name: 15.8vw;
   --slit: clamp(8px, 1vw, 14px);
   --ox: calc(var(--page-gutter) + 2.088 * var(--name) + var(--slit) / 2);
   --oy: calc(100% - 0.396 * var(--name));
-  --hi-x: calc(35% + 15vh); --hi-y: 0%;
-  --lo-x: calc(2 * var(--ox) - var(--hi-x)); --lo-y: calc(2 * var(--oy));
+  --lean: 0.404;
+  --hi-x: calc(var(--ox) + var(--lean) * 200vh); --hi-y: calc(var(--oy) - 200vh);
+  --lo-x: calc(var(--ox) - var(--lean) * 200vh); --lo-y: calc(var(--oy) + 200vh);
 }
 .hero__field, .hero__pic, .hero__slit { position: absolute; inset: 0; }
 .hero__field { background: var(--accent); color: var(--on-accent); }
@@ -287,6 +289,10 @@
   text-transform: uppercase;
 }
 .hero__strip .hero__cue { margin-left: auto; }
+/* Upright tablets: the full lean would run into C.A. */
+@media (max-aspect-ratio: 1/1) {
+  .hero__frame { --lean: 0.287; }
+}
 @media (max-width: 760px) {
   .hero__frame { --name: 16.5vw; --top: 36%; --drop: 56px; }
   .hero__pic { clip-path: polygon(0 calc(var(--top) + var(--drop)), 100% var(--top), 100% 100%, 0 100%); }
@@ -300,12 +306,7 @@
 /* Landscape phones: the name gives way to the line above it. */
 @media (max-height: 620px) and (min-width: 640px) {
   .hero { min-height: 340px; }
-  /* So little height would lay the cut far over: here it keeps a 10 degree lean. */
-  .hero__frame {
-    --name: 12.8vw;
-    --hi-x: calc(var(--ox) + 35.6vh); --hi-y: calc(var(--oy) - 200vh);
-    --lo-x: calc(var(--ox) - 35.6vh); --lo-y: calc(var(--oy) + 200vh);
-  }
+  .hero__frame { --name: 12.8vw; }
 }
 
 /* ─────────────────────────────────────────────
