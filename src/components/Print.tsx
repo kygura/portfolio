@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { stillUrl, type SheetMeta } from "@/hero/sheets";
-import { useHalftone } from "@/theme/accent";
+import { ACCENTS, useAccent, useHalftone } from "@/theme/accent";
 
 /** A still of a hero scene, for decoration: full colour, or dots with the halftone filter on (see .print in index.css). */
 const Print = ({ scene, at = "50% 50%" }: { scene: SheetMeta["id"]; at?: string }) => {
-  const still = stillUrl(scene, useHalftone());
+  const still = stillUrl(scene, useHalftone(), ACCENTS[useAccent()].id);
   return <span className="print" aria-hidden="true" style={{ "--still": `url(${still})`, "--at": at } as CSSProperties} />;
 };
 

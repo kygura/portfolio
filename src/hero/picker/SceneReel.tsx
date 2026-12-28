@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
-import { SHEETS } from "@/hero/sheets";
+import { SHEETS, thumbUrl } from "@/hero/sheets";
 import { tryOn, type PickerProps } from "./tryOn";
 
-/** The filmstrip: a slanted still per scene with its name below, the one in hand opened out. */
-const SceneReel = ({ halftone, ...p }: PickerProps & { halftone: boolean }) => {
+/** The filmstrip: a slanted still per scene, in the theme's colours, with its name below, the one in hand opened out. */
+const SceneReel = ({ halftone, accent, ...p }: PickerProps & { halftone: boolean; accent: string }) => {
   const reel = useRef<HTMLDivElement>(null);
   // Where the reel scrolls (phones), keep the live scene in the middle.
   useEffect(() => {
@@ -31,7 +31,7 @@ const SceneReel = ({ halftone, ...p }: PickerProps & { halftone: boolean }) => {
           {...tryOn(i, p)}
         >
           <span className="sreel__still">
-            <img src={`${halftone ? "/prints" : "/posters/scenes"}/thumbs/${s.id}.webp`} alt="" decoding="async" draggable={false} />
+            <img src={thumbUrl(s.id, halftone, accent)} alt="" decoding="async" draggable={false} />
           </span>
           <span className="sreel__name">{s.name}</span>
         </button>

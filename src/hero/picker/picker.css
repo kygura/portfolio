@@ -14,9 +14,12 @@
   clip-path: polygon(var(--s) 0, 100% 0, calc(100% - var(--s)) 100%, 0 100%);
 }
 .sreel__still img { width: 100%; height: 100%; object-fit: cover; opacity: 0.75; }
-[data-duotone] .sreel__still { background: var(--accent); }
 .sreel__frame.is-on { flex-grow: 2; color: var(--ink); }
 .sreel__frame.is-on img { opacity: 1; }
+/* A print dims by its paper alone: its ink is the scene's black either way. */
+[data-duotone] .sreel__still { background: color-mix(in srgb, var(--accent) 75%, var(--bg)); }
+[data-duotone] .sreel__still img { opacity: 1; }
+[data-duotone] .sreel__frame.is-on .sreel__still { background: var(--accent); }
 .sreel__frame.is-now .sreel__still::after { content: ""; position: absolute; inset: auto 0 0; height: 5px; background: var(--accent); }
 [data-duotone] .sreel__frame.is-now .sreel__still::after { background: var(--ink); }
 .hero__strip .sreel__frame:focus-visible { outline: 0; }
