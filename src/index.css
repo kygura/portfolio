@@ -214,7 +214,7 @@
   --name: 15.8vw;
   --slit: clamp(8px, 1vw, 14px);
   --ox: calc(var(--page-gutter) + 2.088 * var(--name) + var(--slit) / 2);
-  --oy: calc(100% - 0.396 * var(--name));
+  --oy: calc(100% - 0.372 * var(--name));
   --lean: 0.404;
   --hi-x: calc(var(--ox) + var(--lean) * 200vh); --hi-y: calc(var(--oy) - 200vh);
   --lo-x: calc(var(--ox) - var(--lean) * 200vh); --lo-y: calc(var(--oy) + 200vh);
