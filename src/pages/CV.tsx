@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Download } from "lucide-react";
 import PageHead from "../components/PageHead";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { cv } from "../../content/cv";
@@ -18,6 +17,27 @@ const Section = ({ no, label, children }: { no: string; label: string; children:
     </h2>
     <div className="cv-sec__body">{children}</div>
   </section>
+);
+
+/** Lucide's download icon, with the arrow grouped so it can move while the tray stays put. */
+const DownloadIcon = () => (
+  <svg
+    width={14}
+    height={14}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <g className="cv-download-btn__arrow">
+      <path d="M12 15V3" />
+      <path d="m7 10 5 5 5-5" />
+    </g>
+  </svg>
 );
 
 const CV = () => {
@@ -49,7 +69,7 @@ const CV = () => {
             </a>
           </p>
           <a href={cv.pdf} download="CV_NCA.pdf" className="cv-download-btn">
-            <Download size={14} aria-hidden="true" />
+            <DownloadIcon />
             Download PDF
           </a>
         </div>
