@@ -206,16 +206,16 @@
 }
 /* A block of colour and a picture, parted by one slanted cut that crosses the O
    of the name through its middle. --ox / --oy is that middle, in ems of the name
-   (measured on Literata 900). The cut is the line through two points well past
-   the frame, one above and one below: 35.6 across for every 200 down. */
+   (measured on Literata 900). The cut starts at a set place along the top and
+   runs through that middle to a point as far again below it, past the frame. */
 .hero__frame {
   position: relative; flex: 1; min-height: 0; overflow: hidden;
   --name: 15.8vw;
   --slit: clamp(8px, 1vw, 14px);
   --ox: calc(var(--page-gutter) + 2.088 * var(--name) + var(--slit) / 2);
   --oy: calc(100% - 0.396 * var(--name));
-  --hi-x: calc(var(--ox) + 35.6vh); --hi-y: calc(var(--oy) - 200vh);
-  --lo-x: calc(var(--ox) - 35.6vh); --lo-y: calc(var(--oy) + 200vh);
+  --hi-x: calc(35% + 15vh); --hi-y: 0%;
+  --lo-x: calc(2 * var(--ox) - var(--hi-x)); --lo-y: calc(2 * var(--oy));
 }
 .hero__field, .hero__pic, .hero__slit { position: absolute; inset: 0; }
 .hero__field { background: var(--accent); color: var(--on-accent); }
@@ -300,7 +300,12 @@
 /* Landscape phones: the name gives way to the line above it. */
 @media (max-height: 620px) and (min-width: 640px) {
   .hero { min-height: 340px; }
-  .hero__frame { --name: 12.8vw; }
+  /* So little height would lay the cut far over: here it keeps a 10 degree lean. */
+  .hero__frame {
+    --name: 12.8vw;
+    --hi-x: calc(var(--ox) + 35.6vh); --hi-y: calc(var(--oy) - 200vh);
+    --lo-x: calc(var(--ox) - 35.6vh); --lo-y: calc(var(--oy) + 200vh);
+  }
 }
 
 /* ─────────────────────────────────────────────
