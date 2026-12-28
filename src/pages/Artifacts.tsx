@@ -56,7 +56,7 @@ const ArtifactCard = ({ artifact, index }: { artifact: Artifact; index: number }
 const Artifacts = () => {
   usePageTitle("Artifacts");
   return (
-    <div className="page-shell page-shell--wide animate-fade-in">
+    <div className="page-shell artifacts animate-fade-in">
       <PageHead em={5.55} title="Artifacts" lede="A collection of digital objects and experiments." page="artifacts" />
 
       <div className="repo-grid">

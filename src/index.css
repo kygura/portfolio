@@ -1144,6 +1144,26 @@
 .repo-card__link--live { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .repo-card__link--live:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 
+/* Artifacts: the covers share the slab's left and right edges, with the same space
+   above and below. Beside a cover, the number lines up with its top edge and the
+   button with its bottom edge. */
+.artifacts .page-head { margin-bottom: var(--page-block); }
+.artifacts .repo-grid { row-gap: var(--page-block); }
+.artifacts .repo-card { gap: 1.5rem clamp(2rem, 4vw, 4rem); }
+.artifacts .repo-card__body { display: flex; flex-direction: column; }
+.artifacts .repo-card__index { margin-bottom: 1rem; }
+/* The title is set tighter than its descenders, so the line under it needs more room. */
+.artifacts .repo-card__meta { margin-top: 1.75rem; }
+.artifacts .repo-card__description { margin-top: 1.25rem; }
+.artifacts .repo-card__links { margin-top: 1.75rem; }
+@media (min-width: 1024px) {
+  .artifacts .repo-card { align-items: stretch; }
+  .artifacts .repo-card__preview { align-self: start; }
+  .artifacts .repo-card__title { margin-top: auto; }
+  /* Short enough to stay clear of the tape deck in the window's corner. */
+  .artifacts .repo-card__description { max-width: 28rem; }
+}
+
 .repo-skeleton {
   aspect-ratio: 16 / 10;
   border: 1px dashed var(--rule-2);
