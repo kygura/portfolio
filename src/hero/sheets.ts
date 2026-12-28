@@ -25,6 +25,8 @@ export interface SheetMeta {
   res?: number;
   /** Overrides the default drag/zoom hint under the tabs. */
   hint?: string;
+  /** The scene's colours follow the theme, so it has a still and a thumbnail for each one. */
+  themed?: boolean;
   /** Set false to switch a scene off without deleting it. Disabled scenes are neither listed nor built. */
   enabled?: boolean;
   /** Hidden eggs in the scene. Listed here so the found/total count needs no scene built;
@@ -48,24 +50,28 @@ const ALL_SHEETS: SheetMeta[] = [
   },
   {
     id: "sea",
+    themed: true,
     eggs: 2,
     name: "Sea",
     aria: "Animated low-poly scene: an endless still sea with a city skyline of towers standing in it on the horizon, framed by sharp shard towers and wreckage standing in the shallows, stone hanging over the water and upside-down islands above the skyline, under two suns.",
   },
   {
     id: "astral",
+    themed: true,
     eggs: 5,
     name: "Astral",
     aria: "Animated night scene: a tilted halo ring with orbiting chrome glyphs and a chrome core in gimbal rings, chrome and wireframe polyhedra, a star tetrahedron, a great watching eye and a chrome moon with a satellite, hanging over a mirror sea under an indigo sky sprinkled with stars and fading to lilac haze.",
   },
   {
     id: "ruins",
+    themed: true,
     eggs: 3,
     name: "Ruins",
     aria: "Animated low-poly scene: misty forest ruins, a mossy stone circle around a shrine with a floating glowing crystal, rune lights and drifting wisps.",
   },
   {
     id: "drift",
+    themed: true,
     eggs: 4,
     name: "Drift",
     aria: "Animated low-poly dream scene, seen side-on: far out on a still, mirror-like sea, a long train with lit windows and shadowy passengers crosses the horizon on rails just under the surface, past sharp shard towers, slant-cut blades and broken stacks standing in the water, half-sunk debris, rings and doorways to nowhere, stones hanging in the air and upside-down islands floating under a low sun.",
@@ -79,6 +85,7 @@ const ALL_SHEETS: SheetMeta[] = [
   },
   {
     id: "rift",
+    themed: true,
     eggs: 3,
     name: "Rift",
     aria: "Animated low-poly forested mountain valley wasteland at dusk: conifers and dead snags filling the floor and climbing the walls to a treeline, spires crowning the ridges and rising out of the canopy, blades as tall as the walls jutting out of them and leaning over the trees, a colossal shard wedged from wall to wall with glowing seams, a river of broken glass down a clearing, mist in the trees, falling ash, hanging stone and upside-down islands against an ember sky, the sun low in the notch at the far end.",
@@ -92,6 +99,7 @@ const ALL_SHEETS: SheetMeta[] = [
   },
   {
     id: "field",
+    themed: true,
     print: { invert: true, auto: 0, lo: 0.45, hi: 0.6, noise: 0 },
     res: 1.6,
     eggs: 1,
@@ -120,6 +128,7 @@ const ALL_SHEETS: SheetMeta[] = [
   },
   {
     id: "orb",
+    themed: true,
     print: { lo: 0.22, hi: 0.5 },
     eggs: 2,
     name: "Orb",
@@ -134,6 +143,7 @@ const ALL_SHEETS: SheetMeta[] = [
   },
   {
     id: "sortie",
+    themed: true,
     print: { auto: 0, lo: 0.2, hi: 0.5 },
     eggs: 2,
     name: "Sortie",
@@ -148,9 +158,17 @@ export const EGG_TOTAL = SHEETS.reduce((n, s) => n + (s.eggs ?? 0), 0);
 
 /** Still frame of a scene: shown on the home stage while the live scene loads,
  *  and on the 404. With the halftone filter on it is black dots on transparent,
- *  else full colour; every palette shares both. Made by scripts/capture-scene-posters.ts. */
-export const stillUrl = (id: SheetMeta["id"], halftone: boolean) =>
-  halftone ? `/prints/${id}.webp` : `/posters/scenes/${id}.webp`;
+ *  and every theme shares it; else full colour, in the theme's own colours where the scene
+ *  takes them (`themed`). `accent` is the theme's id. Made by scripts/capture-scene-posters.ts. */
+export const stillUrl = (id: SheetMeta["id"], halftone: boolean, accent: string) => `${stillDir(id, halftone, accent)}/${id}.webp`;
+
+/** The same still, small, for the picker's filmstrip. Made by scripts/scene-thumbs.ts. */
+export const thumbUrl = (id: SheetMeta["id"], halftone: boolean, accent: string) => `${stillDir(id, halftone, accent)}/thumbs/${id}.webp`;
+
+const stillDir = (id: SheetMeta["id"], halftone: boolean, accent: string) => {
+  if (halftone) return "/prints";
+  return SHEETS.find((s) => s.id === id)?.themed ? `/posters/scenes/${accent}` : "/posters/scenes";
+};
 
 /** Position of a scene by its id (the /?scene=<id> value), or -1. */
 export const sheetIndex = (id: string | undefined) => SHEETS.findIndex((s) => s.id === id);

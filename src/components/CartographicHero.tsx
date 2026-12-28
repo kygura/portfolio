@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { isTyping } from "@/theme/keymap";
 import { pickHomeScene, sheetIndex, SHEETS, stillUrl } from "@/hero/sheets";
-import { readStored, useHalftone, writeStored } from "@/theme/accent";
+import { ACCENTS, readStored, useAccent, useHalftone, writeStored } from "@/theme/accent";
 import { useHeroStage } from "@/hero/useHeroStage";
 import { preloadScene } from "@/hero/preload";
 import SceneReel from "@/hero/picker/SceneReel";
@@ -46,6 +46,7 @@ const CartographicHero = () => {
   const covered = useRef(false);
   const { canvasRef, cipherCanvasRef, stageRef, engineRef, noGl, egg, cipherOn, shown } = useHeroStage(sheet, covered);
   const halftone = useHalftone();
+  const accent = ACCENTS[useAccent()].id;
   const cur = SHEETS[sheet];
   // The still stays up until the live scene is on the canvas (or for good, without WebGL).
   const live = cipherOn || shown === sheet;
@@ -120,10 +121,10 @@ const CartographicHero = () => {
   const warm = useCallback(
     (to: number) => {
       const i = (to + SHEETS.length) % SHEETS.length;
-      preloadScene(SHEETS[i].id, halftone);
+      preloadScene(SHEETS[i].id, halftone, accent);
       engineRef.current?.warm(i);
     },
-    [engineRef, halftone],
+    [engineRef, halftone, accent],
   );
   // Resting on a scene in the picker gets the rest of it ready.
   useEffect(() => {
@@ -194,7 +195,7 @@ const CartographicHero = () => {
                 key={stillKey}
                 className={`hero__still${stillUp ? "" : " is-gone"}`}
                 data-dir={dir}
-                src={stillUrl(cur.id, halftone)}
+                src={stillUrl(cur.id, halftone, accent)}
                 onLoad={() => setStillIn(stillKey)}
                 alt=""
                 aria-hidden="true"
@@ -205,7 +206,7 @@ const CartographicHero = () => {
               <img
                 key={preview.id}
                 className="hero__still hero__preview"
-                src={stillUrl(preview.id, halftone)}
+                src={stillUrl(preview.id, halftone, accent)}
                 alt=""
                 aria-hidden="true"
               />
@@ -264,7 +265,7 @@ const CartographicHero = () => {
             <ChevronRight size={14} aria-hidden="true" />
           </button>
         </nav>
-        <SceneReel sheet={sheet} active={active} halftone={halftone} onTry={setActive} onPick={pick} />
+        <SceneReel sheet={sheet} active={active} halftone={halftone} accent={accent} onTry={setActive} onPick={pick} />
         <span className="hero__cue" aria-hidden="true">
           Scroll <i>&darr;</i>
         </span>

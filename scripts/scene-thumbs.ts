@@ -1,33 +1,35 @@
 /**
  * Small copies of the scene stills for the scene picker's filmstrip: colour
- * from public/posters/scenes, halftone from public/prints.
+ * from public/posters/scenes (and its folder per theme), halftone from
+ * public/prints. Cipher aside, they keep the still's own colours and framing,
+ * so each one looks like the scene it opens.
  *
  * Usage: node --experimental-strip-types scripts/scene-thumbs.ts
  */
-import { mkdir } from "node:fs/promises";
+import { mkdir, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
 import { SHEETS } from "../src/hero/sheets.ts";
 
-/** Stills too dark or too sparse to read at this size: a closer crop (of the 960x600 still), lifted to full range. */
-const CLOSER: Partial<Record<string, { left: number; top: number; width: number; height: number }>> = {
-  cipher: { left: 376, top: 368, width: 192, height: 120 },
-  field: { left: 160, top: 100, width: 640, height: 400 },
-  sortie: { left: 200, top: 100, width: 640, height: 400 },
-};
+/** Cipher's glyphs vanish at this size, so it gets a closer crop (of the 960x600 still), brightened. */
+const CIPHER = { left: 376, top: 368, width: 192, height: 120 };
 
-const root = join(import.meta.dirname, "..");
+const pub = join(import.meta.dirname, "..", "public");
+const colour = join(pub, "posters/scenes");
+const themes = (await readdir(colour, { withFileTypes: true })).filter((d) => d.isDirectory() && d.name !== "thumbs").map((d) => d.name);
 
-for (const dir of ["public/posters/scenes", "public/prints"]) {
-  const out = join(root, dir, "thumbs");
-  await mkdir(out, { recursive: true });
+async function thumbs(dir: string, ids: string[]) {
+  await mkdir(join(dir, "thumbs"), { recursive: true });
   await Promise.all(
-    SHEETS.map(({ id }) => {
-      let still = sharp(join(root, dir, `${id}.webp`));
-      const crop = CLOSER[id];
-      // The halftone prints are already black on bare colour, so only the colour stills are lifted.
-      if (crop && dir !== "public/prints") still = sharp(join(root, dir, `${id}.webp`)).extract(crop).normalise().linear(id === "cipher" ? 2.2 : 1.2, 0);
-      return still.resize(224, 140, { fit: "cover" }).webp({ quality: 70 }).toFile(join(out, `${id}.webp`));
+    ids.map((id) => {
+      const still = sharp(join(dir, `${id}.webp`));
+      if (id === "cipher" && dir === colour) still.extract(CIPHER).normalise().linear(2.2, 0);
+      return still.resize(224, 140, { fit: "cover" }).webp({ quality: 70 }).toFile(join(dir, "thumbs", `${id}.webp`));
     }),
   );
 }
+
+const ids = (themed: boolean) => SHEETS.filter((s) => Boolean(s.themed) === themed).map((s) => s.id);
+await thumbs(join(pub, "prints"), SHEETS.map((s) => s.id));
+await thumbs(colour, ids(false));
+for (const theme of themes) await thumbs(join(colour, theme), ids(true));
