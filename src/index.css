@@ -1414,8 +1414,27 @@
     font-family: var(--f-mono); font-size: var(--t-label); letter-spacing: 0.16em; text-transform: uppercase;
     background-color: var(--accent);
     color: var(--on-accent);
+    transition: background-color 0.2s, color 0.2s;
   }
-  .cv-download-btn:hover { background-color: var(--ink); color: var(--on-accent); }
+  .cv-download-btn:focus-visible { background-color: var(--ink); color: var(--bg); }
+  /* Only where a pointer can hover, so a tap doesn't leave it lit. */
+  @media (hover: hover) {
+    .cv-download-btn:hover { background-color: var(--ink); color: var(--bg); }
+  }
+  /* The arrow drops into its tray, a frame per 80ms beat, and stays there until the pointer leaves.
+     Lengths are in the icon's 24-unit box, so the button keeps its size. */
+  @media (prefers-reduced-motion: no-preference) {
+    .cv-download-btn__arrow { transition: transform 160ms steps(2, jump-start); }
+    .cv-download-btn:focus-visible .cv-download-btn__arrow { transform: translateY(3px); animation: cvArrowDrop 240ms step-end; }
+    @media (hover: hover) {
+      .cv-download-btn:hover .cv-download-btn__arrow { transform: translateY(3px); animation: cvArrowDrop 240ms step-end; }
+    }
+  }
+}
+@keyframes cvArrowDrop {
+  0% { transform: translateY(2px); }
+  33.33% { transform: translateY(4px); }
+  66.67%, 100% { transform: translateY(3px); }
 }
 
 /* ─────────────────────────────────────────────
