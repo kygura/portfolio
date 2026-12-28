@@ -73,12 +73,19 @@ void main(){
   float a = mix(0.46, 1.0, fg);
   float nearK = 1.0 - smoothstep(25.0, 160.0, vDepth);
 
-  // Ripple streaks: long lines across the view, wobbling as a slow swell passes under them.
+  // Ripple streaks: long lines across the view, wobbling as a slow swell passes under them. To the
+  // sides they run the other way, so they lie across that view too, and fade out where the two meet.
+  vec2 o = abs(vWP.xz - cameraPosition.xz);
+  float q = o.x / max(o.y, 0.001);
+  if (q > 1.9) w = w.yx;
   float wob = vn(vec2(w.x * 0.04, w.y * 0.25) + uTime * 0.04) * 2.2;
   float band = fract(w.y * 0.42 + wob + sin(w.x * 0.07 + uTime * 0.35) * 0.12);
   float streak = smoothstep(0.07, 0.0, abs(band - 0.5)) * (0.35 + 0.65 * vn(w * vec2(0.18, 1.0) + uTime * 0.08)) * nearK;
+  streak *= smoothstep(0.0, 0.5, abs(q - 1.9));
   c = mix(c, uFoam, streak * 0.3);
   a = max(a, streak * 0.45);
+
+  if (q > 1.9) w = w.yx;
 
   // Glitter on the line from the eye to the sun.
   vec2 eye = cameraPosition.xz, dir = normalize(uSunXZ - eye), rel = vWP.xz - eye;
@@ -283,6 +290,85 @@ export function* buildDrift(kit: PsxKit): Generator<void, SceneDef, void> {
   }
   const lantern = lanternPivot!;
 
+  /* ---- behind the eye: the stop this train doesn't make, a platform with its shelter and lamps
+     lit, and the towers going on round the rest of the horizon. Drawn only when the view turns
+     that far. The random stream is put back after it, so the spray comes out the same. ---- */
+  yield;
+  const rear = new THREE.Group();
+  above.add(rear);
+  const stream = kit.stream.get();
+  // A place `r` from the eye, anywhere but the opening view; `f` runs 0 to 1 round the arc behind.
+  const round = (f: number, r: number): [number, number] => {
+    const a = 1.36 + f * (Math.PI * 2 - 2.72);
+    return [Math.sin(a) * r, 34 - Math.cos(a) * r];
+  };
+  {
+    const b = W.batch(0), PX = 5, PZ = 64, L = 34, Y = 1.05;
+    b.add(box(L, 0.45, 6.4), mCream, PX, Y - 0.22, PZ);
+    b.add(box(L + 0.1, 0.12, 0.5), mMetal, PX, Y + 0.02, PZ - 3);
+    for (let i = 0; i < 9; i++) for (const s of [-2.4, 2.4]) b.add(box(0.5, 1.4, 0.5), mDebris, PX - L / 2 + 1.5 + i * ((L - 3) / 8), 0.3, PZ + s);
+    // The shelter: a back wall with lit windows, posts and a flat roof leaning up toward the line.
+    b.add(box(15, 2.9, 0.25), mBody, PX - 3, Y + 1.45, PZ + 1.9);
+    for (let i = 0; i < 5; i++) b.add(box(1.9, 1.1, 0.32), mWin, PX - 8.8 + i * 2.9, Y + 1.85, PZ + 1.9);
+    for (let i = 0; i < 4; i++) b.add(box(0.2, 3.5, 0.2), mIron, PX - 9.9 + i * 4.6, Y + 1.75, PZ - 1.3);
+    b.add(box(17, 0.28, 5), mRoof, PX - 3, Y + 3.45, PZ + 0.2, 0.09);
+    for (const x of [-7, -1.4]) {
+      b.add(box(3, 0.14, 0.7), mRust, PX + x, Y + 0.55, PZ + 1.2);
+      b.add(box(3, 0.6, 0.1), mRust, PX + x, Y + 0.95, PZ + 1.55);
+      for (const s of [-1.2, 1.2]) b.add(box(0.12, 0.5, 0.6), mIron, PX + x + s, Y + 0.25, PZ + 1.2);
+    }
+    // The name board, and a clock on a post.
+    for (const s of [-1.7, 1.7]) b.add(box(0.14, 2.6, 0.14), mIron, PX + 9.4 + s, Y + 1.3, PZ + 0.6);
+    b.add(box(3.9, 0.95, 0.14), mIron, PX + 9.4, Y + 2.2, PZ + 0.5);
+    b.add(box(3.4, 0.16, 0.18), mSeam, PX + 9.4, Y + 2.2, PZ + 0.5);
+    b.add(box(0.16, 4.2, 0.16), mIron, PX + 14, Y + 2.1, PZ - 1.4);
+    b.add(facet(new THREE.CylinderGeometry(0.72, 0.72, 0.3, 12).rotateX(Math.PI / 2)), mIron, PX + 14, Y + 4.4, PZ - 1.4);
+    b.add(facet(new THREE.CylinderGeometry(0.58, 0.58, 0.36, 12).rotateX(Math.PI / 2)), mWin, PX + 14, Y + 4.4, PZ - 1.4);
+    b.add(box(0.07, 0.46, 0.42), mIron, PX + 14, Y + 4.58, PZ - 1.4);
+    b.add(box(0.32, 0.07, 0.42), mIron, PX + 13.86, Y + 4.4, PZ - 1.4);
+    for (const x of [-15.4, 6.2, 16.2]) {
+      b.add(box(0.14, 4.6, 0.14), mIron, PX + x, Y + 2.3, PZ + 2.2);
+      b.add(box(0.12, 0.12, 1.5), mIron, PX + x, Y + 4.6, PZ + 1.5);
+      b.add(box(0.5, 0.35, 0.5), mLamp, PX + x, Y + 4.4, PZ + 0.8);
+    }
+    // Steps down into the water at one end.
+    for (let i = 0; i < 4; i++) b.add(box(0.7, 0.9 - i * 0.24, 3), mCream, PX + L / 2 + 0.35 + i * 0.7, (0.9 - i * 0.24) / 2, PZ);
+    yield;
+    for (let i = 0; i < 22; i++) {
+      const [x, z] = round(rnd(), between(12, 120));
+      if (Math.abs(x - PX) < 24 && Math.abs(z - PZ) < 9) continue;
+      W.junk(b, x, 0, z, between(0.6, 1.8));
+    }
+    for (let i = 0; i < 12; i++) {
+      const [x, z] = round((i + rnd()) / 12, between(70, 150));
+      W.spire(b, x, 0, z, between(6, 26), [mSpire, mSpire2], true);
+    }
+    for (let i = 0; i < 40; i++) {
+      const [x, z] = round((i + rnd()) / 40, between(190, 350));
+      W.spire(b, x, 0, z, between(18, 80), [mSpire, mSpire2, mGlass], true);
+    }
+    yield;
+    for (let i = 0; i < 44; i++) {
+      const [x, z] = round((i + rnd()) / 44, between(450, 740));
+      W.spire(b, x, 0, z, between(50, 190), [mFar], false);
+    }
+    // Cloud lies along the horizon, so it is turned to face the eye.
+    for (let i = 0; i < 16; i++) {
+      const near = i % 3 === 0, [x, z] = round((i + rnd()) / 16, near ? between(230, 360) : between(470, 720));
+      b.add(W.cloud(near ? between(30, 60) : between(60, 150)), mCloud, x, near ? between(10, 28) : between(50, 190), z, 0, Math.atan2(x, z - 34), 0);
+    }
+    for (let i = 0; i < 9; i++) {
+      const near = i % 2 === 0, [x, z] = round((i + rnd()) / 9, near ? between(190, 310) : between(400, 640));
+      b.add(W.island(near ? between(4, 9) : between(14, 34)), near ? mSpire : mFar, x, near ? between(30, 80) : between(90, 220), z, 0, rnd() * 3, 0);
+    }
+    yield* b.flushing(rear);
+  }
+  const hangRear = W.hanging(rear, 14, [mDebris, mSpire2, mRust], (s) => {
+    const [x, z] = round(rnd(), between(24, 120));
+    return [x, between(2.5, 12) + s, z];
+  });
+  kit.stream.set(stream);
+
   /* ---- the reflection: a copy of everything above, flipped through the surface ---- */
   yield;
   const below = above.clone();
@@ -352,7 +438,7 @@ export function* buildDrift(kit: PsxKit): Generator<void, SceneDef, void> {
     cam,
     fog,
     fov: [50, 66],
-    limits: { pitch: [-0.22, 0.3], zoom: [0.85, 3.2], yaw: 0.25 },
+    limits: { pitch: [-0.22, 0.3], zoom: [0.85, 3.2] },
     standing: true,
     labels: [
       { name: "Train", sub: `${N} CARS, NO STOPS`, at: (v) => { onTrain(v, HALF - 6, 6); } },
@@ -422,6 +508,8 @@ export function* buildDrift(kit: PsxKit): Generator<void, SceneDef, void> {
       cam.position.set(Math.sin(t * 0.05) * 2 + view.px * 1.5, 3.4 - view.py * 0.4, 34);
       cam.lookAt(6 + view.px * 6 + Math.sin(t * 0.04) * 2, 4.6 - view.py * 3, TZ);
       kit.look(cam);
+      rear.visible = kit.reach(cam)[1] > 1.2;
+      if (rear.visible) hangRear(t);
       sky.position.copy(cam.position);
       sea.position.set(cam.position.x, 0, cam.position.z);
       sunDir.copy(SUN).sub(cam.position).normalize();

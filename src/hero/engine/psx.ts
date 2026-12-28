@@ -568,6 +568,22 @@ export function createKit(accent: Accent) {
       cam.updateProjectionMatrix();
     }
   };
+  /* How far round the lens reaches, as the smallest and largest angle (radians, 0 to pi) that
+     any of the picture makes with the scene's opening direction, -z. Scenery that only comes
+     into view on a turn is drawn only then: its bounds surround the camera, so three's own
+     culling would keep it in every frame. */
+  const ray = new THREE.Vector3();
+  const reach = (cam: THREE.PerspectiveCamera): [number, number] => {
+    const ty = Math.tan((cam.fov * Math.PI) / 360) / view.zoom, tx = ty * cam.aspect;
+    let lo = Math.PI, hi = 0;
+    for (const [x, y] of [[0, 0], [-tx, -ty], [tx, -ty], [-tx, ty], [tx, ty]]) {
+      ray.set(x, y, -1).applyQuaternion(cam.quaternion);
+      const a = Math.atan2(Math.abs(ray.x), -ray.z);
+      lo = Math.min(lo, a);
+      hi = Math.max(hi, a);
+    }
+    return [lo, hi];
+  };
   const gridRef = (x: number, z: number, span: number) =>
     "ABCDEFGH".charAt(Math.max(0, Math.min(7, Math.floor((x + span) / (span / 4))))) +
     "-" +
@@ -578,7 +594,7 @@ export function createKit(accent: Accent) {
     tex: { tStone, tMoss, tBark, tLeaf, tGround, tPlain, tWater, tSand, tGlass },
     psx, lineMat, facet, wallUV, mesh, batcher, segs, circle, skyDome, sunDisc, flare, M,
     view,
-    orbit, look,
+    orbit, look, reach,
     pad, dms, bearing, gridRef,
   };
 }

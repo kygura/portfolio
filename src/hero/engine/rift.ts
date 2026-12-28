@@ -17,7 +17,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { pulse, type PsxKit, type SceneDef } from "./psx";
-import { createWaste } from "./wasteland";
+import { createWaste, type WasteBatch } from "./wasteland";
 
 const P = {
   zen: "#1a2140",
@@ -103,12 +103,15 @@ export function* buildRift(kit: PsxKit): Generator<void, SceneDef, void> {
     const n = noise(x, z), w = Wv(z), ax = Math.abs(x), d = ax - w;
     let h = n * 0.08 + Math.pow(Math.min(1, ax / w), 2) * 2;
     if (d > 0) h += wall(d, Math.sign(x), z) + n * Math.min(1.3, d / 25);
+    // Well behind the camera the floor climbs to the head of the valley.
+    if (z > 220) h += 78 * THREE.MathUtils.smoothstep(z, 220, 560) * Math.max(0, 1 - Math.max(0, d) / 160);
     return h;
   };
-  {
-    const geo = new THREE.PlaneGeometry(1000, 1500, 130, 180);
+  /** The ground over a stretch of the valley `len` long, centred on `mid`. */
+  const land = function* (len: number, rows: number, mid: number, parent: THREE.Object3D) {
+    const geo = new THREE.PlaneGeometry(1000, len, 130, rows);
     geo.rotateX(-Math.PI / 2);
-    geo.translate(0, 0, -550);
+    geo.translate(0, 0, mid);
     const p = geo.attributes.position, uv = geo.attributes.uv;
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), z = p.getZ(i), y = groundH(x, z);
@@ -140,11 +143,12 @@ export function* buildRift(kit: PsxKit): Generator<void, SceneDef, void> {
       return out;
     };
     yield;
-    kit.mesh(pick(floor), mFloor, scene);
+    kit.mesh(pick(floor), mFloor, parent);
     yield;
-    kit.mesh(pick(rock), mRock, scene);
+    kit.mesh(pick(rock), mRock, parent);
     yield;
-  }
+  };
+  yield* land(1500, 180, -550, scene);
 
   /* ---- the forest: conifers on the floor and up the walls, thinning out to a treeline,
      dead snags among them, a clearing down the middle for the river ---- */
@@ -152,126 +156,129 @@ export function* buildRift(kit: PsxKit): Generator<void, SceneDef, void> {
   // Ground distance from where the camera hovers (it drifts a few units around x 0, z 64).
   const far = (x: number, z: number, r: number) => Math.hypot(x, z - 64) > r;
   const TREE_LOD = 180, BUSH_LOD = 120;
-  {
-    const fb = W.batch();
-    const trunk = facet(new THREE.CylinderGeometry(0.22, 0.4, 4, 5, 1, true).translate(0, 2, 0));
-    const crown = facet(
-      mergeGeometries([
-        new THREE.ConeGeometry(2.6, 5, 6, 1, true).translate(0, 5, 0),
-        new THREE.ConeGeometry(2.0, 4.2, 6, 1, true).translate(0, 7.6, 0),
-        new THREE.ConeGeometry(1.3, 3.6, 6, 1, true).translate(0, 10, 0),
-      ])!,
-      0.25,
-    );
-    const snag = facet(
-      mergeGeometries([
-        new THREE.CylinderGeometry(0.12, 0.32, 10, 5, 1, true).translate(0, 5, 0),
-        new THREE.CylinderGeometry(0.03, 0.09, 3, 4, 1, true).translate(0, 1.5, 0).rotateZ(0.9).translate(0, 6.5, 0),
-        new THREE.CylinderGeometry(0.03, 0.08, 2.4, 4, 1, true).translate(0, 1.2, 0).rotateZ(-1.1).translate(0, 7.8, 0),
-        new THREE.CylinderGeometry(0.03, 0.07, 2, 4, 1, true).translate(0, 1, 0).rotateX(0.9).translate(0, 8.6, 0),
-      ])!,
-    );
-    // Broadleaf trees: a taller trunk under a lumpy crown of a few rough balls.
-    const bTrunk = facet(new THREE.CylinderGeometry(0.2, 0.42, 5.5, 5, 1, true).translate(0, 2.75, 0));
-    const bCrown = facet(
-      mergeGeometries([
-        new THREE.IcosahedronGeometry(2.6, 0).translate(0, 6.8, 0),
-        new THREE.IcosahedronGeometry(2.0, 0).translate(1.6, 6.0, 0.6),
-        new THREE.IcosahedronGeometry(1.9, 0).translate(-1.3, 6.3, -0.9),
-        new THREE.IcosahedronGeometry(1.6, 0).translate(0.2, 8.6, 0.3),
-      ])!,
-      0.5,
-    );
-    /* Far down the valley a tree is a few pixels of the low-res frame: a pine is one cone down to
-       the ground (its trunk would be under a pixel wide), a broadleaf one ball on a three-sided
-       trunk. These shapes are not roughened: roughening draws from rnd(), and the placements
-       below must draw the same numbers as before. */
-    const crownFar = facet(new THREE.ConeGeometry(2.6, 11, 6, 1, true).translate(0, 6.3, 0));
-    const bTrunkFar = facet(new THREE.CylinderGeometry(0.2, 0.42, 5.5, 3, 1, true).translate(0, 2.75, 0));
-    const bCrownFar = facet(new THREE.IcosahedronGeometry(3.2, 0).translate(0.1, 6.8, 0));
-    // Fine grid over the floor and lower walls, a coarser one further up the mountainsides.
-    const STEP = 5;
-    const cols: [number, number][] = [];
-    for (let gx = -280; gx < 280; ) {
-      const st = Math.abs(gx) < 170 ? STEP : 8;
-      cols.push([gx, st]);
-      gx += st;
-    }
-    for (let z = 40; z > -820; z -= STEP) {
-      yield;
-      for (const [gx, st] of cols) {
-        const x = gx + (rnd() - 0.5) * st, zz = z + (rnd() - 0.5) * STEP, y = groundH(x, zz);
-        const clear = Math.abs(x - riverX(zz)) - (5 + -zz * 0.006);
-        // Dense on the floor, thinning with height up the walls; none in the river's clearing.
-        const onFloor = Math.abs(x) < Wv(zz);
-        const p = (onFloor ? 0.82 : 0.72) * THREE.MathUtils.smoothstep(205 - y, 0, 60) * THREE.MathUtils.smoothstep(clear, 0, 6);
-        if (rnd() > p) continue;
-        const s = between(0.8, 1.7) * (y > 130 ? 0.8 : 1), ry = rnd() * 6.28, kind = rnd();
-        // Broadleaf trees crowd the warm valley bottom and thin out up the walls, where the pines take over.
-        const broad = onFloor ? 0.4 : 0.4 * THREE.MathUtils.smoothstep(70 - y, 0, 50);
-        const lo = far(x, zz, TREE_LOD);
-        if (kind < 0.035) {
-          fb.add(snag, mSnag, x, y - 0.4, zz, (rnd() - 0.5) * 0.12, ry, (rnd() - 0.5) * 0.12, s * 1.3);
-        } else if (kind < 0.035 + broad) {
-          fb.add(lo ? bTrunkFar : bTrunk, mBark, x, y - 0.3, zz, 0, ry, 0, s);
-          fb.add(lo ? bCrownFar : bCrown, mLeaf[Math.floor(rnd() * 3)], x, y - 0.3, zz, 0, ry, 0, s * between(0.85, 1.15));
-        } else {
-          if (!lo) fb.add(trunk, mBark, x, y - 0.3, zz, 0, ry, 0, s);
-          fb.add(lo ? crownFar : crown, mPine[Math.floor(rnd() * 3)], x, y - 0.3, zz, 0, ry, 0, s);
-        }
+  /** Half width of the river's clearing: it widens down the valley, and a little up it past the camera. */
+  const clearing = (z: number) => 5 + (z > 60 ? z - 60 : -z) * 0.006;
+  // What stands ahead of the camera, and what stands behind it: each is drawn only while in view.
+  const front = new THREE.Group(), rear = new THREE.Group();
+  scene.add(front, rear);
+  const fb = W.batch();
+  const trunk = facet(new THREE.CylinderGeometry(0.22, 0.4, 4, 5, 1, true).translate(0, 2, 0));
+  const crown = facet(
+    mergeGeometries([
+      new THREE.ConeGeometry(2.6, 5, 6, 1, true).translate(0, 5, 0),
+      new THREE.ConeGeometry(2.0, 4.2, 6, 1, true).translate(0, 7.6, 0),
+      new THREE.ConeGeometry(1.3, 3.6, 6, 1, true).translate(0, 10, 0),
+    ])!,
+    0.25,
+  );
+  const snag = facet(
+    mergeGeometries([
+      new THREE.CylinderGeometry(0.12, 0.32, 10, 5, 1, true).translate(0, 5, 0),
+      new THREE.CylinderGeometry(0.03, 0.09, 3, 4, 1, true).translate(0, 1.5, 0).rotateZ(0.9).translate(0, 6.5, 0),
+      new THREE.CylinderGeometry(0.03, 0.08, 2.4, 4, 1, true).translate(0, 1.2, 0).rotateZ(-1.1).translate(0, 7.8, 0),
+      new THREE.CylinderGeometry(0.03, 0.07, 2, 4, 1, true).translate(0, 1, 0).rotateX(0.9).translate(0, 8.6, 0),
+    ])!,
+  );
+  // Broadleaf trees: a taller trunk under a lumpy crown of a few rough balls.
+  const bTrunk = facet(new THREE.CylinderGeometry(0.2, 0.42, 5.5, 5, 1, true).translate(0, 2.75, 0));
+  const bCrown = facet(
+    mergeGeometries([
+      new THREE.IcosahedronGeometry(2.6, 0).translate(0, 6.8, 0),
+      new THREE.IcosahedronGeometry(2.0, 0).translate(1.6, 6.0, 0.6),
+      new THREE.IcosahedronGeometry(1.9, 0).translate(-1.3, 6.3, -0.9),
+      new THREE.IcosahedronGeometry(1.6, 0).translate(0.2, 8.6, 0.3),
+    ])!,
+    0.5,
+  );
+  /* Far down the valley a tree is a few pixels of the low-res frame: a pine is one cone down to
+     the ground (its trunk would be under a pixel wide), a broadleaf one ball on a three-sided
+     trunk. These shapes are not roughened: roughening draws from rnd(), and the placements
+     below must draw the same numbers as before. */
+  const crownFar = facet(new THREE.ConeGeometry(2.6, 11, 6, 1, true).translate(0, 6.3, 0));
+  const bTrunkFar = facet(new THREE.CylinderGeometry(0.2, 0.42, 5.5, 3, 1, true).translate(0, 2.75, 0));
+  const bCrownFar = facet(new THREE.IcosahedronGeometry(3.2, 0).translate(0.1, 6.8, 0));
+  // Fine grid over the floor and lower walls, a coarser one further up the mountainsides.
+  const STEP = 5;
+  const cols: [number, number][] = [];
+  for (let gx = -280; gx < 280; ) {
+    const st = Math.abs(gx) < 170 ? STEP : 8;
+    cols.push([gx, st]);
+    gx += st;
+  }
+  /** Plants one row of the forest across the valley at `z`. */
+  const row = function* (to: WasteBatch, z: number, step: number, across: [number, number][]) {
+    yield;
+    for (const [gx, st] of across) {
+      const x = gx + (rnd() - 0.5) * st, zz = z + (rnd() - 0.5) * step, y = groundH(x, zz);
+      const clear = Math.abs(x - riverX(zz)) - clearing(zz);
+      // Dense on the floor, thinning with height up the walls; none in the river's clearing.
+      const onFloor = Math.abs(x) < Wv(zz);
+      const p = (onFloor ? 0.82 : 0.72) * THREE.MathUtils.smoothstep(205 - y, 0, 60) * THREE.MathUtils.smoothstep(clear, 0, 6);
+      if (rnd() > p) continue;
+      const s = between(0.8, 1.7) * (y > 130 ? 0.8 : 1), ry = rnd() * 6.28, kind = rnd();
+      // Broadleaf trees crowd the warm valley bottom and thin out up the walls, where the pines take over.
+      const broad = onFloor ? 0.4 : 0.4 * THREE.MathUtils.smoothstep(70 - y, 0, 50);
+      const lo = far(x, zz, TREE_LOD);
+      if (kind < 0.035) {
+        to.add(snag, mSnag, x, y - 0.4, zz, (rnd() - 0.5) * 0.12, ry, (rnd() - 0.5) * 0.12, s * 1.3);
+      } else if (kind < 0.035 + broad) {
+        to.add(lo ? bTrunkFar : bTrunk, mBark, x, y - 0.3, zz, 0, ry, 0, s);
+        to.add(lo ? bCrownFar : bCrown, mLeaf[Math.floor(rnd() * 3)], x, y - 0.3, zz, 0, ry, 0, s * between(0.85, 1.15));
+      } else {
+        if (!lo) to.add(trunk, mBark, x, y - 0.3, zz, 0, ry, 0, s);
+        to.add(lo ? crownFar : crown, mPine[Math.floor(rnd() * 3)], x, y - 0.3, zz, 0, ry, 0, s);
       }
     }
-    yield* fb.flushing(scene);
-  }
+  };
+  for (let z = 40; z > -820; z -= STEP) yield* row(fb, z, STEP, cols);
+  yield* fb.flushing(front);
 
   /* ---- undergrowth: bushes under the trees and along the clearing, and a meadow of grass
      and a few pale flowers down the river's banks ---- */
-  {
-    const ub = W.batch();
-    const bush = facet(
-      mergeGeometries([
-        new THREE.IcosahedronGeometry(1, 0).scale(1.3, 0.8, 1.2),
-        new THREE.IcosahedronGeometry(0.75, 0).scale(1.2, 0.8, 1).translate(0.9, -0.1, 0.4),
-      ])!,
-      0.25,
-    );
-    const fern = facet(
-      mergeGeometries(
-        [0, 1.26, 2.51, 3.77, 5.03].map((a) =>
-          new THREE.ConeGeometry(0.22, 1.5, 3, 1, true).translate(0, 0.75, 0).rotateX(0.7).rotateY(a),
-        ),
-      )!,
-    );
-    const tuft = facet(
-      mergeGeometries(
-        [0, 2.1, 4.2].map((a) => new THREE.ConeGeometry(0.12, 1.1, 3, 1, true).translate(0, 0.55, 0).rotateX(0.25).rotateY(a)),
-      )!,
-    );
-    const bloom = facet(new THREE.TetrahedronGeometry(0.22, 0));
-    // A far bush is one low lump, unroughened for the same reason as the far trees.
-    const bushFar = facet(new THREE.OctahedronGeometry(1.2, 0).scale(1.4, 0.8, 1.3).translate(0.3, 0, 0.1));
-    for (let i = 0; i < 6500; i++) {
-      if (i % 300 === 0) yield;
-      // Most on the floor, the rest scattered up the lower mountainsides.
-      const z = between(-560, 50), x = (rnd() - 0.5) * (i % 3 ? 2.2 * Wv(z) : 360), y = groundH(x, z);
-      if (y > 150) continue;
-      const clear = Math.abs(x - riverX(z)) - (5 + -z * 0.006);
-      if (clear < 0.5) continue;
-      if (rnd() < 0.6) ub.add(far(x, z, BUSH_LOD) ? bushFar : bush, mBush[i % 2], x, y - 0.3, z, 0, rnd() * 6.28, 0, between(0.7, 1.9));
-      else ub.add(fern, mBush[(i + 1) % 2], x, y - 0.2, z, 0, rnd() * 6.28, 0, between(0.9, 1.6));
-    }
-    // The meadow fills the clearing and spills under the first trees; nearer the eye it is denser.
-    for (let i = 0; i < 5200; i++) {
-      if (i % 300 === 0) yield;
-      const z = -Math.pow(rnd(), 1.6) * 520 + 50, half = 7 + -z * 0.006;
-      const x = riverX(z) + (rnd() - 0.5) * 2 * half;
-      if (Math.abs(x - riverX(z)) < 1.6) continue;
-      const y = groundH(x, z), ry = rnd() * 6.28;
-      if (rnd() < 0.06) ub.add(bloom, mBloom, x, y + 0.5, z, rnd(), ry, rnd());
-      else ub.add(rnd() < 0.8 ? tuft : fern, rnd() < 0.8 ? mGrass : mBush[0], x, y - 0.15, z, 0, ry, 0, between(0.8, 1.6));
-    }
-    yield* ub.flushing(scene);
+  const ub = W.batch();
+  const bush = facet(
+    mergeGeometries([
+      new THREE.IcosahedronGeometry(1, 0).scale(1.3, 0.8, 1.2),
+      new THREE.IcosahedronGeometry(0.75, 0).scale(1.2, 0.8, 1).translate(0.9, -0.1, 0.4),
+    ])!,
+    0.25,
+  );
+  const fern = facet(
+    mergeGeometries(
+      [0, 1.26, 2.51, 3.77, 5.03].map((a) =>
+        new THREE.ConeGeometry(0.22, 1.5, 3, 1, true).translate(0, 0.75, 0).rotateX(0.7).rotateY(a),
+      ),
+    )!,
+  );
+  const tuft = facet(
+    mergeGeometries(
+      [0, 2.1, 4.2].map((a) => new THREE.ConeGeometry(0.12, 1.1, 3, 1, true).translate(0, 0.55, 0).rotateX(0.25).rotateY(a)),
+    )!,
+  );
+  const bloom = facet(new THREE.TetrahedronGeometry(0.22, 0));
+  // A far bush is one low lump, unroughened for the same reason as the far trees.
+  const bushFar = facet(new THREE.OctahedronGeometry(1.2, 0).scale(1.4, 0.8, 1.3).translate(0.3, 0, 0.1));
+  for (let i = 0; i < 6500; i++) {
+    if (i % 300 === 0) yield;
+    // Most on the floor, the rest scattered up the lower mountainsides.
+    const z = between(-560, 50), x = (rnd() - 0.5) * (i % 3 ? 2.2 * Wv(z) : 360), y = groundH(x, z);
+    if (y > 150) continue;
+    const clear = Math.abs(x - riverX(z)) - (5 + -z * 0.006);
+    if (clear < 0.5) continue;
+    if (rnd() < 0.6) ub.add(far(x, z, BUSH_LOD) ? bushFar : bush, mBush[i % 2], x, y - 0.3, z, 0, rnd() * 6.28, 0, between(0.7, 1.9));
+    else ub.add(fern, mBush[(i + 1) % 2], x, y - 0.2, z, 0, rnd() * 6.28, 0, between(0.9, 1.6));
   }
+  // The meadow fills the clearing and spills under the first trees; nearer the eye it is denser.
+  for (let i = 0; i < 5200; i++) {
+    if (i % 300 === 0) yield;
+    const z = -Math.pow(rnd(), 1.6) * 520 + 50, half = 7 + -z * 0.006;
+    const x = riverX(z) + (rnd() - 0.5) * 2 * half;
+    if (Math.abs(x - riverX(z)) < 1.6) continue;
+    const y = groundH(x, z), ry = rnd() * 6.28;
+    if (rnd() < 0.06) ub.add(bloom, mBloom, x, y + 0.5, z, rnd(), ry, rnd());
+    else ub.add(rnd() < 0.8 ? tuft : fern, rnd() < 0.8 ? mGrass : mBush[0], x, y - 0.15, z, 0, ry, 0, between(0.8, 1.6));
+  }
+  yield* ub.flushing(front);
 
   const b = W.batch();
   const side = () => (rnd() > 0.5 ? 1 : -1);
@@ -340,6 +347,63 @@ export function* buildRift(kit: PsxKit): Generator<void, SceneDef, void> {
     m.renderOrder = 1;
   }
 
+  /* ---- up the valley behind the camera: the same walls, trees and glass running on to the
+     valley's head, where the floor climbs to a pass with a broken gate standing in it ---- */
+  yield* land(760, 91, 580, rear);
+  {
+    const rb = W.batch(), coarse: [number, number][] = [];
+    for (let gx = -280; gx < 280; gx += 8) coarse.push([gx, 8]);
+    for (let z = 45; z < 150; z += STEP) yield* row(rb, z, STEP, cols);
+    for (let z = 152; z < 560; z += 8) yield* row(rb, z, 8, coarse);
+    for (let i = 0; i < 1100; i++) {
+      if (i % 300 === 0) yield;
+      const z = between(46, 420), x = (rnd() - 0.5) * (i % 3 ? 2.2 * Wv(z) : 360), y = groundH(x, z);
+      if (y > 150 || Math.abs(x - riverX(z)) < clearing(z) + 0.5) continue;
+      rb.add(far(x, z, BUSH_LOD) ? bushFar : i % 2 ? bush : fern, mBush[i % 2], x, y - 0.3, z, 0, rnd() * 6.28, 0, between(0.7, 1.9));
+    }
+    for (let i = 0; i < 900; i++) {
+      const z = 46 + Math.pow(rnd(), 1.4) * 260, x = riverX(z) + (rnd() - 0.5) * 2 * (2 + clearing(z));
+      if (Math.abs(x - riverX(z)) < 1.6) continue;
+      const y = groundH(x, z);
+      if (rnd() < 0.06) rb.add(bloom, mBloom, x, y + 0.5, z, rnd(), rnd() * 6.28, rnd());
+      else rb.add(tuft, mGrass, x, y - 0.15, z, 0, rnd() * 6.28, 0, between(0.8, 1.6));
+    }
+    yield;
+    for (let i = 0; i < 90; i++) {
+      const z = between(44, 420), x = riverX(z) + (rnd() - 0.5) * 3.2;
+      rb.add(W.shard(between(0.25, 0.7), between(0.8, 3.6), 3), i % 7 ? mGlass : mRiver, x, groundH(x, z) - 0.2, z, (rnd() - 0.5) * 1.6, 0, (rnd() - 0.5) * 1.6);
+    }
+    for (let i = 0; i < 34; i++) {
+      const s = side(), z = between(110, 640), d = between(50, 170), x = s * (Wv(z) + d);
+      W.spire(rb, x, groundH(x, z) - 3, z, between(14, 50) * (1 + d / 160), [mSpire, mDark, mGlass], true, { lean: 1.6 });
+    }
+    yield;
+    for (let i = 0; i < 8; i++) {
+      const s = side(), z = between(130, 430), x = s * (Wv(z) + between(10, 40)), h = between(30, 76), w = h * between(0.1, 0.16);
+      rb.add(W.blade(w, h, w * 0.3, Math.min(h * 0.4, w * 2)), mBlade, x, groundH(x, z) - 6, z, between(-0.15, 0.15), between(-0.3, 0.3), s * between(0.45, 0.95));
+    }
+    for (let i = 0; i < 7; i++) {
+      const z = between(150, 430), x = side() * between(12, 40);
+      W.spire(rb, x, groundH(x, z) - 1, z, between(24, 52), [mSpire, mDark], true);
+    }
+    // The gate: two towers either side of the pass, the lintel between them snapped.
+    const GZ = 470, gy = groundH(0, GZ);
+    for (const s of [-1, 1]) {
+      rb.add(W.broken(20, s < 0 ? 104 : 86, 22), mSpire, s * 34, gy - 8, GZ, 0, 0, s * 0.03);
+      rb.add(facet(new THREE.BoxGeometry(1.4, 52, 1.4)), mCore, s * 34, gy + 34, GZ - 11.4, 0, 0, s * 0.03);
+    }
+    rb.add(facet(new THREE.BoxGeometry(30, 9, 13)), mSpire, -17, gy + 68, GZ, 0, 0, -0.16);
+    yield* rb.flushing(rear);
+  }
+  for (const [y, o] of [[9, 0.14], [5, 0.1]]) {
+    const m = kit.mesh(
+      new THREE.PlaneGeometry(500, 420).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: P.mist, transparent: true, opacity: o, depthWrite: false }),
+      rear, 0, y, 350,
+    );
+    m.renderOrder = 1;
+  }
+
   /* ---- eggs ---- */
   let wedgeT = -99, riverT = -99, sunT = -99, tNow = 0;
 
@@ -348,7 +412,7 @@ export function* buildRift(kit: PsxKit): Generator<void, SceneDef, void> {
     cam,
     fog,
     fov: [54, 70],
-    limits: { pitch: [-0.3, 0.5], zoom: [0.8, 2.8], yaw: 0.7 },
+    limits: { pitch: [-0.3, 0.5], zoom: [0.8, 2.8] },
     standing: true,
     labels: [
       { name: "Wedge", sub: "WALL TO WALL", at: (v) => { v.set(0, WY + 14, WZ); } },
@@ -374,6 +438,9 @@ export function* buildRift(kit: PsxKit): Generator<void, SceneDef, void> {
       cam.position.set(x, groundH(x, z) + 40 - view.py * 0.5, z);
       cam.lookAt(view.px * 8 + Math.sin(t * 0.025) * 6, 30 - view.py * 6, -400);
       kit.look(cam);
+      const [near, wide] = kit.reach(cam);
+      front.visible = near < 1.7;
+      rear.visible = wide > 0.8;
       sky.position.copy(cam.position);
       sunDir.copy(SUN).sub(cam.position).normalize();
       sun.lookAt(cam.position);

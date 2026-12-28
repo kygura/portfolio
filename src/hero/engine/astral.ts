@@ -227,7 +227,7 @@ export function buildAstral(k: PsxKit): SceneDef {
   let tCore = -99, tWatch = -99, tSat = -99, tMoon = -99, tStella = -99;
 
   return {
-    scene, cam, fog: [80, 260], fov: [60, 72], limits: { pitch: [-0.12, 0.8], zoom: [0.5, 1.6] },
+    scene, cam, fog: [80, 260], fov: [60, 72], limits: { pitch: [-0.25, 1.3], zoom: [0.5, 1.6] },
     labels: [
       { name: "Halo", sub: "r 11.5 · 360°", at: (v) => { v.set(HR + 1.6, 0, 0); halo[0].localToWorld(v); } },
       { name: "Watcher", sub: "fixed, faces observer", at: (v) => { v.set(0, 16, 0); watcher[0].localToWorld(v); } },

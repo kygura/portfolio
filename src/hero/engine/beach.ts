@@ -293,6 +293,20 @@ function sandTex() {
   return t;
 }
 
+/** A tuft of dune grass: seven thin blades fanning out from one root. */
+function tuftGeo() {
+  const pos: number[] = [];
+  for (let i = 0; i < 7; i++) {
+    const a = i * 0.9, r = 0.16 + (i % 3) * 0.12, h = 0.75 + (i % 4) * 0.13, c = Math.cos(a), s = Math.sin(a);
+    const b = [-s * 0.035, 0, c * 0.035, s * 0.035, 0, -c * 0.035], t = [c * r, h, s * r];
+    pos.push(...b, ...t, b[3], b[4], b[5], b[0], b[1], b[2], ...t);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(new Array((pos.length / 3) * 2).fill(0), 2));
+  return g;
+}
+
 export function* buildBeach(k: PsxKit): Generator<void, SceneDef, void> {
   const { rnd, facet, tex, view, U } = k;
   const scene = new THREE.Scene();
@@ -614,14 +628,17 @@ export function* buildBeach(k: PsxKit): Generator<void, SceneDef, void> {
       add(fNut, m.cork, top.x + Math.cos(a) * 0.24 * s, top.y - (0.22 + (c % 2) * 0.12) * s, top.z + Math.sin(a) * 0.24 * s, 0, 0, 0, s);
     }
   };
-  // On the beach, a line of them further along the sand on both sides, past the near palms
+  // On the beach, a line of them further along the sand on both sides, past the near palms. Each side
+  // and the horizon is a batch of its own, so a turned view skips the ones behind it.
   for (const side of [-1, 1]) {
+    yield* flushing(scene);
     for (let i = 0; i < 14; i++) {
       yield;
       const x = side * (16 + Math.pow(rnd(), 0.8) * 46), z = 5 + rnd() * 13;
       featherPalm(new THREE.Vector3(x, hs(x, z), z), 0.95 + rnd() * 0.4, 1 + rnd() * 2.4, (side < 0 ? 0.6 : 2.5) + (rnd() - 0.5) * 0.8, true);
     }
   }
+  yield* flushing(scene);
   // and on the horizon either side of the sun: a stand along the headland on the right and its stack,
   // and on the low island to the left, drawn large enough to read at that distance.
   const onLump = function* ([x, z, sx, sy, sz]: readonly number[], count: number, s0: number) {
@@ -674,11 +691,147 @@ export function* buildBeach(k: PsxKit): Generator<void, SceneDef, void> {
     return { l, r: 10 + rnd() * 14, y: 12 + rnd() * 10, sp: (0.08 + rnd() * 0.08) * (i % 3 ? 1 : -1), ph: rnd() * 6.28, cz: -22 - rnd() * 12 };
   });
 
+  /* ---- inland, behind the eye: a thatched hut at the top of the sand with a plank path down from it
+     and a canoe drawn up beside it, grass along the dune, palms and scrub, and past them the green
+     island climbing to a bare crag. The sun is ahead, so all this is lit from the front. Drawn only
+     when the view turns that far. ---- */
+  yield;
+  const rear = new THREE.Group();
+  scene.add(rear);
+  const inland = {
+    hill: mat({ map: tex.tLeaf, tint: "#a8c890", amb: 0.95, rim: 0 }),
+    bush: mat({ map: tex.tLeaf, tint: "#b4d48c", amb: 1.1, rim: 0 }),
+    bush2: mat({ map: tex.tLeaf, tint: "#8cb880", amb: 1, rim: 0 }),
+    grass: mat({ map: tex.tPlain, tint: "#c8cc88", rim: 0 }),
+    crag: mat({ map: tex.tStone, tint: "#a08c98", uv: 1.5, amb: 0.8, rim: 0 }),
+    thatch: mat({ map: tex.tBark, tint: "#ffd89c", uv: 3, amb: 1.2, rim: 0 }),
+    wood: mat({ map: tex.tBark, tint: "#e8c4a0", uv: 1.5, rim: 0 }),
+    weave: mat({ map: tex.tPlain, tint: "#e4c490", rim: 0 }),
+    dark: mat({ map: tex.tPlain, tint: "#4a3438", amb: 0.6, rim: 0 }),
+    paint: mat({ map: tex.tPlain, tint: "#4fa8a4", rim: 0 }),
+  };
+  const lamp = new THREE.MeshBasicMaterial({ color: "#ffe0a0" });
+  const TOP = 50; // where the sheet of sand ends and the land takes over
+  const bump = (x: number, z: number, cx: number, cz: number, r: number, h: number) => h * Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (r * r));
+  const landH = (x: number, z: number) => {
+    const d = z - TOP;
+    return hs(x, z) - 0.05 + sstep(0, 60, d) * (
+      bump(x, z, -10, 205, 62, 62) + bump(x, z, -120, 190, 70, 34) + bump(x, z, 95, 215, 80, 40) + bump(x, z, 210, 170, 70, 24) + bump(x, z, -230, 150, 60, 18)
+      + 2.2 * Math.sin(x * 0.06 + z * 0.04) + 1.4 * Math.sin(x * 0.15 - z * 0.09));
+  };
+  {
+    const lg = new THREE.PlaneGeometry(620, 210, 62, 24);
+    lg.rotateX(-Math.PI / 2);
+    lg.translate(0, 0, TOP + 105);
+    const p = lg.attributes.position, uv = lg.attributes.uv;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i);
+      p.setY(i, landH(x, z));
+      uv.setXY(i, x / 9, z / 9);
+    }
+    k.mesh(facet(lg), inland.hill, rear);
+    yield;
+
+    // The crag: a sheer plug of rock with a broken top, and a shoulder leaning on it.
+    const plug = (x: number, z: number, r: number, h: number, ry: number) => {
+      const g = new THREE.CylinderGeometry(r * 0.42, r, h, 9, 5);
+      const q = g.attributes.position;
+      for (let i = 0; i < q.count; i++) if (q.getY(i) > h / 2 - 0.01) q.setY(i, h / 2 - (0.5 + 0.5 * Math.sin(q.getX(i) * 0.9 + 1)) * h * 0.2);
+      add(k.wallUV(facet(g, r * 0.22), 1 / 9), inland.crag, x, landH(x, z) + h * 0.32, z, 0, ry, 0);
+    };
+    plug(-14, 208, 30, 62, 0.4);
+    plug(16, 214, 21, 38, 1.5);
+    yield;
+
+    // The hut, facing the sea: a deck on posts, woven walls, a doorway, shutters, two tiers of thatch.
+    const HX = -10, HZ = 31, HY = hs(HX, HZ) + 0.55;
+    const b = (w: number, h: number, d: number, mt: THREE.Material, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) =>
+      add(facet(new THREE.BoxGeometry(w, h, d)), mt, HX + x, HY + y, HZ + z, rx, ry, rz);
+    b(7.4, 0.18, 6.6, inland.wood, 0, -0.1, 0);
+    for (const x of [-3.4, 0, 3.4]) for (const z of [-3, 0, 3]) b(0.24, 1.6, 0.24, inland.wood, x, -0.85, z);
+    b(5.4, 2.4, 4, inland.weave, 0, 1.2, 0.9);
+    for (let i = -4; i <= 4; i++) b(0.07, 2.4, 0.07, inland.wood, i * 0.66, 1.2, -1.12);
+    b(1.1, 2, 0.1, inland.dark, 0, 1, -1.12);
+    b(0.26, 0.34, 0.26, lamp, 0.95, 1.95, -1.4);
+    for (const s of [-1, 1]) {
+      b(1.1, 0.9, 0.1, inland.dark, s * 1.75, 1.4, -1.12);
+      b(1.2, 0.08, 0.8, inland.paint, s * 1.75, 1.98, -1.45, 0.5);
+      b(0.16, 2.5, 0.16, inland.wood, s * 3.4, 1.2, -3);
+      b(0.08, 0.08, 6, inland.wood, s * 3.6, 0.85, 0);
+      b(2.2, 0.08, 0.08, inland.wood, s * 2.4, 0.85, -3.2);
+    }
+    const roof = (r: number, h: number, y: number) =>
+      add(facet(new THREE.ConeGeometry(r, h, 4, 3).rotateY(Math.PI / 4), 0.12), inland.thatch, HX, HY + y, HZ + 0.1);
+    roof(6.6, 2.2, 3.2);
+    roof(4.2, 2.6, 4.7);
+    for (let i = 0; i < 3; i++) b(1.5, 0.12, 0.42, inland.wood, 0, -0.32 - i * 0.2, -3.6 - i * 0.42);
+    // The path: planks laid down the sand from the steps.
+    for (let i = 0; i < 15; i++) {
+      const f = i / 14, x = HX + f * f * 5.5, z = HZ - 5.2 - i * 0.86;
+      add(facet(new THREE.BoxGeometry(1.5, 0.07, 0.6), 0.05), inland.wood, x, hs(x, z) + 0.05, z, -0.075, -f * 0.55 + (rnd() - 0.5) * 0.12, 0);
+    }
+    for (const [x, z] of [[-11.6, 24], [-7.7, 21], [-8.8, 16.5]]) {
+      add(facet(new THREE.CylinderGeometry(0.05, 0.07, 1.5, 5)), inland.wood, x, hs(x, z) + 0.7, z);
+      add(facet(new THREE.BoxGeometry(0.22, 0.28, 0.22)), lamp, x, hs(x, z) + 1.5, z);
+    }
+
+    // The canoe: a hull drawn to a point at both ends, an outrigger on two booms.
+    const canoe = new THREE.BoxGeometry(6.4, 0.62, 0.86, 10, 1, 2), cv = canoe.attributes.position;
+    for (let i = 0; i < cv.count; i++) {
+      const u = Math.abs(cv.getX(i)) / 3.2, low = cv.getY(i) < 0;
+      cv.setZ(i, cv.getZ(i) * Math.sqrt(Math.max(0.004, 1 - u * u)) * (low ? 0.5 : 1));
+      cv.setY(i, cv.getY(i) + 0.4 * u ** 3);
+    }
+    const CNX = 9.5, CNZ = 18.5, cy = hs(CNX, CNZ), turn = 0.6, cd = Math.cos(turn), sd = Math.sin(turn);
+    const c = (g: THREE.BufferGeometry, mt: THREE.Material, u: number, y: number, w: number) => add(g, mt, CNX + u * cd + w * sd, cy + y, CNZ - u * sd + w * cd, 0, turn);
+    c(facet(canoe), inland.paint, 0, 0.42, 0);
+    c(facet(new THREE.BoxGeometry(4.2, 0.05, 0.52)), inland.dark, 0, 0.745, 0);
+    for (const u of [-1.2, 0, 1.2]) c(facet(new THREE.BoxGeometry(0.24, 0.07, 0.84)), inland.wood, u, 0.78, 0);
+    for (const u of [-1.1, 1.1]) c(facet(new THREE.BoxGeometry(0.09, 0.09, 2.5)), inland.wood, u, 0.84, 1);
+    c(facet(new THREE.CylinderGeometry(0.11, 0.11, 3.6, 6).rotateZ(Math.PI / 2)), inland.wood, 0, 0.3, 2.15);
+    yield;
+
+    // What grows here goes in as a west half and an east half, so a view to one side skips the other.
+    const east: Array<() => void> = [];
+    const grow = (x: number, put: () => void) => { if (x < 0) put(); else east.push(put); };
+    // Grass along the dune, thin at the foot of it and thick at the top.
+    const tuft = facet(tuftGeo());
+    for (let i = 0; i < 420; i++) {
+      const z = 20 + Math.pow(rnd(), 0.55) * 34, x = (rnd() - 0.5) * 150;
+      if ((Math.abs(x - HX) < 4.6 && Math.abs(z - HZ) < 4.4) || Math.hypot(x - CNX, z - CNZ) < 4 || (z < HZ && Math.abs(x + 7.5) < 3.4)) continue;
+      const ry = rnd() * 6.28, sc = 0.6 + rnd() * 0.9;
+      grow(x, () => add(tuft, inland.grass, x, hs(x, z) - 0.04, z, 0, ry, 0, sc));
+    }
+    // Scrub at the edge of the trees, thinning up the slopes.
+    const lump = facet(new THREE.IcosahedronGeometry(1, 1).scale(1.3, 0.85, 1.1), 0.28);
+    for (let i = 0; i < 190; i++) {
+      const d = Math.pow(rnd(), 1.7), z = 45 + d * 95, x = (rnd() - 0.5) * (190 + d * 260);
+      if (Math.abs(x - HX) < 6 && z < 48) continue;
+      const ry = rnd() * 6.28, sc = 1 + rnd() * 1.5 + d * 3.5;
+      grow(x, () => add(lump, i % 3 ? inland.bush : inland.bush2, x, (z < TOP ? hs(x, z) : landH(x, z)) + 0.2, z, 0, ry, 0, sc));
+    }
+    // Palms: two beside the hut, then a grove along the edge of the scrub.
+    featherPalm(new THREE.Vector3(-16.2, hs(-16.2, 29), 29), 1.05, 1.8, 2.7, true);
+    featherPalm(new THREE.Vector3(-4.2, hs(-4.2, 34.5), 34.5), 1.2, 1.4, 1.1, true);
+    featherPalm(new THREE.Vector3(14.5, hs(14.5, 24), 24), 1, 2.4, 2, true);
+    for (let i = 0; i < 56; i++) {
+      if (i % 6 === 0) yield;
+      if (i === 28) {
+        yield* flushing(rear);
+        for (const put of east) put();
+      }
+      const x = ((i + rnd()) / 56 - 0.5) * 210, z = 40 + Math.pow(rnd(), 1.3) * 42;
+      if (Math.abs(x - HX) < 6 && z < 42) continue;
+      featherPalm(new THREE.Vector3(x, z < TOP ? hs(x, z) : landH(x, z), z), 1 + rnd() * 0.5, 0.8 + rnd() * 2.2, rnd() * 6.28);
+    }
+    yield* flushing(rear);
+  }
+
   let tSun = -99, tGull = -99, tBottle = -99;
   const camY = hs(CX, CZ) + 1.7;
 
   return {
-    scene, cam, fog: [70, 560], fov: [56, 70], limits: { pitch: [-0.4, 0.3], zoom: [0.8, 2.4], yaw: 0.75 },
+    scene, cam, fog: [70, 560], fov: [56, 70], limits: { pitch: [-0.4, 0.3], zoom: [0.8, 2.4] },
     standing: true,
     labels: [
       { name: "Sunset", sub: "going down, west", at: (v) => { v.copy(SUN).y += 30; } },
@@ -728,6 +881,9 @@ export function* buildBeach(k: PsxKit): Generator<void, SceneDef, void> {
       const va = VIEW_AZ[cam.aspect < 1 ? 1 : 0] + Math.sin(t * 0.04) * 0.01 - view.px * 0.03;
       cam.lookAt(cam.position.x - Math.sin(va) * 200, 2 - view.py * 4, cam.position.z - Math.cos(va) * 200);
       k.look(cam);
+      const [lo, hi] = k.reach(cam);
+      rear.visible = hi > 1.35;
+      water.visible = lo < 1.65; // the whole sea lies ahead of the eye
       sky.position.copy(cam.position);
     },
     readout() {

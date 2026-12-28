@@ -54,6 +54,58 @@ export function buildOrb(kit: PsxKit): SceneDef {
     { r: 12.5, s: 0.5, sp: -0.21, tilt: -0.22, ph: 2.4 },
   ].map((m) => ({ ...m, pair: R.add(moonGeo, moonMat, 0, 0, 0, 0, 0, 0, m.s) }));
 
+  /* ---- behind the eye: three great pyramids, an avenue of obelisks running out to them, a ring
+     standing in the water and small ones round the rest of the horizon. Drawn only on a turn. ---- */
+  const rear = [new THREE.Group(), new THREE.Group()] as const;
+  R.world.add(rear[0]);
+  R.mirror.add(rear[1]);
+  const rearFlat = new THREE.Group();
+  scene.add(rearFlat);
+  const rearShade = (x: number, z: number, w: number, len: number, opacity: number) => {
+    const m = R.shadow(x, z, w, len, opacity);
+    shadows.push(m);
+    rearFlat.add(m);
+  };
+  {
+    const b = kit.batcher();
+    const pyramid = (x: number, z: number, h: number, ry: number) => {
+      const r = h * 0.78;
+      b.add(kit.facet(new THREE.ConeGeometry(r, h, 4, 1, true)), mPyr, x, h / 2, z, 0, ry);
+      b.add(kit.facet(new THREE.ConeGeometry(r * 0.14, h * 0.14, 4, 1, true)), mCap, x, h * 0.93 + 0.03, z, 0, ry);
+      rearShade(x, z, r, h * 2.4, 0.4);
+    };
+    pyramid(-34, 150, 38, 0.5);
+    pyramid(34, 178, 30, 0.5);
+    pyramid(84, 196, 17, 0.5);
+    // One on its own out to each side.
+    pyramid(118, 16, 21, 0.3);
+    pyramid(-132, -6, 15, 0.9);
+    // The avenue: pairs of obelisks either side of the line to the first pyramid.
+    const shaft = kit.facet(new THREE.CylinderGeometry(0.42, 0.7, 7.4, 4, 1, true)), tip = kit.facet(new THREE.ConeGeometry(0.42, 0.9, 4, 1, true));
+    const foot = kit.facet(new THREE.BoxGeometry(1.7, 0.6, 1.7));
+    for (let i = 0; i < 8; i++) {
+      const f = 0.17 + i * 0.085;
+      for (const s of [-1, 1]) {
+        const x = -34 * f + s * 5.2, z = 4 + 146 * f + s * 1.2;
+        b.add(foot, mPyr, x, 0.3, z, 0, 0.23);
+        b.add(shaft, mPyr, x, 4.3, z, 0, 0.23);
+        b.add(tip, mCap, x, 8.45, z, 0, 0.23);
+        rearShade(x, z, 0.6, 15, 0.45);
+      }
+    }
+    // The ring, a third under.
+    b.add(kit.facet(new THREE.TorusGeometry(9, 0.8, 6, 28)), mPyr, 62, 5.4, 52, 0, -0.75);
+    b.add(kit.facet(new THREE.TorusGeometry(9, 0.8, 6, 28)), mPyr, -74, 4.6, 40, 0, 0.9, 0.2);
+    for (let i = 0; i < 18; i++) {
+      const a = 1.5 + ((i + rnd()) / 18) * (Math.PI * 2 - 3), r = 150 + rnd() * 140, h = 5 + rnd() * 11;
+      b.add(kit.facet(new THREE.ConeGeometry(h * 0.34, h, 4)), mFar, Math.sin(a) * r, h / 2, 4 - Math.cos(a) * r, 0, rnd() * 0.6);
+    }
+    for (const m of b.flush(rear[0])) rear[1].add(new THREE.Mesh(m.geometry, m.material));
+  }
+  // A small chrome ball held over the end of the avenue, answering the big one.
+  const ballGeo = new THREE.SphereGeometry(2.6, 24, 16), ballMat = R.chrome({ marble: 0.5, scale: 1.6 });
+  const balls = rear.map((g) => kit.mesh(ballGeo, ballMat, g, 26, 9, 46));
+
   /* ---- apex beam for the egg ---- */
   const beamLen = Math.hypot(ORB.y - PH, ORB.z - PZ) - OR + 1;
   const beamMat = R.glow("#e8fcff", 0);
@@ -84,6 +136,7 @@ export function buildOrb(kit: PsxKit): SceneDef {
     ...flatU(mFar, ["#9cc8e8", "#f0b090"], ["#2a3c80", "#7a2a4a"], ["#a8d8f0", "#f8c8a0"], ["#ffffff", "#ffffff"]),
     [orbMat.uniforms.uTint.value, "#e4f0f4", "#f4e0d4"],
     [moonMat.uniforms.uTint.value, "#d8e4ec", "#f0dcd0"],
+    [ballMat.uniforms.uTint.value, "#e4f0f4", "#f4e0d4"],
     [beamMat.color, "#e8fcff", "#fff4d8"],
     ...shadowMats.map((m): [THREE.Color, string, string] => [m.color, "#1a2a40", "#2e0c24"]),
   ];
@@ -122,7 +175,7 @@ export function buildOrb(kit: PsxKit): SceneDef {
     cam,
     fog: [60, 330],
     fov: [50, 68],
-    limits: { pitch: [-0.25, 0.35], zoom: [0.8, 2.4], yaw: 0.9 },
+    limits: { pitch: [-0.25, 0.35], zoom: [0.8, 2.4] },
     standing: true,
     labels: [
       { name: "Orb", sub: "chrome, held", at: (v) => { v.copy(orbA.position).x += OR + 1; } },
@@ -162,6 +215,12 @@ export function buildOrb(kit: PsxKit): SceneDef {
       cam.position.set(CAM.x + Math.sin(t * 0.018) * 0.5 + sx * 0.3, CAM.y + Math.sin(t * 0.11) * 0.03 - sy * 0.15, CAM.z);
       cam.lookAt(sx * 1.4, 9.6 - sy * 1.4, PZ);
       kit.look(cam);
+      const turned = kit.reach(cam)[1] > 1.3;
+      for (const g of [...rear, rearFlat]) g.visible = turned;
+      for (const o of balls) {
+        o.position.y = 9 + Math.sin(t * 0.4 + 1) * 0.3;
+        o.rotation.y = -t * 0.1;
+      }
       R.follow(cam);
     },
     readout() {

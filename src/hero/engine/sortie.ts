@@ -387,7 +387,7 @@ export function buildSortie(k: PsxKit): SceneDef {
   const surge = (e: number) => burst(e, 42, 3.2);
 
   return {
-    scene, cam, fog: [80, 300], fov: [46, 60], limits: { pitch: [-1.2, 0.55], zoom: [0.6, 2.6] },
+    scene, cam, fog: [80, 300], fov: [46, 60], limits: { pitch: [-2.2, 0.62], zoom: [0.6, 2.6] },
     labels: [{ name: "Sortie", sub: "single seat", at: (v) => { v.set(-1.5, 2, 0); ship.localToWorld(v); } }],
     eggs: [
       { id: "sortie-roll", r: 46, at: (v) => { v.set(-1, 0.8, 0); ship.localToWorld(v); }, fire: (t) => { if (t - tRoll > 1.7) tRoll = t; } },

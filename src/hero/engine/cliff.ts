@@ -441,6 +441,7 @@ export function* buildCliff(kit: PsxKit): Generator<void, SceneDef, void> {
   // Portrait crops the sides; aim a little higher so the ceiling and the crossing stay in frame.
   const pivotTall = new THREE.Vector3(0, 108, 0);
   const base = new THREE.Vector3(50, 28, 400);
+  const SIDE = 0.42;
   const ZOOM_MIN = 0.45, FOG: [number, number] = [60, 950];
   const fog: [number, number] = [...FOG];
   const pivot = new THREE.Vector3();
@@ -453,7 +454,7 @@ export function* buildCliff(kit: PsxKit): Generator<void, SceneDef, void> {
     cam,
     fog,
     fov: [52, 72],
-    limits: { pitch: [-0.35, 0.12], zoom: [ZOOM_MIN, 2.6], yaw: 0.55 },
+    limits: { pitch: [-0.35, 0.12], zoom: [ZOOM_MIN, 2.6] },
     labels: [
       { name: "Spire", sub: "THROUGH THE VEIL", at: (o) => o.copy(PIERCE).setY(PIERCE.y + 14) },
       { name: "Bridge", sub: `${near.n} SPANS`, at: (o) => o.copy(nearMid).setY(nearMid.y + 8) },
@@ -508,6 +509,12 @@ export function* buildCliff(kit: PsxKit): Generator<void, SceneDef, void> {
       pivot.copy(cam.aspect < 1 ? pivotTall : pivotWide);
       pivot.y += lift * 180;
       tmp.copy(base).applyAxisAngle(THREE.Object3D.DEFAULT_UP, ang);
+      // The valley is long and narrow, so the orbit is too: from the sides the camera comes in
+      // between the walls instead of standing inside one.
+      const side = Math.sin(view.yaw) / SIDE;
+      const squeeze = 1 / Math.hypot(Math.cos(view.yaw), side);
+      tmp.x *= squeeze;
+      tmp.z *= squeeze;
       tmp.y += lift * 60;
       cam.position.copy(pivot).add(tmp);
       cam.position.y -= view.py * 2;
