@@ -23,6 +23,8 @@ import { SCENE_WORDS } from "@/hero/picker/words";
 import { ACCENTS, FAMILIES, setAccent, toggleHalftone, useAccent, useHalftone } from "@/theme/accent";
 import { CHORDS, PAGES, readRecent, scrollToId } from "@/theme/keymap";
 import { score } from "@/theme/match";
+import { setOff, useBit } from "@/components/familiar/store";
+import { turnOff } from "@/components/familiar/switch";
 
 const pressKey = (key: string) =>
   document.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
@@ -99,6 +101,7 @@ export default function CommandPalette({
   const { pathname } = useLocation();
   const accent = useAccent();
   const halftone = useHalftone();
+  const bit = useBit();
   const { posts, clusters } = useMarkdownPosts();
   const showcase = useShowcase();
   const [query, setQuery] = useState("");
@@ -226,6 +229,16 @@ export default function CommandPalette({
       keys: ["G"],
     },
   ];
+  // Bit is a secret until it has been found.
+  if (bit !== "locked") {
+    pageActions.push({
+      value: "bit",
+      label: bit === "on" ? "Turn Bit off" : "Turn Bit on",
+      keywords: ["bit", "automaton", "robot", "pet"],
+      run: () => (bit === "on" ? turnOff() : setOff(false)),
+      meta: bit,
+    });
+  }
 
   const opens: Entry[] = [
     { value: "open terminal", label: "Terminal", keywords: ["shell", "console"], run: () => pressKey("`"), keys: ["`"] },

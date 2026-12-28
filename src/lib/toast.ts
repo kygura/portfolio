@@ -1,3 +1,5 @@
+import type { ExternalToast } from "sonner";
+
 type Toast = typeof import("sonner").toast;
 
 let ready: Promise<Toast> | null = null;
@@ -13,8 +15,10 @@ const mount = () =>
     },
   ));
 
-export const notify = (kind: "success" | "error", text: string) =>
+export const notify = (kind: "success" | "error" | "message", text: string, options?: ExternalToast) =>
   void mount().then(
-    (toast) => toast[kind](text),
+    (toast) => toast[kind](text, options),
     () => (ready = null),
   );
+
+export const dismiss = (id: string) => void ready?.then((toast) => toast.dismiss(id), () => {});

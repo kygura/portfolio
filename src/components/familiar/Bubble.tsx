@@ -1,15 +1,16 @@
 /**
  * Bit's speech bubble: a small carved tablet with a rune header, the line
- * typed out in step with the voice, and a toggle for the sound. Screen
- * readers get the whole line at once; the typing is visual only.
+ * typed out in step with the voice, a toggle for the sound, and a button that
+ * turns Bit off. Screen readers get the whole line at once; the typing is visual only.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { CHAR_MS, type VoiceMode } from "./voice";
 
 interface Props {
   text: string;
   voiceMode: VoiceMode;
   onCycleVoice: () => void;
+  onOff: (e: MouseEvent) => void;
 }
 
 const reducedMotion = () =>
@@ -22,7 +23,7 @@ const MODE_HINT: Record<VoiceMode, string> = {
   off: "Bit is silent. Press for the babble.",
 };
 
-export function Bubble({ text, voiceMode, onCycleVoice }: Props) {
+export function Bubble({ text, voiceMode, onCycleVoice, onOff }: Props) {
   const [shown, setShown] = useState(() => (reducedMotion() ? text.length : 0));
   const typing = shown < text.length;
 
@@ -38,15 +39,20 @@ export function Bubble({ text, voiceMode, onCycleVoice }: Props) {
         <span className="familiar__bubble-name">
           <span aria-hidden="true">◆</span> Bit
         </span>
-        <button
-          type="button"
-          className={`familiar__bubble-voice familiar__bubble-voice--${voiceMode}`}
-          onClick={onCycleVoice}
-          aria-label={`Voice: ${MODE_LABEL[voiceMode]}. ${MODE_HINT[voiceMode]}`}
-          title={MODE_HINT[voiceMode]}
-        >
-          <span aria-hidden="true">{voiceMode === "off" ? "♪̶" : "♪"}</span> {MODE_LABEL[voiceMode]}
-        </button>
+        <span className="familiar__bubble-tools">
+          <button
+            type="button"
+            className={`familiar__bubble-btn familiar__bubble-voice--${voiceMode}`}
+            onClick={onCycleVoice}
+            aria-label={`Voice: ${MODE_LABEL[voiceMode]}. ${MODE_HINT[voiceMode]}`}
+            title={MODE_HINT[voiceMode]}
+          >
+            <span aria-hidden="true">{voiceMode === "off" ? "♪̶" : "♪"}</span> {MODE_LABEL[voiceMode]}
+          </button>
+          <button type="button" className="familiar__bubble-btn familiar__bubble-off" onClick={onOff} aria-label="Turn Bit off" title="Turn Bit off">
+            off
+          </button>
+        </span>
       </div>
       <p className="familiar__bubble-text" aria-hidden="true">
         {text.slice(0, shown)}

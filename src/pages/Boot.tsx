@@ -2,13 +2,13 @@
  * The hidden page. Nothing links here and its path isn't in the bundle (see
  * familiar/gate.ts); the footer riddle is the way in. Arriving wakes Bit, and
  * the unlock is kept in storage so it follows the visitor around the site
- * from then on.
+ * from then on. Coming back with Bit turned off turns it on again.
  */
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Sprite } from "@/components/familiar/sprite";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { isUnlocked, unlock } from "@/components/familiar/store";
+import { isUnlocked, setOff, unlock } from "@/components/familiar/store";
 
 const BOOT_MS = 2400;
 
@@ -24,6 +24,8 @@ const Boot = () => {
     document.head.appendChild(meta);
     return () => meta.remove();
   }, []);
+
+  useEffect(() => setOff(false), []);
 
   useEffect(() => {
     if (returning) return;
