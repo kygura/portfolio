@@ -5,8 +5,8 @@
  * something about it (see quips.ts), mutters now and then while you read,
  * dozes when nothing moves for a while, hops when pressed, and has an
  * opinion on every colour palette you switch to and on reaching the bottom
- * of a page. With reduced
- * motion it doesn't hover or hop, but it still talks.
+ * of a page. A right click, or the menu key, turns it off (see switch.ts).
+ * With reduced motion it doesn't hover or hop, but it still talks.
  */
 import {
   useCallback,
@@ -15,6 +15,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type MouseEvent,
   type PointerEvent,
 } from "react";
 import { useLocation } from "react-router-dom";
@@ -23,6 +24,7 @@ import { addPet, readSpot, writeSpot, type Spot } from "./store";
 import { bottomQuip, fallbackQuips, pageQuips, paletteQuip, pick } from "./quips";
 import { ACCENTS, useAccent } from "@/theme/accent";
 import { Bubble } from "./Bubble";
+import { turnOff } from "./switch";
 import { CHAR_MS, chirp, hush, nextVoiceMode, setVoiceMode, voice, voiceMode, type VoiceMode } from "./voice";
 
 const TICK = 160;
@@ -48,6 +50,8 @@ const EDGE = 4;
 /** Arrow-key step in px; Shift moves further. */
 const NUDGE = 16;
 const NUDGE_FAR = 64;
+/** How long after a menu-key press the browser's own menu is held back. */
+const MENU_KEY_MS = 1000;
 /** Space the bubble needs above Bit before it flips below instead. */
 const BUBBLE_ROOM = 160;
 
@@ -108,7 +112,7 @@ export default function Familiar() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [spot, setSpot] = useState<Spot | null>(readSpot);
   const [dragging, setDragging] = useState(false);
-  const drag = useRef<{ id: number; dx: number; dy: number; sx: number; sy: number; spot: Spot | null } | null>(null);
+  const drag = useRef<{ id: number; dx: number; dy: number; sx: number; sy: number; touch: boolean; spot: Spot | null } | null>(null);
   const noClickUntil = useRef(0);
 
   useLayoutEffect(() => {
@@ -142,6 +146,9 @@ export default function Familiar() {
     setVoiceMode(next);
     setVoiceSetting(next);
   };
+
+  // Turned off (here, from the menu or in another tab), Bit falls silent at once.
+  useEffect(() => hush, []);
 
   /** Next line not yet said on this page; stock lines once the page's run out. */
   const nextLine = useCallback(() => {
@@ -283,7 +290,7 @@ export default function Familiar() {
     const el = rootRef.current;
     if (!el || (e.pointerType === "mouse" && e.button !== 0)) return;
     const r = el.getBoundingClientRect();
-    drag.current = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, sx: e.clientX, sy: e.clientY, spot: null };
+    drag.current = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, sx: e.clientX, sy: e.clientY, touch: e.pointerType !== "mouse", spot: null };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
@@ -309,9 +316,26 @@ export default function Familiar() {
     chirp("touch");
   };
 
+  const onContextMenu = (e: MouseEvent<HTMLButtonElement>) => {
+    // A long press raises this too, but holding Bit is how a finger picks it up.
+    const native = e.nativeEvent as globalThis.PointerEvent;
+    if (drag.current?.touch || native.pointerType === "touch") return;
+    e.preventDefault();
+    turnOff();
+  };
+
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     const el = rootRef.current;
     if (!el) return;
+    if (e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey)) {
+      e.preventDefault();
+      // Some systems raise the menu on key-up, when Bit is already gone.
+      const hold = (ev: Event) => ev.preventDefault();
+      window.addEventListener("contextmenu", hold, true);
+      window.setTimeout(() => window.removeEventListener("contextmenu", hold, true), MENU_KEY_MS);
+      turnOff({ keyboard: true });
+      return;
+    }
     if (e.key === "Home") {
       e.preventDefault();
       setDown(null);
@@ -345,7 +369,7 @@ export default function Familiar() {
   return (
     <div ref={rootRef} className="familiar" data-mode={mode} data-shift={shifting || undefined} data-drag={dragging || undefined}>
       {bubble && (
-        <Bubble key={bubble.id} text={bubble.text} voiceMode={voiceSetting} onCycleVoice={cycleVoice} />
+        <Bubble key={bubble.id} text={bubble.text} voiceMode={voiceSetting} onCycleVoice={cycleVoice} onOff={(e) => turnOff({ keyboard: e.detail === 0 })} />
       )}
       <button
         type="button"
@@ -356,7 +380,8 @@ export default function Familiar() {
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
         onKeyDown={onKeyDown}
-        aria-label="Bit, an old automaton. Press to touch it. Drag it, or use the arrow keys, to move it; Home returns it to the corner."
+        onContextMenu={onContextMenu}
+        aria-label="Bit, an old automaton. Press to touch it. Drag it, or use the arrow keys, to move it; Home returns it to the corner. Right-click it, or press the menu key or Shift+F10, to turn it off."
       >
         <Sprite frame={frame} />
       </button>

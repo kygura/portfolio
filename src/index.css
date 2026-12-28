@@ -3122,7 +3122,10 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
   text-shadow: 0 0 6px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 
-.familiar__bubble-voice {
+.familiar__bubble-tools { display: flex; gap: 4px; }
+
+.familiar__bubble-btn {
+  position: relative;
   padding: 1px 4px;
   border: 1px solid transparent;
   background: none;
@@ -3134,13 +3137,37 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
   color: var(--ink-3);
   cursor: pointer;
 }
-.familiar__bubble-voice:hover,
-.familiar__bubble-voice:focus-visible {
+.familiar__bubble-btn:hover,
+.familiar__bubble-btn:focus-visible {
   color: var(--accent);
   border-color: color-mix(in srgb, var(--accent) 40%, transparent);
   outline: none;
 }
 .familiar__bubble-voice--off { opacity: 0.6; }
+/* Boxed, so "babble" and "off" don't read as one setting. */
+.familiar__bubble-off { border-color: color-mix(in srgb, var(--ink-3) 50%, transparent); }
+
+/* Fingers: the lettering stays small, the area around it takes the press. */
+@media (pointer: coarse) {
+  .familiar__bubble-btn { padding: 5px 7px; }
+  .familiar__bubble-btn::after { content: ""; position: absolute; inset: -10px -2px; }
+}
+
+/* "Bit is off": the toast as a survey-sheet panel like the : menu, in stepped motion.
+   The toaster injects its own styles, hence the !importants. */
+.bit-toast {
+  border: 1px solid var(--accent) !important;
+  border-radius: 0 !important;
+  background: var(--sheet) !important;
+  font-family: var(--f-mono) !important;
+  transition-timing-function: steps(5) !important;
+}
+.bit-toast [data-button] {
+  border-radius: 0 !important;
+  background: var(--accent) !important;
+  color: var(--on-accent) !important;
+}
+.bit-toast [data-button]:focus-visible { outline: 1px dashed var(--accent) !important; outline-offset: 3px; }
 
 .familiar__bubble-text {
   margin: 0;
