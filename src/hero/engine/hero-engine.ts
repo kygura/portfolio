@@ -302,6 +302,12 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
     const reach = scene(cur).freeCam?.pan ?? 0, off = Math.hypot(panXT, panZT);
     if (off > reach) { panXT *= reach / (off || 1); panZT *= reach / (off || 1); }
   };
+  /** Back to the opening view the short way round, however many times it has been turned. */
+  const homeView = () => {
+    view.yaw -= Math.round(view.yaw / (Math.PI * 2)) * Math.PI * 2;
+    yawT = pitchT = yawV = pitchV = panXT = panZT = 0;
+    zoomT = 1;
+  };
   /** Slide a free camera's target so the ground follows a drag of (dx, dy) CSS px. */
   const panBy = (dx: number, dy: number) => {
     const c = scene(cur).cam, m = c.matrixWorld.elements;
@@ -893,9 +899,8 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
       prev = cur;
       cur = i;
       ptr.moved = false;
-      yawT = pitchT = yawV = pitchV = panXT = panZT = 0;
+      homeView();
       view.panX = view.panZ = 0;
-      zoomT = 1;
       // A clean scene has no low-res frame to dissolve, so it cuts in and out.
       mixT = !o.reducedMotion && (duo || (psxOn && !scene(prev).clean && !scene(cur).clean)) ? 0 : 1;
       setCrisp();
@@ -933,8 +938,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
       kick();
     },
     resetView() {
-      yawT = pitchT = yawV = pitchV = panXT = panZT = 0;
-      zoomT = 1;
+      homeView();
       dirty = true;
       kick();
     },

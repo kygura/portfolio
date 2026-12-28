@@ -704,6 +704,139 @@ export function buildRoom(kit: PsxKit): SceneDef {
     }
   }
 
+  /* ---- the front wall, behind the opening view: the way in, a wall of shelves, a sideboard with the
+     telephone; an electric organ on the left wall and three prints over a radiator on the right ---- */
+  const SBX = -5.35, SBZ = 5.12, SBT = 1.12;
+  // The camera stands against this wall, in among the shelves, so it is drawn only once that has walked clear.
+  const frontWall = new THREE.Group();
+  root.add(frontWall);
+  {
+    const { bx, cy, lathe, bat } = tools(kit.batcher());
+    bx(mDark, 0, 0, FRONT - 0.05, HX * 2, 0.28, 0.1);
+    // door: frame, panelled leaf with an amber glass light, handle, mat, coats on pegs beside it
+    const DX = 4.9, DH = 3.7, DW = 1.75, DZ = FRONT - 0.06;
+    for (const s of [-1, 1]) bx(mDark, DX + s * (DW / 2 + 0.09), 0, DZ, 0.18, DH + 0.16, 0.16);
+    bx(mDark, DX, DH, DZ, DW, 0.16, 0.16);
+    bx(mTeak, DX, 0.02, DZ, DW, DH - 0.02, 0.08, "#ffe2c0");
+    bx(mWood, DX, 0.35, DZ - 0.05, 1.25, 1.1, 0.04, "#d8a878");
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) bx(mShade, DX - 0.42 + i * 0.42, 1.85 + j * 0.42, DZ - 0.05, 0.36, 0.36, 0.03);
+    cy(mPlain, DX + 0.7, 1.62, DZ - 0.1, 0.07, 0.07, 0.1, 8, "#c8a24a", true);
+    bx(mShag, DX, 0, 4.75, 1.7, 0.05, 0.9, "#7a5a34");
+    bx(mTeak, 3.05, 2.72, DZ, 1.3, 0.16, 0.06);
+    ([[2.6, "#7a3b1e", 1.55], [3.05, "#2e5f8f", 1.3], [3.5, "#e0a03a", 1.1]] as const).forEach(([x, c, h]) => {
+      bx(mPlain, x, 2.7, DZ - 0.1, 0.05, 0.05, 0.16, "#c8a24a");
+      bx(mFab, x, 2.72 - h, DZ - 0.14, 0.38, h, 0.16, c);
+      bx(mFab, x, 2.72 - h * 0.75, DZ - 0.13, 0.52, h * 0.62, 0.12, c);
+    });
+    bx(mPlain, 3.75, 1.75, DZ + 0.03, 0.14, 0.2, 0.04, "#f0e6d4");
+
+    // the shelves: uprights, five boards, a cupboard along the foot; books, records, a radio, a globe
+    const S0 = -3.3, S1 = 1.7, SZ = 5.24, SD = 0.46, BOARDS = [0.95, 1.75, 2.55, 3.35, 4.15];
+    const mid = (S0 + S1) / 2, wide = S1 - S0;
+    for (let i = 0; i < 4; i++) bx(mTeak, S0 + (i * wide) / 3, 0, SZ, 0.08, 4.7, SD);
+    for (const y of [...BOARDS, 4.7]) bx(mTeak, mid, y - 0.06, SZ, wide, 0.06, SD);
+    bx(mTeak, mid, 0.12, SZ, wide, 0.8, SD - 0.04);
+    for (let i = 0; i < 6; i++) {
+      bx(mWood, S0 + (i + 0.5) * (wide / 6), 0.17, SZ - SD / 2, wide / 6 - 0.07, 0.68, 0.03, "#d8a878");
+      cy(mPlain, S0 + (i + (i % 2 ? 0.16 : 0.84)) * (wide / 6), 0.5, SZ - SD / 2 - 0.03, 0.035, 0.035, 0.04, 6, "#c8a24a", true);
+    }
+    const spines = [...bookCols, "#2e5f8f", "#e9dcc0", "#5a6a34"];
+    /** A run of books from x0 to x1, standing on `y`. */
+    const books = (x0: number, x1: number, y: number, tall: number, seed: number) => {
+      let x = x0;
+      for (let i = seed; x < x1 - 0.1; i++) {
+        const w = 0.07 + ((i * 7) % 5) * 0.018, h = tall * (0.78 + ((i * 11) % 7) * 0.035);
+        bx(mPlain, x + w / 2, y, SZ + 0.03, w - 0.008, h, 0.3 + ((i * 5) % 3) * 0.02, spines[(i * 3 + (i >> 2)) % spines.length]);
+        x += w;
+      }
+    };
+    const bay = (i: number) => S0 + (i * wide) / 3 + 0.08;
+    books(bay(0), bay(0) + 1.1, 0.95, 0.62, 1);
+    books(bay(2), bay(2) + 1.5, 0.95, 0.6, 9);
+    books(bay(0) + 0.45, bay(0) + 1.5, 1.75, 0.6, 17);
+    books(bay(1), bay(1) + 0.95, 1.75, 0.64, 4);
+    books(bay(1) + 0.6, bay(1) + 1.52, 2.55, 0.58, 23);
+    books(bay(2), bay(2) + 0.8, 2.55, 0.62, 30);
+    books(bay(0), bay(0) + 1.5, 3.35, 0.6, 12);
+    books(bay(2) + 0.5, bay(2) + 1.5, 3.35, 0.56, 6);
+    // record sleeves, some face out
+    for (let i = 0; i < 26; i++) bx(mPlain, bay(1) + 0.03 + i * 0.056, 0.95, SZ, 0.045, 0.66, 0.4, spines[(i * 7 + 2) % spines.length]);
+    ([[bay(2) + 1.15, 1.75, "#e0702e", "#f2e8d2"], [bay(0) + 0.35, 2.55, "#2e5f8f", "#e0a03a"], [bay(0) + 1.1, 2.55, "#e9dcc0", "#a8352f"]] as const).forEach(([x, y, a, c]) => {
+      bx(mPlain, x, y, SZ - 0.1, 0.64, 0.64, 0.02, a, 0, -0.12);
+      cy(mPlain, x, y + 0.33, SZ - 0.13, 0.2, 0.2, 0.02, 12, c, true);
+    });
+    // radio, globe, vases, a trailing plant, a clock
+    bx(mTeak, bay(2) + 0.42, 1.75, SZ - 0.04, 0.72, 0.44, 0.3);
+    bx(mFab, bay(2) + 0.32, 1.8, SZ - 0.2, 0.42, 0.34, 0.02, "#d8c49a");
+    bx(mDial, bay(2) + 0.65, 2.0, SZ - 0.2, 0.14, 0.1, 0.02);
+    cy(mPlain, bay(1) + 1.25, 1.75, SZ, 0.13, 0.17, 0.08, 8, "#6f4c36");
+    bat.add(prep(new THREE.SphereGeometry(0.24, 10, 8), "#4f9fb0"), mPlain, bay(1) + 1.25, 2.1, SZ);
+    bat.add(prep(new THREE.TorusGeometry(0.27, 0.018, 4, 14).rotateY(0.5), "#c8a24a"), mPlain, bay(1) + 1.25, 2.1, SZ);
+    lathe(mPlain, bay(1) + 0.3, 2.55, SZ, [[0, 0], [0.12, 0], [0.19, 0.16], [0.07, 0.38], [0.1, 0.48]], 8, "#d88a2a");
+    lathe(mPlain, bay(2) + 1.2, 2.55, SZ, [[0, 0], [0.16, 0], [0.18, 0.2], [0.13, 0.3]], 8, "#4a8f8a");
+    cy(mPlain, bay(1) + 0.78, 3.76, SZ - 0.16, 0.3, 0.3, 0.06, 14, "#e0702e", true);
+    cy(mPlain, bay(1) + 0.78, 3.76, SZ - 0.2, 0.23, 0.23, 0.03, 14, "#f2e8d2", true);
+    bx(mPlain, bay(1) + 0.78, 3.76, SZ - 0.22, 0.025, 0.17, 0.02, "#24242a");
+    bx(mPlain, bay(1) + 0.84, 3.75, SZ - 0.22, 0.13, 0.025, 0.02, "#24242a");
+    lathe(mPlain, bay(2) + 0.25, 3.35, SZ - 0.04, [[0, 0], [0.13, 0], [0.18, 0.24], [0, 0.22]], 8, "#e8dcc4");
+    for (let i = 0; i < 9; i++) bx(mPlain, bay(2) + 0.25 + Math.cos(i * 2.2) * 0.17, 3.2 - (i % 4) * 0.14, SZ - 0.24, 0.12, 0.42, 0.05, ["#3f8f4f", "#58a95b"][i % 2], i * 2.2);
+    for (let i = 0; i < 4; i++) bx(mWood, bay(0) + 0.45 + i * 0.02, 4.15 + i * 0.13, SZ, 0.8 - i * 0.05, 0.12, 0.34, spines[(i * 4 + 1) % spines.length], (i % 2) * 0.1);
+    bx(mTeak, bay(2) + 0.8, 4.15, SZ, 0.8, 0.4, 0.36, "#d8a878");
+
+    // the sideboard: telephone, a bowl, a table lamp, a picture over it
+    bx(mTeak, SBX, 0.28, SBZ, 2.7, SBT - 0.28, 0.66);
+    bx(mDark, SBX, SBT - 0.04, SBZ, 2.76, 0.04, 0.7);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(mTeak, SBX + sx * 1.2, 0, SBZ + sz * 0.24, 0.07, 0.28, 0.07);
+    for (let i = 0; i < 3; i++) {
+      bx(mWood, SBX - 0.88 + i * 0.88, 0.34, SBZ - 0.33, 0.82, 0.64, 0.03, "#d8a878");
+      bx(mPlain, SBX - 0.88 + i * 0.88, 0.82, SBZ - 0.36, 0.26, 0.04, 0.03, "#c8a24a");
+    }
+    bx(mPlain, SBX + 0.95, SBT, SBZ - 0.05, 0.42, 0.14, 0.34, "#c9402e", 0.3);
+    bx(mPlain, SBX + 0.95, SBT + 0.18, SBZ - 0.03, 0.52, 0.09, 0.12, "#c9402e", 0.3);
+    cy(mPlain, SBX + 0.93, SBT + 0.14, SBZ - 0.13, 0.1, 0.1, 0.02, 10, "#f0e6d4");
+    lathe(mPlain, SBX - 0.95, SBT, SBZ, [[0, 0], [0.17, 0], [0.24, 0.2], [0.08, 0.46], [0.05, 0.6]], 10, "#4a8f8a");
+    bat.add(prep(new THREE.CylinderGeometry(0.2, 0.36, 0.44, 12, 1, true)), mShade, SBX - 0.95, SBT + 0.78, SBZ);
+    const PY = 3.2;
+    bx(mDark, SBX, PY - 0.66, FRONT - 0.04, 1.9, 1.32, 0.06);
+    bx(mPlain, SBX, PY - 0.58, FRONT - 0.08, 1.74, 1.16, 0.02, "#f0d8a8");
+    ([["#e0a03a", 0.5], ["#e0702e", 0.38], ["#a8352f", 0.26], ["#5a2a2a", 0.14]] as const).forEach(([c, r], i) => cy(mPlain, SBX - 0.25, PY + 0.02, FRONT - 0.1 - i * 0.012, r, r, 0.012, 18, c, true));
+    bx(mPlain, SBX, PY - 0.58, FRONT - 0.16, 1.74, 0.42, 0.02, "#7a3b1e");
+    bat.flush(frontWall);
+  }
+  // the organ: two manuals, stops, a music stand, a stool
+  turned(-HX + 0.55, 3.0, Math.PI / 2, ({ bx: b, cy: c }) => {
+    b(mTeak, 0, 0, -0.12, 2.3, 1.05, 0.5);
+    for (const s of [-1, 1]) b(mTeak, s * 1.12, 0, 0.12, 0.08, 1.35, 0.95);
+    b(mTeak, 0, 1.0, 0.12, 2.2, 0.1, 0.92);
+    b(mTeak, 0, 1.1, -0.2, 2.2, 0.52, 0.34);
+    b(mDark, 0, 1.62, -0.2, 2.3, 0.05, 0.42);
+    b(mDark, 0, 1.67, -0.12, 0.95, 0.5, 0.04, "#ffffff", 0, -0.25);
+    b(mPlain, -0.18, 1.69, -0.08, 0.34, 0.42, 0.02, "#f4eee0", 0, -0.25);
+    b(mPlain, 0.18, 1.69, -0.08, 0.34, 0.42, 0.02, "#e8e0cc", 0, -0.25);
+    for (const [y, z] of [[1.1, 0.42], [1.24, 0.16]]) {
+      b(mPlain, 0, y, z, 1.76, 0.05, 0.24, "#f4eee0");
+      for (let i = 0; i < 25; i++) if (![2, 6].includes(i % 7)) b(mPlain, -0.82 + i * 0.07, y + 0.05, z - 0.05, 0.035, 0.03, 0.13, "#1d1b20");
+      for (let i = 1; i < 25; i++) b(mPlain, -0.88 + i * 0.07, y + 0.005, z + 0.115, 0.008, 0.047, 0.012, "#8d8678");
+    }
+    for (let i = 0; i < 12; i++) b(mPlain, -0.82 + i * 0.15, 1.42, -0.01, 0.09, 0.12, 0.04, ["#e0702e", "#f0e6d4", "#e0a03a", "#a8352f"][i >> 2 & 3]);
+    for (let i = 0; i < 9; i++) b(mDark, -0.6 + i * 0.15, 0.06, 0.4, 0.09, 0.05, 0.62);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b(mTeak, sx * 0.5, 0, 1.2 + sz * 0.16, 0.07, 0.62, 0.07);
+    b(mCord, 0, 0.62, 1.2, 1.2, 0.14, 0.46, "#a8352f");
+    c(mPlain, 0.95, 1.67, -0.2, 0.09, 0.07, 0.16, 8, "#e0a03a");
+  });
+  // the radiator, with three prints above it
+  turned(HX - 0.16, 2.9, -Math.PI / 2, ({ bx: b }) => {
+    for (let i = 0; i < 15; i++) b(mPlain, -1.05 + i * 0.15, 0.22, 0, 0.11, 1.0, 0.2, "#f0e6d4");
+    b(mPlain, 0, 0.3, 0, 2.2, 0.08, 0.1, "#e0d6c4");
+    b(mTeak, 0, 1.34, 0.04, 2.5, 0.07, 0.4);
+    ([["#e0a03a", "#7a3b1e"], ["#4a8f8a", "#f2e8d2"], ["#c9402e", "#e0a03a"]] as const).forEach(([a, c], i) => {
+      const x = -1.05 + i * 1.05;
+      b(mDark, x, 2.35, -0.1, 0.9, 1.2, 0.05);
+      b(mPlain, x, 2.42, -0.07, 0.76, 1.06, 0.02, "#f2e8d2");
+      for (let j = 0; j < 3; j++) b(mPlain, x - 0.16 + j * 0.16, 2.6 + ((i + j) % 3) * 0.1, -0.05 + j * 0.004, 0.26, 0.42, 0.02, j % 2 ? c : a, 0, 0, (i - 1) * 0.3);
+    });
+  });
+
   /* ---- floor speakers, one each side, turned to the sofa ---- */
   const cones: THREE.Object3D[] = [];
   for (const [x, z] of [[-6.55, -3.1], [6.55, -2.7]]) {
@@ -1020,6 +1153,7 @@ export function buildRoom(kit: PsxKit): SceneDef {
     rect(CTX - 1.15, CTX + 1.15, CTZ - 0.57, CTZ + 0.57, CT),
     rect(SX0 - 1.95, SX0 + 1.95, SZ0 - 0.65, SZ0 + 0.25, SEAT),
     rect(4.65, 7.05, -5.5, -5.0, SHY),
+    rect(SBX - 1.35, SBX + 1.35, SBZ - 0.33, SBZ + 0.33, SBT),
     turnedRect(TVX, TVZ, tvYaw, 1.28, 0.5, TV_TOP),
     { y: PF.y, on: (x, z) => Math.hypot(x - PF.x, z - PF.z) < 0.48, fit: () => [PF.x, PF.z] },
     turnedRect(ottomanTop.x, ottomanTop.z, chairG.rotation.y, 0.38, 0.3, ottomanTop.y),
@@ -1122,7 +1256,10 @@ export function buildRoom(kit: PsxKit): SceneDef {
       if (grab.lifted) {
         const t = tapes[grab.i];
         cam.getWorldDirection(nrm).negate();
-        plane3.setFromNormalAndCoplanarPoint(nrm, wellW);
+        // Carried across a plane through the deck; turned away from it, one a few steps ahead.
+        if (tmp.subVectors(cam.position, wellW).dot(nrm) > 1.5) tmp.copy(wellW);
+        else tmp.copy(cam.position).addScaledVector(nrm, -4);
+        plane3.setFromNormalAndCoplanarPoint(nrm, tmp);
         if (ray.intersectPlane(plane3, tmp)) {
           t.target.set(clamp(tmp.x, -HX + 0.6, HX - 0.6), clamp(tmp.y, 0.4, H - 0.8), clamp(tmp.z, BACK + 0.4, FRONT - 0.5));
           dropOn = t.target.distanceTo(wellW) < 0.95;
@@ -1179,6 +1316,7 @@ export function buildRoom(kit: PsxKit): SceneDef {
   const vuOff = "#1d2a1f";
   const vuState: boolean[] = new Array(8).fill(false);
   const CAM = new THREE.Vector3(0.3, 3.7, 5.25);
+  const WALK = 8.6; // how far it goes when turned right round
   let sx = 0, sy = 0;
 
   return {
@@ -1186,7 +1324,7 @@ export function buildRoom(kit: PsxKit): SceneDef {
     cam,
     fog: [80, 160],
     fov: [52, 86],
-    limits: { pitch: [-0.22, 0.3], zoom: [0.8, 1.8], yaw: 0.6 },
+    limits: { pitch: [-0.22, 0.3], zoom: [0.8, 1.8] },
     standing: true,
     labels: [],
     pointer: {
@@ -1253,6 +1391,10 @@ export function buildRoom(kit: PsxKit): SceneDef {
       cam.position.set(CAM.x + Math.sin(t * 0.07) * 0.05 + sx * 0.5, CAM.y - sy * 0.15, CAM.z);
       cam.lookAt((tall ? 1.6 : 0.2) + sx * 0.8, (tall ? -0.9 : 1.55) - sy * 0.6, BACK);
       kit.look(cam);
+      // It stands against the front wall, so as it turns it walks down the room and looks back across it.
+      const walked = (1 - Math.cos(view.yaw)) * 0.5 * WALK;
+      cam.position.z -= walked;
+      frontWall.visible = walked > 0.5;
 
       // the sky: where the sun and moon are, and how much day there is
       const clock = clockAt(t);

@@ -275,7 +275,7 @@ export function* buildRuins(k: PsxKit): Generator<void, SceneDef, void> {
   const LEAF_T = 7;
 
   return {
-    scene, cam, fog: [5, 34], fov: [64, 74], limits: { pitch: [-0.02, 0.8], zoom: [0.8, 1.45] },
+    scene, cam, fog: [5, 34], fov: [64, 74], limits: { pitch: [-0.3, 1.2], zoom: [0.8, 1.45] },
     labels: [
       { name: "Ward stone", sub: "still lit", at: (v) => { v.copy(crystal.position).y += 1.4; } },
       { name: "Stone circle", sub: `${standing} of 12 standing`, at: (v) => { v.copy(circleTop[0]).y += 0.6; } },
@@ -303,6 +303,8 @@ export function* buildRuins(k: PsxKit): Generator<void, SceneDef, void> {
       cam.position.set(x, ground(x, z) + 2.1 + Math.sin(t * 0.11) * 0.2 - view.py * 0.4, z);
       cam.lookAt(0, 3.1 - view.py * 1.0, 0);
       k.orbit(cam, PIVOT);
+      // Tilted right down, it stops a step above the moss.
+      cam.position.y = Math.max(cam.position.y, ground(cam.position.x, cam.position.z) + 0.7);
       sky.position.copy(cam.position);
 
       const ew = t - tWard;
