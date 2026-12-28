@@ -125,7 +125,7 @@ Additive to master's keys (terminal `` ` ``/Ctrl+K, quotes A/D). Ignored while t
 | `n` / `p` | Next / previous page (nav order, wraps) |
 | `j` / `k` / `G` | Scroll down / up / bottom |
 | `←` `→` `Home` `End` | Move along the nav links when one is focused |
-| `[` `]` | Previous / next scene (`/scenes`) |
+| `←` `→` | Previous / next scene (home, while the hero is on screen and nothing outside it is focused) |
 | `0` / `F` | Reset the camera / fold the console (`/scenes`) |
 | `m` | Play / pause the tape deck |
 | `?` | Help sheet (focus held on its close button) |
