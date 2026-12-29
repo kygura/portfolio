@@ -121,7 +121,7 @@ const Projects = () => {
         page="software"
         title="Software"
         em={5.52}
-        lede="Things I've built, live from GitHub."
+        lede="Things I've built."
       >
         {data && (
           <p className="page-head__facts">
