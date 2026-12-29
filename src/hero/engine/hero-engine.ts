@@ -81,7 +81,7 @@ export function createHeroEngine(o: HeroEngineOptions): HeroEngine {
   renderer.debug.checkShaderErrors = import.meta.env.DEV;
   /* A scene is built once and kept. The heavy ones (Rift, Beach) take a few hundred ms, so
      a build runs in short slices between frames and never holds the page up. Once a scene
-     has settled, its neighbours are made ready the same way, so the arrows go straight to them. */
+     has settled, its neighbours are made ready the same way, so going to one is instant. */
   const built: (SceneDef | undefined)[] = new Array(SHEETS.length);
   let accent = o.accent;
   let duo = o.duotone;

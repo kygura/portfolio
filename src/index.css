@@ -2625,14 +2625,7 @@ a.wordmark:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px
 @keyframes eggOut { to { opacity: 0; } }
 
 .hero__scene { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-2); min-width: 0; }
-.hero__scene-btn {
-  display: inline-grid; place-items: center; width: 36px; height: 36px;
-  color: var(--on-accent); background: var(--accent); border: 0;
-  cursor: pointer; transition: color 0.2s, border-color 0.2s;
-}
-.hero__scene-btn:hover { background: var(--ink); }
-/* Fixed width so the arrows hold still whatever the name; the label sits centred in it. */
-.hero__scene-now { display: inline-flex; align-items: baseline; justify-content: center; gap: 12px; width: 10.5em; white-space: nowrap; }
+.hero__scene-now { display: inline-flex; align-items: baseline; justify-content: center; gap: 12px; white-space: nowrap; }
 .hero__scene-now[data-dir="1"] { animation: sceneLabelR 0.36s steps(5) both; }
 .hero__scene-now[data-dir="-1"] { animation: sceneLabelL 0.36s steps(5) both; }
 @keyframes sceneLabelR { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }

@@ -25,9 +25,8 @@
 .hero__strip .sreel__frame:focus-visible { outline: 0; }
 .sreel__frame:focus-visible .sreel__still::before { content: ""; position: absolute; z-index: 1; inset: 0; border: 3px solid var(--ink); }
 
-/* Names under the stills: a taller strip, and no second copy of the name by the arrows. */
+/* Names under the stills: a taller strip, and no second copy of the name by the counter. */
 .hero .hero__strip { min-height: 84px; }
-.hero__strip .hero__scene-now { width: auto; }
 .hero__scene-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .sreel__name { display: block; margin-top: 6px; padding-right: var(--s); font-size: var(--t-label); line-height: 1; letter-spacing: 0; white-space: nowrap; }
 
@@ -40,9 +39,10 @@
 }
 
 @media (max-width: 1023px) {
-  /* The stills get a row of their own, over the arrows. */
+  /* The stills get a row of their own, over the counter. */
   .hero__strip { row-gap: 8px; }
-  .hero__scene { order: 1; }
+  /* Tall enough to keep the stills clear of the tape deck in the corner. */
+  .hero__scene { order: 1; min-height: 36px; }
   .sreel { --over: calc(var(--hero-gutter) + 54px + 1rem - var(--page-gutter)); flex: 0 0 calc(100% + var(--over)); margin-right: calc(-1 * var(--over)); }
   .hero__cue { order: 2; }
   .hero__hint { display: none; }

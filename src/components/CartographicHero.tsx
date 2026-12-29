@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { isTyping } from "@/theme/keymap";
 import { pickHomeScene, sheetIndex, SHEETS, stillUrl } from "@/hero/sheets";
 import { ACCENTS, readStored, useAccent, useHalftone, writeStored } from "@/theme/accent";
@@ -13,9 +12,8 @@ import "@/hero/picker/picker.css";
  * Home hero: a flat block of the theme colour and a live scene, parted by one
  * slanted cut, with the name set across both. The scene is the PS1 renderer
  * (see useHeroStage), or its print with the halftone filter on. Each page load
- * shows a random scene (never the previous visit's); the arrows in the strip
- * (or ← / → while it is on screen) step through them, and /?scene=<id> lands
- * on a given one. The strip's stills (src/hero/picker) try a scene on
+ * shows a random scene (never the previous visit's), and /?scene=<id> lands on
+ * a given one. The strip's stills (src/hero/picker) try a scene on
  * when pointed at and go to it when pressed. The scene's still covers the stage until its first live
  * frame is drawn, and stays for good without WebGL.
  */
@@ -71,22 +69,13 @@ const CartographicHero = () => {
   const stillUp = !live && cover && (stillIn === stillKey || firstStill.current === stillKey);
   const loading = !live && !noGl && cover;
 
-  const go = useCallback((to: number) => {
-    const next = (to + SHEETS.length) % SHEETS.length;
+  const go = useCallback((next: number) => {
     homeScene = next;
     writeStored(HOME_SCENE_KEY, SHEETS[next].id);
     setSheet(next);
   }, []);
   /** Scene being tried on in the picker: its still shows until it is chosen or the pointer leaves. */
   const [active, setActive] = useState<number | null>(null);
-  const step = useCallback(
-    (d: 1 | -1) => {
-      setActive(null);
-      setDir(d);
-      go((homeScene ?? 0) + d);
-    },
-    [go],
-  );
 
   // /?scene=<id> (the palette, old /scenes links): switch to it, then drop the query.
   const asked = params.get("scene");
@@ -119,8 +108,7 @@ const CartographicHero = () => {
   covered.current = (stillUp || preview !== null) && !cipherOn;
   /** Fetches a scene and, once the engine runs, has it built too: called on reaching for it. */
   const warm = useCallback(
-    (to: number) => {
-      const i = (to + SHEETS.length) % SHEETS.length;
+    (i: number) => {
       preloadScene(SHEETS[i].id, halftone, accent);
       engineRef.current?.warm(i);
     },
@@ -134,21 +122,13 @@ const CartographicHero = () => {
   }, [active, warm]);
   const label = tried ?? sheet;
 
-  // ← / → step between scenes; Shift+arrows orbit, + / - dolly, 0 resets the
-  // camera (while the stage is on screen).
+  // Shift+arrows orbit, + / - dolly, 0 resets the camera (while the stage is on screen).
   useEffect(() => {
     const STEP = 0.18;
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || isTyping(e.target)) return;
       const stage = stageRef.current;
       if (!stage || !onScreen()) return;
-      // Plain arrows belong to whatever has focus (nav, player, familiar) unless that is the page or the hero.
-      const free = document.activeElement === document.body || Boolean(document.activeElement?.closest(".hero"));
-      if (!e.shiftKey && free && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
-        e.preventDefault();
-        step(e.key === "ArrowRight" ? 1 : -1);
-        return;
-      }
       const eng = engineRef.current;
       if (!eng) return;
       let used = true;
@@ -164,7 +144,7 @@ const CartographicHero = () => {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [engineRef, stageRef, step, onScreen]);
+  }, [engineRef, stageRef, onScreen]);
 
   return (
     <div className={`hero${noGl ? " hero--no-gl" : ""}`}>
@@ -232,39 +212,17 @@ const CartographicHero = () => {
         </div>
       </div>
 
-      {/* The scene switcher on the left, the scroll cue on the right. */}
+      {/* The scene counter and filmstrip on the left, the scroll cue on the right. */}
       <footer className="hero__strip">
         <span className={`hero__progress${loading ? " is-on" : ""}`} aria-hidden="true" />
-        <nav className="hero__scene" aria-label="Scenes" data-no-orbit>
-          <button
-            type="button"
-            className="hero__scene-btn"
-            onClick={() => step(-1)}
-            onPointerEnter={() => warm(sheet - 1)}
-            onFocus={() => warm(sheet - 1)}
-            aria-label="Previous scene"
-            title="Previous scene (←)"
-          >
-            <ChevronLeft size={14} aria-hidden="true" />
-          </button>
+        <div className="hero__scene" data-no-orbit>
           <span key={SHEETS[label].id} className="hero__scene-now" data-dir={dir} aria-live="polite">
             <span className="hero__scene-no">
               {pad(label + 1)}/{pad(SHEETS.length)}
             </span>
             <span className="hero__scene-name">{SHEETS[label].name}</span>
           </span>
-          <button
-            type="button"
-            className="hero__scene-btn"
-            onClick={() => step(1)}
-            onPointerEnter={() => warm(sheet + 1)}
-            onFocus={() => warm(sheet + 1)}
-            aria-label="Next scene"
-            title="Next scene (→)"
-          >
-            <ChevronRight size={14} aria-hidden="true" />
-          </button>
-        </nav>
+        </div>
         <SceneReel sheet={sheet} active={active} halftone={halftone} accent={accent} onTry={setActive} onPick={pick} />
         <span className="hero__cue" aria-hidden="true">
           Scroll <i>&darr;</i>
