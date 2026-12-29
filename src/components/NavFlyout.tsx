@@ -13,13 +13,14 @@ import { Link, useLocation } from "react-router-dom";
 import * as Popover from "@radix-ui/react-popover";
 import { useMarkdownPosts } from "@/hooks/useMarkdownPosts";
 import { useShowcase } from "@/lib/showcase";
+import { softwareItems } from "@/lib/software";
 import { scrollToId, type FlyoutId } from "@/theme/keymap";
 
 
 const OPEN_DELAY = 90;
 const CLOSE_DELAY = 160;
 const MAX_WRITINGS = 6;
-const MAX_REPOS = 8;
+const MAX_SOFTWARE = 9;
 
 function Row({ to, meta, onPick, children }: { to: string; meta?: string; onPick?: () => void; children: ReactNode }) {
   const { pathname } = useLocation();
@@ -56,18 +57,18 @@ function WritingsPanel() {
 function SoftwarePanel() {
   // Mounts on first open, so the repo index is only fetched once someone looks.
   const { data, isPending, error } = useShowcase();
-  const repos = data?.repos.slice(0, MAX_REPOS) ?? [];
+  const items = data ? softwareItems(data.repos) : [];
   return (
     <>
-      <p className="fly-head">Repositories</p>
+      <p className="fly-head">Projects</p>
       {isPending && <p className="fly-note">Loading…</p>}
       {error && <p className="fly-note">Couldn’t load the list.</p>}
-      {repos.map((r) => (
-        <Row key={r.name} to="/projects" meta={r.language ?? undefined} onPick={() => scrollToId(`repo-${r.name}`)}>
-          {r.name}
+      {items.slice(0, MAX_SOFTWARE).map((s) => (
+        <Row key={s.id} to="/projects" meta={s.stack ?? undefined} onPick={() => scrollToId(`repo-${s.id}`)}>
+          {s.name}
         </Row>
       ))}
-      <Row to="/projects" meta={data ? String(data.repos.length) : undefined}>All software →</Row>
+      <Row to="/projects" meta={data ? String(items.length) : undefined}>All software →</Row>
     </>
   );
 }
