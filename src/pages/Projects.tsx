@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, GitBranch, MessageSquare, Star } from "lucide-react";
 import RepoPreview from "@/components/RepoPreview";
 import { timeAgo, useShowcase, type ShowcaseRepo } from "@/lib/showcase";
+import { softwareItems, type HandEntry } from "@/lib/software";
 import PageHead from "../components/PageHead";
 import { usePageTitle } from "../hooks/usePageTitle";
 
@@ -75,10 +76,44 @@ const RepoCard = ({ repo, index, featured }: RepoCardProps) => (
   </article>
 );
 
+const HandCard = ({ entry, index }: { entry: HandEntry; index: number }) => (
+  <article id={`repo-${entry.id}`} className="repo-card repo-card--featured">
+    <div className="repo-card__preview">
+      <div className="repo-window repo-window--cover">
+        <div className="repo-window__viewport">
+          <img src={entry.picture} alt="" width={1920} height={1200} loading="lazy" decoding="async" className="repo-window__image" />
+          <a href={entry.href} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true" className="repo-window__link" />
+        </div>
+      </div>
+    </div>
+
+    <div className="repo-card__body">
+      <p className="repo-card__index">{String(index + 1).padStart(2, "0")}</p>
+      <h2 className="repo-card__title">{entry.title}</h2>
+      <p className="repo-card__meta">
+        {entry.meta.map((fact) => (
+          <span key={fact}>{fact}</span>
+        ))}
+      </p>
+      <p className="repo-card__description">{entry.description}</p>
+      <ul className="repo-card__topics" aria-label="Topics">
+        {entry.topics.map((topic) => (
+          <li key={topic}>{topic}</li>
+        ))}
+      </ul>
+      <div className="repo-card__links">
+        <a href={entry.href} target="_blank" rel="noopener noreferrer" className="repo-card__link repo-card__link--live">
+          Visit site
+          <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  </article>
+);
+
 const Projects = () => {
   usePageTitle("Software");
   const { data, isPending, error } = useShowcase();
-  const [lead, ...rest] = data?.repos ?? [];
 
   return (
     <div className="page-shell page-shell--wide">
@@ -86,7 +121,7 @@ const Projects = () => {
         page="software"
         title="Software"
         em={5.52}
-        lede="Things I've built, live from GitHub."
+        lede="Things I've built."
       >
         {data && (
           <p className="page-head__facts">
@@ -116,12 +151,15 @@ const Projects = () => {
         </div>
       )}
 
-      {lead && (
+      {data && (
         <div className="repo-grid">
-          <RepoCard repo={lead} index={0} featured />
-          {rest.map((repo, i) => (
-            <RepoCard key={repo.fullName} repo={repo} index={i + 1} />
-          ))}
+          {softwareItems(data.repos).map((item, i) =>
+            item.kind === "hand" ? (
+              <HandCard key={item.id} entry={item.entry} index={i} />
+            ) : (
+              <RepoCard key={item.repo.fullName} repo={item.repo} index={i} featured={i === 0} />
+            ),
+          )}
         </div>
       )}
     </div>

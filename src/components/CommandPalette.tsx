@@ -18,6 +18,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Command } from "cmdk";
 import { useMarkdownPosts } from "@/hooks/useMarkdownPosts";
 import { useShowcase } from "@/lib/showcase";
+import { softwareItems } from "@/lib/software";
 import { SHEETS } from "@/hero/sheets";
 import { SCENE_WORDS } from "@/hero/picker/words";
 import { ACCENTS, FAMILIES, setAccent, toggleHalftone, useAccent, useHalftone } from "@/theme/accent";
@@ -155,14 +156,14 @@ export default function CommandPalette({
       keywords: [s.id, ...(SCENE_WORDS[s.id] ?? [])],
       run: () => navigate(`/?scene=${s.id}`),
     }));
-    const software: Entry[] = (showcase.data?.repos ?? []).map((r) => ({
-      value: `software/${r.name}`,
-      label: r.name,
-      keywords: [r.language ?? "", ...r.topics],
-      meta: r.language ?? undefined,
+    const software: Entry[] = (showcase.data ? softwareItems(showcase.data.repos) : []).map((s) => ({
+      value: `software/${s.id}`,
+      label: s.name,
+      keywords: [s.stack ?? "", ...s.topics],
+      meta: s.stack ?? undefined,
       run: () => {
         navigate("/projects");
-        scrollToId(`repo-${r.name}`);
+        scrollToId(`repo-${s.id}`);
       },
     }));
     return { writings, scenes, software } satisfies Record<FolderId, Entry[]>;
