@@ -22,7 +22,7 @@ const ARTIFACTS: Artifact[] = [
   },
   {
     title: "nothing yet",
-    href: "https://nothing-yet-tawny.vercel.app",
+    href: "https://sampler.nca.ink",
     cover: "/artifacts/nothing-yet/cover.webp",
     meta: ["Slice sampler", "WAV and MP3", "Runs in the browser"],
     description:
