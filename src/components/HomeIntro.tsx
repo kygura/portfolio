@@ -20,7 +20,7 @@ const HomeIntro = () => (
         Things I build and things I think about.
       </h2>
       <p className="intro__text">
-        I'm Nicolás. I build software, speculate and write essays, in Spanish, German and English.
+        I'm Nicolás. I build software, speculate and write essays.
         Start with whichever you came for.
       </p>
     </section>
