@@ -4,7 +4,7 @@ import { usePageTitle } from "../hooks/usePageTitle";
 
 interface Artifact {
   title: string;
-  /** Static folder under public/. Keep the trailing slash: the page's own paths are relative. */
+  /** A static folder under public/ (keep the trailing slash: the page's own paths are relative), or a full URL. */
   href: string;
   cover: string;
   meta: string[];
@@ -19,6 +19,14 @@ const ARTIFACTS: Artifact[] = [
     meta: ["Atlas", "36 places", "Proof of concept"],
     description:
       "Thirty wild places and six cities, each with its own printed poster. Move around a relief map of the world and turn the dial to see what is in season.",
+  },
+  {
+    title: "nothing yet",
+    href: "https://nothing-yet-tawny.vercel.app",
+    cover: "/artifacts/nothing-yet/cover.webp",
+    meta: ["Slice sampler", "WAV and MP3", "Runs in the browser"],
+    description:
+      "Cut a sample by hand, play the slices from your keyboard, add stretch, filter, saturation, reverb or grain to each one, and render to WAV.",
   },
 ];
 
