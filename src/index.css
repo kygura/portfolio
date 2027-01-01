@@ -211,12 +211,12 @@
    step down, the tangent of its angle: 0.287 is 16 degrees, 0.404 is 22, 0.532 is 28. */
 .hero__frame {
   position: relative; flex: 1; min-height: 0; overflow: hidden;
-  --name: 14.5vw;
+  --name: 13.5vw;
   /* Air between the letters and the strip's rule. */
-  --foot: 0.18em;
+  --foot: 0.12em;
   --slit: clamp(8px, 1vw, 14px);
   --ox: calc(var(--page-gutter) + 2.088 * var(--name) + var(--slit) / 2);
-  --oy: calc(100% - 0.522 * var(--name));
+  --oy: calc(100% - 0.462 * var(--name));
   --lean: 0.404;
   --hi-x: calc(var(--ox) + var(--lean) * 200vh); --hi-y: calc(var(--oy) - 200vh);
   --lo-x: calc(var(--ox) - var(--lean) * 200vh); --lo-y: calc(var(--oy) + 200vh);
